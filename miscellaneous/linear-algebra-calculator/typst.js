@@ -3,7 +3,8 @@
  *
  * Not a general converter: it knows what calculator.js and la-core.js write. That is matrices
  * (bmatrix, vmatrix, and array with a bar for [A | b]), \frac, \sqrt, \xrightarrow for row
- * operations, align* displays, % comments, and sentences with \( \) maths in them.
+ * operations, \mathcal, \mathbf and \underset (for the change-of-coordinates matrix), align*
+ * displays, % comments, and sentences with \( \) maths in them.
  * For example, \frac{1}{2}\begin{bmatrix}1 & 2 \\ 3 & 4\end{bmatrix} becomes
  * frac(1, 2) mat(delim: "[", 1, 2; 3, 4).
  */
@@ -12,7 +13,9 @@ const SYMBOLS = {
   lambda: 'lambda', cdot: 'dot', times: 'times', det: 'det', to: '->', rightarrow: '->', leftrightarrow: '<->',
   approx: 'approx', quad: 'quad', qquad: 'wide', sum: 'sum', mid: 'bar.v', pm: 'plus.minus', mp: 'minus.plus',
   dots: 'dots', ldots: 'dots', cdots: 'dots.c', infty: 'infinity', ne: '!=', neq: '!=', le: '<=', leq: '<=',
-  ge: '>=', geq: '>=', in: 'in', checkmark: 'checkmark', prime: 'prime',
+  ge: '>=', geq: '>=', in: 'in', checkmark: 'checkmark', prime: 'prime', leftarrow: '<-', Rightarrow: '=>', mapsto: '|->',
+  ker: 'ker', dim: 'dim', int: 'integral', top: 'top', langle: '⟨', rangle: '⟩', perp: 'perp', vdots: 'dots.v', ddots: 'dots.down',
+  cos: 'cos', theta: 'theta', sigma: 'sigma', Sigma: 'Sigma',
   ',': 'thin', ':': 'med', ';': 'thick', '!': '', ' ': ' ', '{': '{', '}': '}', '|': 'bar.v.double',
 };
 const DELIMS = { bmatrix: '"["', pmatrix: '"("', vmatrix: '"|"', Vmatrix: '"||"', Bmatrix: '"{"', matrix: '#none' };
@@ -51,6 +54,10 @@ export function mathToTypst(src, ctx = 'align') {
       case 'text': case 'mathrm': case 'textrm': return ` "${raw()}" `;
       case 'operatorname': return ` op("${raw()}") `;
       case 'mathbb': { const l = raw(); return ` ${l}${l} `; }
+      case 'mathcal': return ` cal(${group(null)}) `;
+      case 'hat': return ` hat(${group(null)}) `;
+      case 'mathbf': return ` bold(${group(null)}) `;
+      case 'underset': { const below = group(null), body = group(null); return ` limits(${body})_(${below}) `; }
       case 'boxed': return ` #box(stroke: 0.5pt, inset: 2pt, $${group(null)}$) `;
       case '\\': return c === 'matrix' ? '; ' : ' \\\n';
       case 'left': {
