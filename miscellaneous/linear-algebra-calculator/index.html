@@ -15,9 +15,9 @@
   <title>Linear Algebra Calculator - Sachchidanand Prasad</title>
   <link rel="canonical" href="https://prasadsachchidanand.github.io/miscellaneous/linear-algebra-calculator/" />
   <meta name="description"
-    content="Linear algebra calculator with steps and exact fractions: row echelon and reduced row echelon form, rank, null space, Ax = b, inverse, determinant, eigenvalues, eigenvectors and diagonalization.">
+    content="Linear algebra calculator with steps and exact arithmetic: row reduction, Ax = b, inverse, LU, determinant, eigenvalues, diagonalization, QR, least squares, SVD; linear independence, span, Gram-Schmidt, projections; the matrix, kernel and range of a linear transformation; change of basis.">
   <meta name="keywords"
-    content="linear algebra calculator, RREF calculator, row echelon form, rank, null space, inverse matrix, determinant, eigenvalues, eigenvectors, diagonalization, steps, exact fractions">
+    content="linear algebra calculator, RREF calculator, row echelon form, rank, null space, inverse matrix, determinant, eigenvalues, eigenvectors, diagonalization, LU factorization, QR factorization, least squares, singular value decomposition, SVD, Gram-Schmidt, orthogonal projection, linear independence, span, matrix of a linear transformation, kernel and range, change of basis, change-of-coordinates matrix, steps, exact fractions">
   <link rel="icon" type="image/png" href="../../assets/img/favicon.png" />
   <link rel="stylesheet" href="../../assets/style.css">
   <link rel="stylesheet" href="../../assets/tools.css">
@@ -35,6 +35,9 @@
     #la-size[data-kind="error"] { color: var(--tl-err); }
     #la-size[data-kind="ok"] { color: var(--tl-muted); }
     .la-ops { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); margin-top: 1.25rem; }
+    .la-ophead { margin: 1.25rem 0 0; font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--tl-muted); }
+    .la-ophead + .la-ops { margin-top: .5rem; }
+    .la-num { width: 5rem; }
     .la-ops button { justify-content: flex-start; text-align: left; padding: .6rem .85rem; }
     .la-ops button[aria-pressed="true"] { border-color: var(--tl-accent); background: var(--tl-accent-soft); color: var(--tl-accent); font-weight: 600; }
     .la-ops button i { width: 1.1rem; text-align: center; }
@@ -54,6 +57,26 @@
     .la-table th, .la-table td { padding: .5rem .6rem; border-bottom: 1px solid var(--tl-line); text-align: left; vertical-align: middle; }
     .la-table th { font-size: .82rem; color: var(--tl-muted); font-weight: 600; }
     .tl mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+    /* tabs: Matrix, Linear map, Change of basis */
+    .la-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 2rem 0 1rem; }
+    .la-tabs button { font: inherit; font-weight: 600; padding: .5rem 1.15rem; border-radius: 999px; border: 1px solid var(--tl-line); background: var(--tl-card); color: var(--tl-text); cursor: pointer; }
+    .la-tabs button:hover { border-color: var(--tl-accent); }
+    .la-tabs button[aria-selected="true"] { background: #4f46e5; border-color: #4f46e5; color: #fff; }
+    .la-line { width: 100%; font: .95rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; }
+    .la-small { min-height: 5.5rem; margin-top: .4rem; }
+    .lm-field { margin-top: .9rem; }
+    .lm-field > .tl-label { display: block; margin-bottom: .35rem; }
+    .lm-space { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .5rem; }
+    .lm-space .lm-tag { font-weight: 700; color: var(--tl-ink); min-width: 2.2rem; }
+    .la-grid > div { min-width: 0; }             /* a long option in a select must not widen the column */
+    .lm-pick { flex: 1 1 14rem; min-width: 0; }
+    .lm-space select { max-width: 100%; min-width: 0; }
+    .la-dims { display: inline-flex; align-items: center; gap: .4rem; }
+    .la-dims label { display: inline-flex; align-items: center; gap: .3rem; }
+    .la-dims input { width: 4.2rem; }
+    .lm-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+    #lm-status[data-kind="error"], #cb-status[data-kind="error"] { color: var(--tl-err); font-weight: 500; }
+    #lm-status[data-kind="ok"], #cb-status[data-kind="ok"] { color: var(--tl-muted); }
   </style>
 
   <!-- MathJax: configure before loading -->
@@ -81,12 +104,22 @@
             <div class="w-24 h-1 bg-indigo-500 rounded mt-2 mb-4" aria-hidden="true"></div>
           </div>
           <p class="tl-lead">
-            Row reduction, rank, null space, systems, inverse, determinant, eigenvalues, eigenvectors and
-            diagonalization, with every step. All arithmetic is exact: fractions stay fractions, and eigenvalues
-            such as \(1 \pm \sqrt{2}\) or \(1 \pm i\) are kept exact.
+            Row reduction, systems, inverse, LU, determinants, eigenvalues and diagonalization; QR, least squares
+            and the singular value decomposition; linear independence, span, coordinates, Gram–Schmidt and
+            projections for vectors in \(\mathbb{R}^n\), \(\mathbb{P}_n\) and \(M_{m \times n}\); the matrix,
+            kernel, range and eigenvectors of a linear map; change of basis. Every step is shown, and the arithmetic
+            is exact: fractions stay fractions, and numbers such as \(1 \pm \sqrt{2}\), \(1 \pm i\) or
+            \(1/\sqrt{6}\) are kept exact.
           </p>
 
-          <div class="tl-card" style="margin-top: 2rem;">
+          <div class="la-tabs" role="tablist" aria-label="What to work with">
+            <button type="button" role="tab" id="la-tab-matrix" aria-controls="la-panel-matrix" aria-selected="true">Matrix</button>
+            <button type="button" role="tab" id="la-tab-vectors" aria-controls="la-panel-vectors" aria-selected="false">Vectors</button>
+            <button type="button" role="tab" id="la-tab-map" aria-controls="la-panel-map" aria-selected="false">Linear map</button>
+            <button type="button" role="tab" id="la-tab-basis" aria-controls="la-panel-basis" aria-selected="false">Change of basis</button>
+          </div>
+
+          <div class="tl-card" id="la-panel-matrix" role="tabpanel" aria-labelledby="la-tab-matrix">
             <div class="la-grid">
               <div>
                 <div class="la-head">
@@ -116,17 +149,165 @@
               </div>
             </div>
 
-            <div class="la-ops" role="group" aria-label="What to compute">
+            <p class="la-ophead">Row reduction and systems</p>
+            <div class="la-ops" role="group" aria-label="Row reduction and systems">
               <button type="button" class="tl-btn" data-op="ref"><i class="fas fa-bars-staggered"></i> Row echelon form</button>
               <button type="button" class="tl-btn" data-op="rref"><i class="fas fa-align-left"></i> Reduced row echelon form</button>
               <button type="button" class="tl-btn" data-op="rank"><i class="fas fa-layer-group"></i> Rank, column and row space</button>
               <button type="button" class="tl-btn" data-op="solve" id="la-solve"><i class="fas fa-equals"></i> Solve Ax = 0 (null space)</button>
               <button type="button" class="tl-btn" data-op="inverse"><i class="fas fa-rotate-left"></i> Inverse (by row reduction)</button>
+              <button type="button" class="tl-btn" data-op="lu"><i class="fas fa-table-cells-large"></i> LU factorization</button>
+            </div>
+            <p class="la-ophead">Determinants and eigenvalues</p>
+            <div class="la-ops" role="group" aria-label="Determinants and eigenvalues">
               <button type="button" class="tl-btn" data-op="det"><i class="fas fa-calculator"></i> Determinant</button>
               <button type="button" class="tl-btn" data-op="eigen"><i class="fas fa-crosshairs"></i> Eigenvalues and eigenvectors</button>
               <button type="button" class="tl-btn" data-op="diag"><i class="fas fa-table-cells"></i> Diagonalizable? (A = PDP⁻¹)</button>
+              <button type="button" class="tl-btn" data-op="orth"><i class="fas fa-compass-drafting"></i> Symmetric: A = PDPᵀ, quadratic form</button>
             </div>
-            <label class="tl-check" style="margin-top: 1rem;"><input type="checkbox" id="la-steps" checked> Show the steps</label>
+            <p class="la-ophead">Orthogonality</p>
+            <div class="la-ops" role="group" aria-label="Orthogonality">
+              <button type="button" class="tl-btn" data-op="qr"><i class="fas fa-ruler-combined"></i> QR factorization (Gram–Schmidt)</button>
+              <button type="button" class="tl-btn" data-op="lsq"><i class="fas fa-chart-line"></i> Least squares (needs [A | b])</button>
+              <button type="button" class="tl-btn" data-op="svd"><i class="fas fa-shapes"></i> Singular value decomposition</button>
+            </div>
+            <label class="tl-check" style="margin-top: 1rem;"><input type="checkbox" class="la-steps-box" id="la-steps" checked> Show the steps</label>
+          </div>
+
+          <!-- vectors: independence, span, Gram–Schmidt, projection (vectors.js) -->
+          <div class="tl-card" id="la-panel-vectors" role="tabpanel" aria-labelledby="la-tab-vectors" hidden>
+            <div class="la-grid">
+              <div>
+                <div class="la-head">
+                  <span class="tl-label">Vectors \(\mathbf{v}_1, \dots, \mathbf{v}_k\) in a space V</span>
+                  <select id="vs-example" aria-label="Load an example">
+                    <option value="">Examples…</option>
+                  </select>
+                </div>
+                <div class="lm-space"><span class="lm-tag">V =</span><span class="lm-pick" data-space="vs-v"></span></div>
+                <div class="lm-field">
+                  <label class="tl-label" for="vs-s">The vectors</label>
+                  <textarea id="vs-s" class="la-input la-small" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+                  <p class="la-help">One vector per line: (1, 2, 3) or 1 2 3 in ℝⁿ, 1 + x in ℙₙ, [1, 0; 0, 1] in Mₘₓₙ.</p>
+                </div>
+                <div class="lm-field">
+                  <label class="tl-label" for="vs-w">Another vector \(\mathbf{w}\) (optional)</label>
+                  <input type="text" id="vs-w" class="la-line" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="for “Is w in the span?” and the projection">
+                </div>
+                <div class="lm-field" id="vs-ip-box" hidden>
+                  <label class="tl-label" for="vs-ip">Inner product on \(\mathbb{P}_n\)</label>
+                  <div class="lm-pick">
+                    <select id="vs-ip">
+                      <option value="int">∫ p(x) q(x) dx from a to b</option>
+                      <option value="pts">p(t₀)q(t₀) + … + p(tₖ)q(tₖ)</option>
+                      <option value="coef">dot product of the coefficients</option>
+                    </select>
+                    <span id="vs-int" class="la-dims"><label>a = <input type="text" id="vs-a" class="la-num" value="-1"></label><label>b = <input type="text" id="vs-b" class="la-num" value="1"></label></span>
+                    <span id="vs-pts" class="la-dims" hidden><label>points: <input type="text" id="vs-t" value="-1, 0, 1" style="width: 9rem;"></label></span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <p class="tl-label" style="margin: 0 0 .4rem;" id="vs-status" aria-live="polite"></p>
+                <div class="la-preview" id="vs-preview"></div>
+              </div>
+            </div>
+
+            <div class="la-ops" role="group" aria-label="What to compute for the vectors">
+              <button type="button" class="tl-btn" data-op="vec-indep"><i class="fas fa-link"></i> Linearly independent?</button>
+              <button type="button" class="tl-btn" data-op="vec-span"><i class="fas fa-layer-group"></i> Basis and dimension of the span</button>
+              <button type="button" class="tl-btn" data-op="vec-member" id="vs-member"><i class="fas fa-location-crosshairs"></i> Is w in the span? (coordinates)</button>
+              <button type="button" class="tl-btn" data-op="vec-gs"><i class="fas fa-ruler-combined"></i> Gram–Schmidt: orthonormal basis</button>
+              <button type="button" class="tl-btn" data-op="vec-proj" id="vs-proj"><i class="fas fa-down-long"></i> Projection of w onto the span</button>
+              <button type="button" class="tl-btn" data-op="vec-perp"><i class="fas fa-compass-drafting"></i> Orthogonal complement</button>
+              <button type="button" class="tl-btn" data-op="vec-lengths"><i class="fas fa-ruler"></i> Lengths, inner products, angles</button>
+            </div>
+            <label class="tl-check" style="margin-top: 1rem;"><input type="checkbox" class="la-steps-box" checked> Show the steps</label>
+          </div>
+
+          <!-- a linear map T : V → W (maps.js) -->
+          <div class="tl-card" id="la-panel-map" role="tabpanel" aria-labelledby="la-tab-map" hidden>
+            <div class="la-grid">
+              <div>
+                <div class="la-head">
+                  <span class="tl-label">A linear map \(T : V \to W\)</span>
+                  <select id="lm-example" aria-label="Load an example">
+                    <option value="">Examples…</option>
+                  </select>
+                </div>
+                <div class="lm-space"><span class="lm-tag">V =</span><span class="lm-pick" data-space="lm-v"></span></div>
+                <div class="lm-space"><span class="lm-tag">W =</span><span class="lm-pick" data-space="lm-w" data-same></span></div>
+                <div class="lm-field">
+                  <label class="tl-label" for="lm-rule">The rule</label>
+                  <input type="text" id="lm-rule" class="la-line" spellcheck="false" autocomplete="off" autocapitalize="off">
+                  <p class="la-help" id="lm-help"></p>
+                </div>
+                <div class="lm-field">
+                  <label class="tl-label" for="lm-b-kind">Basis \(\mathcal{B}\) of V</label>
+                  <select id="lm-b-kind"><option value="std">the standard basis</option><option value="own">my own basis</option></select>
+                  <textarea id="lm-b" class="la-input la-small" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The vectors of the basis B, one per line" hidden></textarea>
+                </div>
+                <div class="lm-field">
+                  <label class="tl-label" for="lm-c-kind">Basis \(\mathcal{C}\) of W</label>
+                  <select id="lm-c-kind"><option value="same">the same as for V</option><option value="std">the standard basis</option><option value="own">my own basis</option></select>
+                  <textarea id="lm-c" class="la-input la-small" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The vectors of the basis C, one per line" hidden></textarea>
+                  <p class="la-help">One vector per line: (1, 2, 3) or 1 2 3 in ℝⁿ, 1 + x in ℙₙ, [1, 0; 0, 1] in Mₘₓₙ.
+                    With fewer vectors than the dimension, they are a basis of the subspace they span.</p>
+                </div>
+              </div>
+              <div>
+                <p class="tl-label" style="margin: 0 0 .4rem;" id="lm-status" aria-live="polite"></p>
+                <div class="la-preview" id="lm-preview"></div>
+              </div>
+            </div>
+
+            <div class="la-ops" role="group" aria-label="What to compute for T">
+              <button type="button" class="tl-btn" data-op="map-matrix"><i class="fas fa-table-cells-large"></i> Matrix of T</button>
+              <button type="button" class="tl-btn" data-op="map-kernel"><i class="fas fa-diagram-project"></i> Kernel and range</button>
+              <button type="button" class="tl-btn" data-op="map-eigen" id="lm-eigen"><i class="fas fa-crosshairs"></i> Eigenvalues and eigenvectors</button>
+              <button type="button" class="tl-btn" data-op="map-inverse"><i class="fas fa-rotate-left"></i> Inverse of T</button>
+            </div>
+            <label class="tl-check" style="margin-top: 1rem;"><input type="checkbox" class="la-steps-box" checked> Show the steps</label>
+          </div>
+
+          <!-- change of basis (maps.js) -->
+          <div class="tl-card" id="la-panel-basis" role="tabpanel" aria-labelledby="la-tab-basis" hidden>
+            <div class="la-grid">
+              <div>
+                <div class="la-head">
+                  <span class="tl-label">Two bases \(\mathcal{B}\) and \(\mathcal{C}\) of a space V</span>
+                  <select id="cb-example" aria-label="Load an example">
+                    <option value="">Examples…</option>
+                  </select>
+                </div>
+                <div class="lm-space"><span class="lm-tag">V =</span><span class="lm-pick" data-space="cb-v"></span></div>
+                <div class="lm-field">
+                  <label class="tl-label" for="cb-b-kind">Basis \(\mathcal{B}\)</label>
+                  <select id="cb-b-kind"><option value="own">my own basis</option><option value="std">the standard basis</option></select>
+                  <textarea id="cb-b" class="la-input la-small" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The vectors of the basis B, one per line"></textarea>
+                </div>
+                <div class="lm-field">
+                  <label class="tl-label" for="cb-c-kind">Basis \(\mathcal{C}\)</label>
+                  <select id="cb-c-kind"><option value="own">my own basis</option><option value="std">the standard basis</option></select>
+                  <textarea id="cb-c" class="la-input la-small" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="The vectors of the basis C, one per line"></textarea>
+                  <p class="la-help">One vector per line: (1, 2, 3) or 1 2 3 in ℝⁿ, 1 + x in ℙₙ, [1, 0; 0, 1] in Mₘₓₙ.</p>
+                </div>
+                <div class="lm-field">
+                  <label class="tl-label" for="cb-x">A vector \(\mathbf{x}\) of V (optional)</label>
+                  <input type="text" id="cb-x" class="la-line" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="for its coordinates, such as (1, 3)">
+                </div>
+              </div>
+              <div>
+                <p class="tl-label" style="margin: 0 0 .4rem;" id="cb-status" aria-live="polite"></p>
+                <div class="la-preview" id="cb-preview"></div>
+              </div>
+            </div>
+
+            <div class="la-ops" role="group" aria-label="What to compute">
+              <button type="button" class="tl-btn" data-op="cob-matrix"><i class="fas fa-arrow-right-arrow-left"></i> Change-of-coordinates matrix</button>
+              <button type="button" class="tl-btn" data-op="cob-coords" id="cb-coords"><i class="fas fa-location-crosshairs"></i> Coordinates of x</button>
+            </div>
+            <label class="tl-check" style="margin-top: 1rem;"><input type="checkbox" class="la-steps-box" checked> Show the steps</label>
           </div>
 
           <div class="tl-card" id="la-result" style="margin-top: 1.5rem;" hidden>

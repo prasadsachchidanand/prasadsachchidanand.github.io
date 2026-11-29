@@ -6,9 +6,13 @@
  */
 import * as L from './la-core.js';
 import { documentToTypst } from './typst.js';
+import { MAP_OPS, MAP_TITLES, initMaps } from './maps.js';
+import { VEC_OPS, VEC_TITLES, initVectors } from './vectors.js';
+import { opLU, opQR, opLeastSquares, opOrthDiag, opSVD } from './factor.js';
+import { InputError } from './spaces.js';
+import { esc, showSteps, NARROW, disp, stepsHTML, stepsTeX, block, details, boxedPivots, vecList, integerMultiple, cleared, lamTeX, factoredTeX, charPolySteps, cofactorDetSteps, typeset } from './show.js';
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MAX = 8, MAX_EIGEN = 6;
 const EXAMPLES = {
   inv: '2 1 1\n1 3 2\n1 0 0',
@@ -43,25 +47,9 @@ function readMatrix() {
     $('la-preview').innerHTML = '';
   }
   $('la-solve').innerHTML = parsed && parsed.bar >= 0 ? '<i class="fas fa-equals"></i> Solve Ax = b' : '<i class="fas fa-equals"></i> Solve Ax = 0 (null space)';
-  document.querySelectorAll('[data-op]').forEach(b => { b.disabled = !parsed; });
+  document.querySelectorAll('#la-panel-matrix [data-op]').forEach(b => { b.disabled = !parsed; });
 }
 
-// ---------------------------------------------------------------- output helpers
-const showSteps = () => $('la-steps').checked;
-const disp = t => `\\[ ${t} \\]`;
-function stepsHTML(steps, start, bar) {
-  if (!steps.length) return '<p class="tl-muted">No row operations are needed.</p>';
-  return `<ol class="la-steps">${steps.map(s => `<li>${disp(`\\xrightarrow{\\;${s.op}\\;} ${L.texMatrix(s.M, bar)}`)}</li>`).join('')}</ol>`;
-}
-function stepsTeX(steps, start, bar) {
-  const lines = [`${L.texMatrix(start, bar)}`];
-  steps.forEach(s => lines.push(`&\\xrightarrow{${s.op}} ${L.texMatrix(s.M, bar)}`));
-  return `\\begin{align*}\n  ${lines.map((l, i) => (i === 0 ? '&' + l : l)).join(' \\\\\n  ')}\n\\end{align*}`;
-}
-function block(title, html) { return `<section class="la-block"><h3>${esc(title)}</h3>${html}</section>`; }
-function details(summary, html, open) { return `<details class="la-details"${open ? ' open' : ''}><summary>${summary}</summary>${html}</details>`; }   // summary: HTML
-const boxedPivots = (M, pivots) => M.map((r, i) => r.map((v, j) => (pivots.some(([pr, pc]) => pr === i && pc === j) ? { toTeX: () => `\\boxed{${v.toTeX()}}` } : v)));
-const vecList = vs => vs.map(v => L.texVector(v)).join(',\\; ');
 const xName = j => `x_{${j + 1}}`;
 const PARAMS = ['s', 't', 'u', 'v', 'w', 'r', 'p', 'q'];
 
@@ -72,26 +60,7 @@ function generalSolution(basis, free, particular) {
   basis.forEach((v, k) => parts.push(`${free.length <= PARAMS.length ? PARAMS[k] : xName(free[k])}\\,${L.texVector(v)}`));
   return parts.length ? parts.join(' + ') : L.texVector((particular || basis[0]).map(() => L.Q.ZERO));
 }
-// clear denominators of a vector (any nonzero multiple of a basis vector is fine)
-function integerMultiple(v) {
-  if (!v.every(x => x instanceof L.Q)) return null;
-  const lcm = v.reduce((l, x) => { const g = (a, b) => (b ? g(b, a % b) : a); return (l * x.d) / g(l, x.d); }, 1n);
-  return lcm === 1n ? null : v.map(x => x.mul(new L.Q(lcm)));
-}
 const free = (n, pivots) => [...Array(n).keys()].filter(j => !pivots.some(p => p[1] === j));
-// eigenvectors with the fractions cleared (any nonzero multiple of an eigenvector is one too)
-function cleared(v) {
-  const g = (a, b) => (b ? g(b, a % b) : (a < 0n ? -a : a));
-  const dens = [];
-  v.forEach(x => { if (x instanceof L.Q) dens.push(x.d); else { dens.push(x.x.d, x.y.d); } });
-  const lcm = dens.reduce((l, d) => (l * d) / g(l, d), 1n);
-  let w = v.map(x => x.mul(x instanceof L.Q ? new L.Q(lcm) : new L.QS(new L.Q(lcm), L.Q.ZERO, x.d)));
-  if (w.every(x => x instanceof L.Q)) {
-    const k = w.reduce((a, x) => g(a, x.n), 0n);
-    if (k > 1n) w = w.map(x => x.div(new L.Q(k)));
-  }
-  return w;
-}
 
 // ---------------------------------------------------------------- the operations
 function opEchelon(M, reduced) {
@@ -196,185 +165,16 @@ function opDet(M) {
   const sign = r.swaps ? `(-1)^{${r.swaps}} \\cdot ` : '';
   let html = block('Result', disp(`\\det A = ${sign}${factors} = ${r.det.toTeX()}`) +
     `<p>Row replacements do not change the determinant and each row interchange changes its sign (${r.swaps} interchange${r.swaps === 1 ? '' : 's'} here). The echelon form is triangular, so its determinant is the product of its diagonal entries.${r.det.isZero() ? ' Since det A = 0, A is not invertible.' : ' Since det A ≠ 0, A is invertible.'}</p>`);
-  if (showSteps()) html += block('Steps', details('Reduce A to an echelon form, without scaling rows', disp(`A = ${L.texMatrix(M)}`) + stepsHTML(r.steps, M), true));
+  const cof = n >= 2 && n <= MAX_EIGEN ? cofactorDetSteps(M) : null;      // the same determinant, by cofactor expansion
+  if (showSteps()) {
+    html += block('Steps', details('Reduce A to an echelon form, without scaling rows', disp(`A = ${L.texMatrix(M)}`) + stepsHTML(r.steps, M), true) +
+      (cof ? details('Another way: cofactor expansion', cof.html, false) : ''));
+  }
   tex = [`% det A = ${r.det}`, stepsTeX(r.steps, M)];
+  if (cof) tex.push('% The same determinant by cofactor expansion', cof.tex);
   return html;
 }
 
-// eigenvalue as TeX, exact or approximate
-const lamTeX = v => (v.exact ? v.value.toTeX() : L.texApprox(v.approx).replace('\\approx ', ''));
-function factoredTeX(ev) {
-  const n = ev.n, parts = [];
-  ev.factors.forEach(f => {
-    let base;
-    if (f.kind === 'linear') {
-      const r = f.root;
-      base = r.isZero() ? '\\lambda' : `(\\lambda ${r.sign() < 0 ? '+' : '-'} ${(r.sign() < 0 ? r.neg() : r).toTeX()})`;
-    } else base = `(${L.texPoly(f.kind === 'quadratic' ? [f.c, f.b, L.Q.ONE] : f.poly)})`;
-    parts.push(f.mult > 1 ? `${base}^{${f.mult}}` : base);
-  });
-  return (n % 2 ? '-' : '') + parts.join('');
-}
-
-// ---------------------------------------------------------------- det(A − λI) by cofactor expansion, with steps
-// The steps are a list of parts, shown as HTML and copied as LaTeX:
-// { p: text } | { note: text } | { m: rows of an aligned display } | { summary, open, parts }.
-// Texts use only \( \) for maths, so the same string is valid HTML and LaTeX.
-const LAM = '\\lambda';
-const SHOWN = 40;           // at most this many determinants of size ≥ 3 are expanded on the page
-const NARROW = window.matchMedia('(max-width: 640px)');    // a phone: the displays are laid out narrower
-const isConst = p => p.length === 1;
-function monos(p) {         // the terms of a polynomial, highest power first
-  const out = [];
-  for (let k = p.length - 1; k >= 0; k--) {
-    if (p[k].isZero()) continue;
-    const neg = p[k].sign() < 0, a = neg ? p[k].neg() : p[k];
-    out.push({ neg, body: (k > 0 && a.isOne() ? '' : a.toTeX()) + (k === 0 ? '' : k === 1 ? LAM : `${LAM}^{${k}}`) });
-  }
-  return out;
-}
-const joinMonos = (ms, lead) => (ms.length ? ms.map((t, i) => (i === 0 && !lead ? (t.neg ? '-' : '') : (t.neg ? '- ' : '+ ')) + t.body).join(' ') : '0');
-const polyTeX = p => joinMonos(monos(p));
-// an entry of A − λI, constant term first: 4 - \lambda, -\lambda, \frac{1}{2}
-function entryTeX(p) {
-  if (isConst(p)) return p[0].toTeX();
-  const [c, a] = p, neg = a.sign() < 0, abs = neg ? a.neg() : a;
-  const l = (abs.isOne() ? '' : abs.toTeX()) + LAM;
-  return c.isZero() ? (neg ? '-' : '') + l : `${c.toTeX()} ${neg ? '-' : '+'} ${l}`;
-}
-const paren = t => (t.startsWith('-') || / [+-] /.test(t) ? (t.includes('\\frac') ? `\\left(${t}\\right)` : `(${t})`) : t);
-// a product, constants first: 2(8 - \lambda), (1 - \lambda)(8 - \lambda), 6 \cdot (-1)
-function mulTeX(fs) {       // fs: [{ tex, c }], c: is it a constant
-  let xs = [...fs.filter(f => f.c), ...fs.filter(f => !f.c)];
-  if (xs.some(f => !f.c)) xs = xs.filter(f => f.tex !== '1');        // 1(8 - \lambda) is (8 - \lambda); 1 \cdot 1 stays
-  return xs.reduce((s, f, i) => (i === 0 ? f.tex : s + (xs[i - 1].c && f.c ? ' \\cdot ' : '') + f.tex), '');
-}
-const entryF = p => ({ tex: paren(entryTeX(p)), c: isConst(p) });
-const valueF = p => (isConst(p) ? { tex: paren(polyTeX(p)), c: true } : { tex: `(${polyTeX(p)})`, c: false });
-const vmat = B => `\\begin{vmatrix}${B.map(r => r.map(entryTeX).join(' & ')).join(' \\\\ ')}\\end{vmatrix}`;
-// ad - bc, leaving out a product with a zero factor
-function twoTeX(B) {
-  const ad = L.zeroP(B[0][0]) || L.zeroP(B[1][1]) ? '' : mulTeX([entryF(B[0][0]), entryF(B[1][1])]);
-  const bc = L.zeroP(B[0][1]) || L.zeroP(B[1][0]) ? '' : mulTeX([entryF(B[0][1]), entryF(B[1][0])]);
-  return ad && bc ? `${ad} - ${bc}` : ad || (bc ? `-${bc}` : '0');
-}
-// (−1)^{i+j} b_ij as written: (4 - \lambda), - (-1), + 6, - (an entry 1 is left out)
-function coefTeX(t, first) {
-  const sgn = t.sign < 0 ? '- ' : first ? '' : '+ ';
-  return sgn + (isConst(t.entry) && t.entry[0].isOne() ? '' : paren(entryTeX(t.entry)));
-}
-// the same term with the minor's value put in, sign and constant entry combined: 6(2\lambda - 4)
-function valueTermTeX(t, first) {
-  const fs = [valueF(t.sub.value)];
-  let neg = t.sign < 0;
-  if (isConst(t.entry)) {
-    const c = t.entry[0].mul(L.Q.int(t.sign));
-    neg = c.sign() < 0;
-    fs.unshift({ tex: (neg ? c.neg() : c).toTeX(), c: true });
-  } else fs.unshift(entryF(t.entry));
-  return (neg ? '- ' : first ? '' : '+ ') + mulTeX(fs);
-}
-// an aligned display: lhs = line 1 = line 2 = …, each line a list of pieces (the terms)
-const rows = (lhs, lines, long) => ({ lhs, lines: lines.filter(Boolean), long });
-// Its rows. A line gets one row per piece when long (or when the line itself is marked long).
-// narrow (a phone): the left-hand side on a row of its own, every row starting at the left, and
-// one row per piece always.
-function rowsTeX({ lhs, lines, long }, narrow) {
-  const out = [];
-  let last = null;
-  lines.forEach(ps => {
-    const one = ps.join(' ');
-    if (one === last) return;
-    last = one;
-    if ((long || ps.long || narrow) && ps.length > 1) ps.forEach((p, i) => out.push(i === 0 ? `&= ${p}` : `&\\quad {} ${p}`));
-    else out.push(`&= ${one}`);
-  });
-  if (lhs && narrow) out.unshift(`&${lhs}`);
-  else if (lhs) out[0] = `${lhs} ${out[0]}`;
-  return out.join(' \\\\\n');
-}
-function lineText(node) {
-  const { row, index, zeros } = node.line;
-  const signs = Array.from({ length: node.k }, (_, t) => ((index + t) % 2 ? '-' : '+')).join(', ');
-  const where = `${row ? 'row' : 'column'} ${index + 1}`;
-  return (zeros ? `Expand along ${where}, which has ${zeros} zero entr${zeros === 1 ? 'y' : 'ies'} (no row or column has more); the terms with a zero entry drop out.`
-    : 'No row or column has a zero entry, so expand along row 1.') + ` The signs \\((-1)^{i+j}\\) along ${where} are \\(${signs}\\).`;
-}
-// how deep the expansion is shown: all of it, unless that is more than SHOWN determinants
-function shownDepth(tree) {
-  const count = [];
-  (function walk(node, d) { if (node.k < 3) return; count[d] = (count[d] || 0) + 1; (node.terms || []).forEach(t => walk(t.sub, d + 1)); })(tree, 0);
-  let total = 0, depth = 0;
-  for (let d = 0; d < count.length; d++) { total += count[d]; if (total > SHOWN) break; depth = d; }
-  return depth;
-}
-// lhs: the left-hand side; top: the matrix is A − λI; tail: rows added at the end (the factored form)
-function derive(node, lhs, top, depth, maxDepth, tail = []) {
-  const parts = [], vm = top ? [vmat(node.B)] : null, value = [polyTeX(node.value)];
-  if (node.kind === 'one') return [{ m: rows(lhs, [[entryTeX(node.B[0][0])], ...tail]) }];
-  if (node.kind === 'two') {
-    if (top) parts.push({ p: 'For a \\(2 \\times 2\\) matrix, \\(\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = ad - bc\\).' });
-    parts.push({ m: rows(lhs, [vm, [twoTeX(node.B)], value, ...tail]) });
-    return parts;
-  }
-  if (node.kind === 'triangular') {
-    const what = node.upper && node.lower ? 'diagonal' : node.upper ? 'upper triangular' : 'lower triangular';
-    parts.push({ p: `${top ? '\\(A - \\lambda I\\)' : 'This matrix'} is ${what}, so its determinant is the product of its diagonal entries.` });
-    parts.push({ m: rows(lhs, [vm, [mulTeX(node.B.map((r, i) => entryF(r[i])))], value, ...tail]) });
-    return parts;
-  }
-  if (!node.terms.length) {
-    parts.push({ p: `${node.line.row ? 'Row' : 'Column'} ${node.line.index + 1} is zero, so the determinant is 0.` });
-    parts.push({ m: rows(lhs, [vm, ['0'], ...tail]) });
-    return parts;
-  }
-  const long = node.k >= 4;
-  const expansion = node.terms.map((t, n) => coefTeX(t, n === 0) + vmat(t.sub.B));
-  const values = node.terms.map((t, n) => valueTermTeX(t, n === 0));
-  const products = node.terms.filter(t => !L.zeroP(t.value)).map((t, n) => joinMonos(monos(t.value), n > 0));
-  parts.push({ p: lineText(node) });
-  if (node.k === 3) {      // the 2 × 2 minors are worked out in the same display
-    const brackets = node.terms.map((t, n) => `${coefTeX(t, n === 0)}\\left[${twoTeX(t.sub.B)}\\right]`);
-    brackets.long = brackets.length > 2;     // the widest row: one term per row
-    parts.push({ m: rows(lhs, [vm, expansion, brackets, values, products.length ? products : ['0'], value, ...tail]) });
-    return parts;
-  }
-  parts.push({ m: rows(lhs, [vm, expansion], long) });
-  const size = `\\(${node.k - 1} \\times ${node.k - 1}\\)`;
-  if (depth < maxDepth) {
-    parts.push({ p: `The ${size} determinants, each expanded by cofactors in the same way:` });
-    node.terms.forEach(t => parts.push({
-      summary: `Entry \\((${t.i + 1}, ${t.j + 1})\\): delete row ${t.i + 1} and column ${t.j + 1}`,
-      open: depth === 0,
-      parts: derive(t.sub, vmat(t.sub.B), false, depth + 1, maxDepth),
-    }));
-  } else {
-    parts.push({ p: `The ${size} determinants:` });
-    node.terms.forEach(t => parts.push({ m: rows(vmat(t.sub.B), [[polyTeX(t.sub.value)]]) }));
-    parts.push({ note: 'They are expanded by cofactors in the same way; that would be too many steps to show here.' });
-  }
-  parts.push({ p: 'Putting in their values:' });
-  parts.push({ m: rows(top ? lhs : '', [values, products.length ? products : ['0'], value, ...tail], long) });
-  return parts;
-}
-const partsHTML = (ps, narrow) => ps.map(x => (x.m != null ? disp(`\\begin{aligned} ${rowsTeX(x.m, narrow)} \\end{aligned}`)
-  : x.summary ? details(x.summary, partsHTML(x.parts, narrow), x.open)
-  : `<p${x.note ? ' class="tl-muted"' : ''}>${x.p || x.note}</p>`)).join('');
-const partsTeX = ps => ps.map(x => (x.m != null ? `\\begin{align*}\n${rowsTeX(x.m, false)}\n\\end{align*}`
-  : x.summary ? `\\medskip\\noindent ${x.summary}\n\n${partsTeX(x.parts)}`
-  : `${x.p || x.note}\n`)).join('\n');
-
-function charPolySteps(M, ev) {
-  const n = M.length, tree = L.cofactorTree(L.charMatrix(M));
-  const factored = ev.factors.length > 1 || ev.factors.some(f => f.mult > 1);
-  const parts = [];
-  if (n >= 3) parts.push({ p: 'Cofactor expansion along row \\(i\\): \\(\\det B = \\sum_{j} (-1)^{i+j}\\, b_{ij} \\det B_{ij}\\), where \\(B_{ij}\\) is \\(B\\) with row \\(i\\) and column \\(j\\) deleted; down a column it is the same with the roles of \\(i\\) and \\(j\\) exchanged. A row or column with many zeros saves work.' });
-  parts.push(...derive(tree, '\\det(A - \\lambda I)', true, 0, shownDepth(tree), factored ? [[factoredTeX(ev)]] : []));
-  const mult = k => (k === 2 ? ' (a double root)' : k === 3 ? ' (a triple root)' : k > 3 ? ` (a root of multiplicity ${k})` : '');
-  const roots = ev.values.map(v => `\\(\\lambda ${v.exact ? '=' : '\\approx'} ${lamTeX(v)}\\)${mult(v.alg)}`);
-  parts.push({ p: `The eigenvalues are the roots of this polynomial: ${roots.length > 1 ? `${roots.slice(0, -1).join(', ')} and ${roots[roots.length - 1]}` : roots[0]}.` });
-  return { html: partsHTML(parts, NARROW.matches), tex: partsTeX(parts), value: tree.value };
-}
 
 function opEigen(M, diagonalize) {
   needSquare(M, diagonalize ? 'Diagonalization' : 'Eigenvalues');
@@ -439,22 +239,39 @@ const OPS = {
   eigen: M => opEigen(M, false),
   diag: M => opEigen(M, true),
 };
-const TITLES = { ref: 'Row echelon form', rref: 'Reduced row echelon form', rank: 'Rank, column space and row space', solve: 'Solving the system', inverse: 'Inverse', det: 'Determinant', eigen: 'Eigenvalues and eigenvectors', diag: 'Diagonalization' };
+// factor.js: they return { html, tex }
+const MORE = { lu: opLU, qr: opQR, lsq: opLeastSquares, orth: opOrthDiag, svd: opSVD };
+Object.entries(MORE).forEach(([k, f]) => { OPS[k] = (M, bar) => { const r = f(M, bar); tex = r.tex; return r.html; }; });
+const WITH_B = new Set(['solve', 'lsq']);           // these use the column after “|”
+const TITLES = { ref: 'Row echelon form', rref: 'Reduced row echelon form', rank: 'Rank, column space and row space', solve: 'Solving the system', inverse: 'Inverse', det: 'Determinant', eigen: 'Eigenvalues and eigenvectors', diag: 'Diagonalization',
+  lu: 'LU factorization', qr: 'QR factorization', lsq: 'Least-squares solution', orth: 'Orthogonal diagonalization', svd: 'Singular value decomposition' };
+
+// the tabs: Matrix, Vectors (vectors.js), Linear map and Change of basis (maps.js)
+const TABS = ['matrix', 'vectors', 'map', 'basis'];
+const tabOf = op => (op.startsWith('vec-') ? 'vectors' : op.startsWith('map-') ? 'map' : op.startsWith('cob-') ? 'basis' : 'matrix');
+let tab = 'matrix';
+const lastOp = {};          // the last operation on each tab, shown again on coming back to it
 
 function run(op, scroll = true) {
-  if (!parsed) return;
-  const { M, bar } = parsed;
-  const A = bar >= 0 && op !== 'solve' ? M.map(r => r.slice(0, bar)) : M;
   let html;
   try {
-    html = OPS[op](A, op === 'solve' ? bar : -1);
-    if (bar >= 0 && op !== 'solve') html = '<p class="tl-muted">The column after “|” is ignored here; only A is used.</p>' + html;
+    if (MAP_OPS[op]) ({ html, tex } = MAP_OPS[op]());
+    else if (VEC_OPS[op]) ({ html, tex } = VEC_OPS[op]());
+    else {
+      if (!parsed) return;
+      const { M, bar } = parsed;
+      const A = bar >= 0 && !WITH_B.has(op) ? M.map(r => r.slice(0, bar)) : M;
+      html = OPS[op](A, WITH_B.has(op) ? bar : -1);
+      if (bar >= 0 && !WITH_B.has(op)) html = '<p class="tl-muted">The column after “|” is ignored here; only A is used.</p>' + html;
+    }
   } catch (e) {
-    html = `<p class="tl-status" data-kind="error">${esc(e.message || e)}</p>`;
+    if (!(e instanceof InputError)) console.error(e);
+    html = `<p class="tl-status" data-kind="error">${e instanceof InputError ? e.message : esc(e.message || e)}</p>`;
     tex = [];
   }
+  lastOp[tabOf(op)] = op;
   document.querySelectorAll('[data-op]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.op === op)));
-  $('la-title').textContent = TITLES[op];
+  $('la-title').textContent = TITLES[op] || MAP_TITLES[op] || VEC_TITLES[op];
   $('la-output').innerHTML = html;
   $('la-result').hidden = false;
   $('la-copy').hidden = $('la-copy-typst').hidden = !tex.length;
@@ -462,10 +279,6 @@ function run(op, scroll = true) {
   if (scroll) $('la-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function typeset(el) {
-  const mj = window.MathJax;
-  if (mj && mj.startup && mj.startup.promise && mj.typesetPromise) mj.startup.promise.then(() => mj.typesetPromise([el])).catch(() => {});
-}
 
 const PAGE = 'https://prasadsachchidanand.github.io/miscellaneous/linear-algebra-calculator/';
 function copyTeX(typst) {
@@ -477,6 +290,18 @@ function copyTeX(typst) {
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => {});
 }
 
+function showTab(name, remember = true) {
+  tab = name;
+  TABS.forEach(t => {
+    $(`la-tab-${t}`).setAttribute('aria-selected', String(t === name));
+    $(`la-tab-${t}`).tabIndex = t === name ? 0 : -1;
+    $(`la-panel-${t}`).hidden = t !== name;
+  });
+  if (remember) history.replaceState(null, '', name === 'matrix' ? location.pathname + location.search : `#${name}`);
+  if (lastOp[name]) run(lastOp[name], false);
+  else $('la-result').hidden = true;
+}
+
 function start() {
   let t;
   $('la-input').addEventListener('input', () => { clearTimeout(t); t = setTimeout(readMatrix, 250); });
@@ -484,10 +309,26 @@ function start() {
   document.querySelectorAll('[data-op]').forEach(b => b.addEventListener('click', () => run(b.dataset.op)));
   $('la-copy').addEventListener('click', () => copyTeX(false));
   $('la-copy-typst').addEventListener('click', () => copyTeX(true));
-  $('la-steps').addEventListener('change', () => { const on = document.querySelector('[data-op][aria-pressed="true"]'); if (on) run(on.dataset.op); });
+  // "Show the steps": one box on each tab, ticked alike
+  const boxes = document.querySelectorAll('.la-steps-box');
+  boxes.forEach(b => b.addEventListener('change', () => { boxes.forEach(o => { o.checked = b.checked; }); if (lastOp[tab]) run(lastOp[tab]); }));
   // the eigenvalue steps are laid out for the width of the screen: lay them out again when it changes
-  NARROW.addEventListener('change', () => { const on = document.querySelector('[data-op][aria-pressed="true"]'); if (on && /^(eigen|diag)$/.test(on.dataset.op)) run(on.dataset.op, false); });
+  NARROW.addEventListener('change', () => { const op = lastOp[tab]; if (op && /^(eigen|diag|map-eigen)$/.test(op)) run(op, false); });
+  TABS.forEach((name, i) => {
+    $(`la-tab-${name}`).addEventListener('click', () => showTab(name));
+    $(`la-tab-${name}`).addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      const next = TABS[(i + d + TABS.length) % TABS.length];
+      showTab(next);
+      $(`la-tab-${next}`).focus();
+    });
+  });
+  initMaps();
+  initVectors();
   readMatrix();
+  const h = location.hash.slice(1);
+  showTab(TABS.includes(h) ? h : 'matrix', false);
 }
 
 start();

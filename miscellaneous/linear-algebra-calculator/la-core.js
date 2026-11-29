@@ -65,7 +65,7 @@ Q.ONE = new Q(1n);
 export const QF = { zero: () => Q.ZERO, one: () => Q.ONE, of: q => q, name: 'Q' };
 
 // ---------------------------------------------------------------- x + y√d
-function squareFree(n) {            // n = s² · k with k square-free; returns [s, k] (BigInt)
+export function squareFree(n) {     // n = s² · k with k square-free; returns [s, k] (BigInt)
   let sign = n < 0n ? -1n : 1n, k = babs(n), s = 1n;
   for (let p = 2n; p * p <= k; p += (p === 2n ? 1n : 2n)) {
     while (k % (p * p) === 0n) { k /= p * p; s *= p; }
@@ -139,6 +139,16 @@ export const parseMatrix = text => {
   return { M, bar };                  // bar: number of columns before “|”, or -1
 };
 
+// √q for a fraction q ≥ 0, exactly: a fraction, or y√k (a QS with x = 0)
+export function sqrtQ(q) {
+  if (q.sign() < 0) throw new Error('square root of a negative number');
+  if (q.isZero()) return Q.ZERO;
+  const [s, k] = squareFree(q.n * q.d);              // √(n/d) = √(nd)/d = s√k/d
+  const y = new Q(s, q.d);
+  return k === 1n ? y : new QS(Q.ZERO, y, k);
+}
+
+export const transpose = M => M[0].map((_, j) => M.map(r => r[j]));
 export const identity = (n, F = QF) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? F.one() : F.zero())));
 export const toField = (M, F) => M.map(r => r.map(v => (v instanceof Q && F.name === 'QS' ? F.of(v) : v)));
 export const matMul = (A, B) => A.map(row => B[0].map((_, j) => row.reduce((s, v, k) => s.add(v.mul(B[k][j])), row[0].sub(row[0]))));
@@ -198,6 +208,61 @@ export function rowReduce(M, { reduced = true, cols, F = QF } = {}) {
     }
   }
   return { A, steps, pivots, swaps, forward };
+}
+
+// LU factorization (Lay, 2.5): row replacements reduce A to an echelon form U, and the multipliers
+// fill the unit lower triangular L. A row interchange is made only when a pivot position holds 0;
+// then PA = LU with P the permutation matrix of the interchanges.
+export function lu(M) {
+  const m = M.length, n = M[0].length;
+  const U = snap(M), L = identity(m), perm = [...Array(m).keys()];
+  const steps = [], pivots = [];
+  let r = 0, swaps = 0;
+  for (let c = 0; c < n && r < m; c++) {
+    let p = r;
+    while (p < m && U[p][c].isZero()) p++;
+    if (p === m) continue;
+    if (p !== r) {
+      [U[p], U[r]] = [U[r], U[p]];
+      [perm[p], perm[r]] = [perm[r], perm[p]];
+      for (let j = 0; j < r; j++) [L[p][j], L[r][j]] = [L[r][j], L[p][j]];
+      swaps++;
+      steps.push({ op: `R_{${r + 1}} \\leftrightarrow R_{${p + 1}}`, M: snap(U), swap: true });
+    }
+    for (let i = r + 1; i < m; i++) {
+      if (U[i][c].isZero()) continue;
+      const f = U[i][c].div(U[r][c]);
+      U[i] = U[i].map((v, j) => v.sub(f.mul(U[r][j])));
+      L[i][r] = f;
+      steps.push({ op: addRowTeX(i, f, r), M: snap(U) });
+    }
+    pivots.push([r, c]);
+    r++;
+  }
+  const P = perm.map(i => Array.from({ length: m }, (_, j) => (j === i ? Q.ONE : Q.ZERO)));
+  return { L, U, P, steps, swaps, pivots };
+}
+
+// Eigenvalues and orthonormal eigenvectors of a symmetric matrix of numbers (floats), by Jacobi
+// rotations. Used when the exact eigenvalues are not all rational.
+export function jacobiEigen(S) {
+  const n = S.length, A = S.map(r => r.slice());
+  const V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)));
+  for (let sweep = 0; sweep < 100; sweep++) {
+    let off = 0, scale = 0;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { if (i !== j) off += A[i][j] * A[i][j]; scale += A[i][j] * A[i][j]; }
+    if (off <= 1e-30 * (scale || 1)) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (Math.abs(A[p][q]) < 1e-300) continue;
+      const theta = (A[q][q] - A[p][p]) / (2 * A[p][q]);
+      const t = (theta >= 0 ? 1 : -1) / (Math.abs(theta) + Math.sqrt(theta * theta + 1));
+      const c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const a = A[k][p], b = A[k][q]; A[k][p] = c * a - s * b; A[k][q] = s * a + c * b; }
+      for (let k = 0; k < n; k++) { const a = A[p][k], b = A[q][k]; A[p][k] = c * a - s * b; A[q][k] = s * a + c * b; }
+      for (let k = 0; k < n; k++) { const a = V[k][p], b = V[k][q]; V[k][p] = c * a - s * b; V[k][q] = s * a + c * b; }
+    }
+  }
+  return { values: A.map((r, i) => r[i]), vectors: V };     // vectors: the columns of V
 }
 
 export function rank(M) {
