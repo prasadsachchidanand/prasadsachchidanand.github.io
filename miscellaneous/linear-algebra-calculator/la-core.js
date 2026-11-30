@@ -197,7 +197,7 @@ export function rowReduce(M, { reduced = true, cols, F = QF } = {}) {
       if (!A[pr][pc].isOne()) {
         const s = F.one().div(A[pr][pc]);
         A[pr] = A[pr].map(v => v.mul(s));
-        steps.push({ op: `R_{${pr + 1}} \\to ${factorTeX(s)}\\,R_{${pr + 1}}`, M: snap(A) });
+        steps.push({ op: `R_{${pr + 1}} \\to ${s.neg().isOne() ? '-' : `${factorTeX(s)}\\,`}R_{${pr + 1}}`, M: snap(A) });
       }
       for (let i = pr - 1; i >= 0; i--) {
         if (A[i][pc].isZero()) continue;
@@ -318,6 +318,17 @@ export function determinant(M) {
   let d = swaps % 2 ? Q.ONE.neg() : Q.ONE;
   for (let i = 0; i < M.length; i++) d = d.mul(A[i][i]);
   return { det: d, U: A, steps, swaps, rank: pivots.length };
+}
+
+// adj A: the transpose of the matrix of cofactors (−1)^{i+j} det A_ij
+export function adjugate(M) {
+  const n = M.length;
+  if (n === 1) return [[Q.ONE]];
+  const C = M.map((row, i) => row.map((_, j) => {
+    const d = determinant(M.filter((_, r) => r !== i).map(r => r.filter((_, c) => c !== j))).det;
+    return (i + j) % 2 ? d.neg() : d;
+  }));
+  return transpose(C);
 }
 
 // ---------------------------------------------------------------- polynomials over Q (coefficients low → high)

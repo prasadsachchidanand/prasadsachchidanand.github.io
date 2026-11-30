@@ -15,9 +15,9 @@
   <title>Linear Algebra Calculator - Sachchidanand Prasad</title>
   <link rel="canonical" href="https://prasadsachchidanand.github.io/miscellaneous/linear-algebra-calculator/" />
   <meta name="description"
-    content="Linear algebra calculator with steps and exact arithmetic: row reduction, Ax = b, inverse, LU, determinant, eigenvalues, diagonalization, QR, least squares, SVD; linear independence, span, Gram-Schmidt, projections; the matrix, kernel and range of a linear transformation; change of basis.">
+    content="Linear algebra calculator with steps and exact arithmetic: row reduction, Ax = b, Cramer's rule, inverse, adjugate, LU, elementary matrices, determinant, eigenvalues, diagonalization, minimal polynomial, Cayley-Hamilton, Jordan form, QR, least squares, SVD; matrix arithmetic; linear independence, span, coordinates, sum and intersection of subspaces, Gram-Schmidt, projections; the matrix, kernel and range of a linear transformation; change of basis.">
   <meta name="keywords"
-    content="linear algebra calculator, RREF calculator, row echelon form, rank, null space, inverse matrix, determinant, eigenvalues, eigenvectors, diagonalization, LU factorization, QR factorization, least squares, singular value decomposition, SVD, Gram-Schmidt, orthogonal projection, linear independence, span, matrix of a linear transformation, kernel and range, change of basis, change-of-coordinates matrix, steps, exact fractions">
+    content="linear algebra calculator, RREF calculator, row echelon form, rank, null space, inverse matrix, determinant, eigenvalues, eigenvectors, diagonalization, LU factorization, QR factorization, least squares, singular value decomposition, SVD, Gram-Schmidt, orthogonal projection, linear independence, span, matrix of a linear transformation, kernel and range, change of basis, change-of-coordinates matrix, coordinates of a vector, Cramer's rule, adjugate, adjoint, elementary matrices, minimal polynomial, Cayley-Hamilton theorem, Jordan canonical form, matrix multiplication, sum and intersection of subspaces, steps, exact fractions">
   <link rel="icon" type="image/png" href="../../assets/img/favicon.png" />
   <link rel="stylesheet" href="../../assets/style.css">
   <link rel="stylesheet" href="../../assets/tools.css">
@@ -68,15 +68,24 @@
     .lm-field > .tl-label { display: block; margin-bottom: .35rem; }
     .lm-space { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .5rem; }
     .lm-space .lm-tag { font-weight: 700; color: var(--tl-ink); min-width: 2.2rem; }
-    .la-grid > div { min-width: 0; }             /* a long option in a select must not widen the column */
+    .la-grid > div { min-width: 0; }
+    .ar-mats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+    .ar-mats .la-small { margin-top: .3rem; }
+    .ar-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+    .ro-form { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .ro-form input { flex: 1 1 14rem; min-width: 0; }
+    .ro-tools { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+    #ro-message { margin-top: .6rem; }
+    #ro-message .tl-btn { margin-left: .4rem; padding: .2rem .6rem; }
+    .ar-chips .tl-btn { padding: .3rem .7rem; }             /* a long option in a select must not widen the column */
     .lm-pick { flex: 1 1 14rem; min-width: 0; }
     .lm-space select { max-width: 100%; min-width: 0; }
     .la-dims { display: inline-flex; align-items: center; gap: .4rem; }
     .la-dims label { display: inline-flex; align-items: center; gap: .3rem; }
     .la-dims input { width: 4.2rem; }
     .lm-pick { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
-    #lm-status[data-kind="error"], #cb-status[data-kind="error"] { color: var(--tl-err); font-weight: 500; }
-    #lm-status[data-kind="ok"], #cb-status[data-kind="ok"] { color: var(--tl-muted); }
+    #lm-status[data-kind="error"], #cb-status[data-kind="error"], #ar-status[data-kind="error"] { color: var(--tl-err); font-weight: 500; }
+    #lm-status[data-kind="ok"], #cb-status[data-kind="ok"], #ar-status[data-kind="ok"] { color: var(--tl-muted); }
   </style>
 
   <!-- MathJax: configure before loading -->
@@ -104,19 +113,22 @@
             <div class="w-24 h-1 bg-indigo-500 rounded mt-2 mb-4" aria-hidden="true"></div>
           </div>
           <p class="tl-lead">
-            Row reduction, systems, inverse, LU, determinants, eigenvalues and diagonalization; QR, least squares
-            and the singular value decomposition; linear independence, span, coordinates, Gram–Schmidt and
+            Row reduction, systems, Cramer’s rule, inverses (by row reduction and by the adjugate), LU and elementary
+            matrices, determinants, eigenvalues, diagonalization, the minimal polynomial, Cayley–Hamilton and the Jordan
+            form; QR, least squares and the singular value decomposition; arithmetic with matrices \(A\), \(B\),
+            \(C\); linear independence, span, coordinates, sums and intersections of subspaces, Gram–Schmidt and
             projections for vectors in \(\mathbb{R}^n\), \(\mathbb{P}_n\) and \(M_{m \times n}\); the matrix,
-            kernel, range and eigenvectors of a linear map; change of basis. Every step is shown, and the arithmetic
-            is exact: fractions stay fractions, and numbers such as \(1 \pm \sqrt{2}\), \(1 \pm i\) or
+            kernel, range and eigenvectors of a linear map; coordinates and change of basis. Every step is shown, and
+            the arithmetic is exact: fractions stay fractions, and numbers such as \(1 \pm \sqrt{2}\), \(1 \pm i\) or
             \(1/\sqrt{6}\) are kept exact.
           </p>
 
           <div class="la-tabs" role="tablist" aria-label="What to work with">
             <button type="button" role="tab" id="la-tab-matrix" aria-controls="la-panel-matrix" aria-selected="true">Matrix</button>
+            <button type="button" role="tab" id="la-tab-arith" aria-controls="la-panel-arith" aria-selected="false">Arithmetic</button>
             <button type="button" role="tab" id="la-tab-vectors" aria-controls="la-panel-vectors" aria-selected="false">Vectors</button>
             <button type="button" role="tab" id="la-tab-map" aria-controls="la-panel-map" aria-selected="false">Linear map</button>
-            <button type="button" role="tab" id="la-tab-basis" aria-controls="la-panel-basis" aria-selected="false">Change of basis</button>
+            <button type="button" role="tab" id="la-tab-basis" aria-controls="la-panel-basis" aria-selected="false">Coordinates &amp; change of basis</button>
           </div>
 
           <div class="tl-card" id="la-panel-matrix" role="tabpanel" aria-labelledby="la-tab-matrix">
@@ -134,6 +146,7 @@
                     <option value="complex">Complex eigenvalues</option>
                     <option value="system">A system Ax = b</option>
                     <option value="fractions">Fractions</option>
+                    <option value="fib">Fibonacci: powers of [1 1; 1 0]</option>
                   </select>
                 </div>
                 <textarea id="la-input" class="la-input" spellcheck="false" autocomplete="off" autocapitalize="off">1 2 3
@@ -153,16 +166,27 @@
             <div class="la-ops" role="group" aria-label="Row reduction and systems">
               <button type="button" class="tl-btn" data-op="ref"><i class="fas fa-bars-staggered"></i> Row echelon form</button>
               <button type="button" class="tl-btn" data-op="rref"><i class="fas fa-align-left"></i> Reduced row echelon form</button>
+              <button type="button" class="tl-btn" data-op="rowops"><i class="fas fa-hand-pointer"></i> Row operations by hand</button>
               <button type="button" class="tl-btn" data-op="rank"><i class="fas fa-layer-group"></i> Rank, column and row space</button>
               <button type="button" class="tl-btn" data-op="solve" id="la-solve"><i class="fas fa-equals"></i> Solve Ax = 0 (null space)</button>
-              <button type="button" class="tl-btn" data-op="inverse"><i class="fas fa-rotate-left"></i> Inverse (by row reduction)</button>
+              <button type="button" class="tl-btn" data-op="cramer"><i class="fas fa-divide"></i> Cramer’s rule (needs [A | b])</button>
               <button type="button" class="tl-btn" data-op="lu"><i class="fas fa-table-cells-large"></i> LU factorization</button>
+              <button type="button" class="tl-btn" data-op="elem"><i class="fas fa-cubes"></i> Product of elementary matrices</button>
             </div>
-            <p class="la-ophead">Determinants and eigenvalues</p>
-            <div class="la-ops" role="group" aria-label="Determinants and eigenvalues">
+            <p class="la-ophead">Determinant, inverse and properties</p>
+            <div class="la-ops" role="group" aria-label="Determinant, inverse and properties">
               <button type="button" class="tl-btn" data-op="det"><i class="fas fa-calculator"></i> Determinant</button>
+              <button type="button" class="tl-btn" data-op="inverse"><i class="fas fa-rotate-left"></i> Inverse (by row reduction)</button>
+              <button type="button" class="tl-btn" data-op="adj"><i class="fas fa-border-all"></i> Adjugate: A⁻¹ = adj A / det A</button>
+              <button type="button" class="tl-btn" data-op="props"><i class="fas fa-list-check"></i> Properties: trace, Aᵀ, symmetric, …</button>
+            </div>
+            <p class="la-ophead">Eigenvalues</p>
+            <div class="la-ops" role="group" aria-label="Eigenvalues">
               <button type="button" class="tl-btn" data-op="eigen"><i class="fas fa-crosshairs"></i> Eigenvalues and eigenvectors</button>
               <button type="button" class="tl-btn" data-op="diag"><i class="fas fa-table-cells"></i> Diagonalizable? (A = PDP⁻¹)</button>
+              <button type="button" class="tl-btn" data-op="minpoly"><i class="fas fa-square-root-variable"></i> Minimal polynomial, Cayley–Hamilton</button>
+              <button type="button" class="tl-btn" data-op="jordan"><i class="fas fa-stairs"></i> Jordan canonical form</button>
+              <button type="button" class="tl-btn" data-op="powern"><i class="fas fa-superscript"></i> A formula for Aⁿ</button>
               <button type="button" class="tl-btn" data-op="orth"><i class="fas fa-compass-drafting"></i> Symmetric: A = PDPᵀ, quadratic form</button>
             </div>
             <p class="la-ophead">Orthogonality</p>
@@ -172,6 +196,58 @@
               <button type="button" class="tl-btn" data-op="svd"><i class="fas fa-shapes"></i> Singular value decomposition</button>
             </div>
             <label class="tl-check" style="margin-top: 1rem;"><input type="checkbox" class="la-steps-box" id="la-steps" checked> Show the steps</label>
+          </div>
+
+          <!-- arithmetic: A, B, C and an expression in them (arith.js) -->
+          <div class="tl-card" id="la-panel-arith" role="tabpanel" aria-labelledby="la-tab-arith" hidden>
+            <div class="la-grid">
+              <div>
+                <div class="la-head">
+                  <span class="tl-label">Matrices \(A\), \(B\), \(C\) and an expression in them</span>
+                  <select id="ar-example" aria-label="Load an example">
+                    <option value="">Examples…</option>
+                  </select>
+                </div>
+                <div class="ar-mats">
+                  <div><label class="tl-label" for="ar-a">A</label><textarea id="ar-a" class="la-input la-small" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+                  <div><label class="tl-label" for="ar-b">B</label><textarea id="ar-b" class="la-input la-small" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+                  <div><label class="tl-label" for="ar-c">C</label><textarea id="ar-c" class="la-input la-small" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea></div>
+                </div>
+                <p class="la-help">One row per line; separate the entries by spaces or commas. Leave a box empty if you don’t need it.</p>
+                <div class="lm-field">
+                  <label class="tl-label" for="ar-expr">The expression</label>
+                  <input type="text" id="ar-expr" class="la-line" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="such as AB - BA">
+                  <p class="la-help">Products AB or A*B; powers A^2 and A^-1; the transpose A^T; numbers 2A or A/2; I is the identity (A - 3I);
+                    det(A), tr(A), rank(A), adj(A). Press Enter to work it out.</p>
+                </div>
+              </div>
+              <div>
+                <p class="tl-label" style="margin: 0 0 .4rem;" id="ar-status" aria-live="polite"></p>
+                <div class="la-preview" id="ar-preview"></div>
+              </div>
+            </div>
+
+            <div class="la-ops" role="group" aria-label="Work out the expression">
+              <button type="button" class="tl-btn" data-op="ar-eval" id="ar-eval"><i class="fas fa-equals"></i> Work out the expression</button>
+            </div>
+            <p class="la-ophead">Or one of these</p>
+            <div class="ar-chips" role="group" aria-label="Quick expressions">
+              <button type="button" class="tl-btn" data-expr="A + B">A + B</button>
+              <button type="button" class="tl-btn" data-expr="A - B">A − B</button>
+              <button type="button" class="tl-btn" data-expr="3A - 2B">3A − 2B</button>
+              <button type="button" class="tl-btn" data-expr="AB">AB</button>
+              <button type="button" class="tl-btn" data-expr="BA">BA</button>
+              <button type="button" class="tl-btn" data-expr="AB - BA">AB − BA</button>
+              <button type="button" class="tl-btn" data-expr="A^T">Aᵀ</button>
+              <button type="button" class="tl-btn" data-expr="A^T A">AᵀA</button>
+              <button type="button" class="tl-btn" data-expr="A^2">A²</button>
+              <button type="button" class="tl-btn" data-expr="A^3">A³</button>
+              <button type="button" class="tl-btn" data-expr="A^-1">A⁻¹</button>
+              <button type="button" class="tl-btn" data-expr="A^-1 B">A⁻¹B</button>
+              <button type="button" class="tl-btn" data-expr="det(A)">det A</button>
+              <button type="button" class="tl-btn" data-expr="tr(A)">tr A</button>
+            </div>
+            <label class="tl-check" style="margin-top: 1rem;"><input type="checkbox" class="la-steps-box" checked> Show the steps</label>
           </div>
 
           <!-- vectors: independence, span, Gram–Schmidt, projection (vectors.js) -->
@@ -191,8 +267,12 @@
                   <p class="la-help">One vector per line: (1, 2, 3) or 1 2 3 in ℝⁿ, 1 + x in ℙₙ, [1, 0; 0, 1] in Mₘₓₙ.</p>
                 </div>
                 <div class="lm-field">
+                  <label class="tl-label" for="vs-u">A second list \(\mathbf{u}_1, \dots, \mathbf{u}_m\) (optional)</label>
+                  <textarea id="vs-u" class="la-input la-small" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="for the sum and intersection of two subspaces"></textarea>
+                </div>
+                <div class="lm-field">
                   <label class="tl-label" for="vs-w">Another vector \(\mathbf{w}\) (optional)</label>
-                  <input type="text" id="vs-w" class="la-line" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="for “Is w in the span?” and the projection">
+                  <input type="text" id="vs-w" class="la-line" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="for its coordinates (is w in the span?) and the projection">
                 </div>
                 <div class="lm-field" id="vs-ip-box" hidden>
                   <label class="tl-label" for="vs-ip">Inner product on \(\mathbb{P}_n\)</label>
@@ -215,12 +295,13 @@
 
             <div class="la-ops" role="group" aria-label="What to compute for the vectors">
               <button type="button" class="tl-btn" data-op="vec-indep"><i class="fas fa-link"></i> Linearly independent?</button>
-              <button type="button" class="tl-btn" data-op="vec-span"><i class="fas fa-layer-group"></i> Basis and dimension of the span</button>
-              <button type="button" class="tl-btn" data-op="vec-member" id="vs-member"><i class="fas fa-location-crosshairs"></i> Is w in the span? (coordinates)</button>
+              <button type="button" class="tl-btn" data-op="vec-span"><i class="fas fa-layer-group"></i> Basis and dimension of the span, extend to a basis</button>
+              <button type="button" class="tl-btn" data-op="vec-member" id="vs-member"><i class="fas fa-location-crosshairs"></i> Coordinates of w / is w in the span?</button>
               <button type="button" class="tl-btn" data-op="vec-gs"><i class="fas fa-ruler-combined"></i> Gram–Schmidt: orthonormal basis</button>
               <button type="button" class="tl-btn" data-op="vec-proj" id="vs-proj"><i class="fas fa-down-long"></i> Projection of w onto the span</button>
               <button type="button" class="tl-btn" data-op="vec-perp"><i class="fas fa-compass-drafting"></i> Orthogonal complement</button>
               <button type="button" class="tl-btn" data-op="vec-lengths"><i class="fas fa-ruler"></i> Lengths, inner products, angles</button>
+              <button type="button" class="tl-btn" data-op="vec-sum" id="vs-sum"><i class="fas fa-object-group"></i> Sum and intersection of two spans</button>
             </div>
             <label class="tl-check" style="margin-top: 1rem;"><input type="checkbox" class="la-steps-box" checked> Show the steps</label>
           </div>
@@ -254,6 +335,11 @@
                   <p class="la-help">One vector per line: (1, 2, 3) or 1 2 3 in ℝⁿ, 1 + x in ℙₙ, [1, 0; 0, 1] in Mₘₓₙ.
                     With fewer vectors than the dimension, they are a basis of the subspace they span.</p>
                 </div>
+                <div class="lm-field">
+                  <label class="tl-label" for="lm-s">A second map \(S : W \to U\) (optional, for \(S \circ T\))</label>
+                  <div class="lm-space" style="margin: 0 0 .4rem;"><span class="lm-tag">U =</span><span class="lm-pick" data-space="lm-u" data-same="W"></span></div>
+                  <input type="text" id="lm-s" class="la-line" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="such as S(y1, y2) = (y1 - y2, 2y1)">
+                </div>
               </div>
               <div>
                 <p class="tl-label" style="margin: 0 0 .4rem;" id="lm-status" aria-live="polite"></p>
@@ -266,6 +352,7 @@
               <button type="button" class="tl-btn" data-op="map-kernel"><i class="fas fa-diagram-project"></i> Kernel and range</button>
               <button type="button" class="tl-btn" data-op="map-eigen" id="lm-eigen"><i class="fas fa-crosshairs"></i> Eigenvalues and eigenvectors</button>
               <button type="button" class="tl-btn" data-op="map-inverse"><i class="fas fa-rotate-left"></i> Inverse of T</button>
+              <button type="button" class="tl-btn" data-op="map-compose" id="lm-compose"><i class="fas fa-code-merge"></i> Composition S∘T</button>
             </div>
             <label class="tl-check" style="margin-top: 1rem;"><input type="checkbox" class="la-steps-box" checked> Show the steps</label>
           </div>
@@ -275,7 +362,7 @@
             <div class="la-grid">
               <div>
                 <div class="la-head">
-                  <span class="tl-label">Two bases \(\mathcal{B}\) and \(\mathcal{C}\) of a space V</span>
+                  <span class="tl-label">Coordinates relative to bases \(\mathcal{B}\) and \(\mathcal{C}\) of a space V</span>
                   <select id="cb-example" aria-label="Load an example">
                     <option value="">Examples…</option>
                   </select>
@@ -304,8 +391,9 @@
             </div>
 
             <div class="la-ops" role="group" aria-label="What to compute">
-              <button type="button" class="tl-btn" data-op="cob-matrix"><i class="fas fa-arrow-right-arrow-left"></i> Change-of-coordinates matrix</button>
-              <button type="button" class="tl-btn" data-op="cob-coords" id="cb-coords"><i class="fas fa-location-crosshairs"></i> Coordinates of x</button>
+              <button type="button" class="tl-btn" data-op="cob-matrix"><i class="fas fa-arrow-right-arrow-left"></i> <span>Change-of-coordinates matrix \([I]_{\mathcal{B}}^{\mathcal{C}}\)</span></button>
+              <button type="button" class="tl-btn" data-op="cob-coords" id="cb-coords"><i class="fas fa-location-crosshairs"></i> <span>Coordinates of \(\mathbf{x}\): \([\mathbf{x}]_{\mathcal{B}}\), \([\mathbf{x}]_{\mathcal{C}}\)</span></button>
+              <button type="button" class="tl-btn" data-op="cob-dual"><i class="fas fa-asterisk"></i> <span>Dual basis of \(\mathcal{B}\)</span></button>
             </div>
             <label class="tl-check" style="margin-top: 1rem;"><input type="checkbox" class="la-steps-box" checked> Show the steps</label>
           </div>
@@ -322,8 +410,9 @@
           </div>
 
           <p class="tl-note" style="margin-top: 1.5rem;">
-            Made for the Linear Algebra course (MTH100) at IIIT Delhi; the notation follows Lay, <em>Linear Algebra and
-            Its Applications</em>. Try the <a class="tl-link" href="../linear-algebra-practice/">self-assessment
+            Made for the Linear Algebra course (MTH100) at IIIT Delhi; the notation mostly follows Lay, <em>Linear Algebra and
+            Its Applications</em>, with \([T]_{\mathcal{B}}^{\mathcal{C}}\) for the matrix of \(T\) relative to bases
+            \(\mathcal{B}\) and \(\mathcal{C}\), and \([I]_{\mathcal{B}}^{\mathcal{C}}\) for the change-of-coordinates matrix. Try the <a class="tl-link" href="../linear-algebra-practice/">self-assessment
             questions</a> too.
           </p>
         </div>

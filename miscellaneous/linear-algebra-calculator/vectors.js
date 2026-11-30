@@ -27,6 +27,8 @@ const EXAMPLES = {
   legendre: { label: 'ℙ₃: Gram–Schmidt, ∫ from −1 to 1', V: ['P', 3], S: '1\nx\nx^2\nx^3', w: '', ip: ['int', '-1', '1'] },
   values: { label: 'ℙ₂: inner product from values at −1, 0, 1', V: ['P', 2], S: '1\nx\nx^2', w: '', ip: ['pts', '-1, 0, 1'] },
   matrices: { label: 'M₂ₓ₂: span, basis and complement', V: ['M', 2, 2], S: '[1, 0; 0, 1]\n[0, 1; 1, 0]\n[1, 1; 1, 1]', w: '[1, 2; 3, 4]' },
+  sum: { label: 'Sum and intersection of two planes in ℝ⁴', V: ['R', 4], S: '(1, 0, 1, 0)\n(0, 1, 0, 1)', U: '(1, 1, 0, 0)\n(1, 1, 1, 1)', w: '' },
+  sumP: { label: 'ℙ₃: sum and intersection of two subspaces', V: ['P', 3], S: '1 + x\nx^2 - x^3', U: '1 + x + x^2 - x^3\nx + x^3\n1', w: '' },
 };
 
 // ---------------------------------------------------------------- reading the inputs
@@ -64,20 +66,21 @@ function read() {
   try {
     const V = readSpace('vs-v');
     $('vs-s').placeholder = basisPlaceholder(V);
-    const X = varOf($('vs-s').value + $('vs-w').value);
+    const X = varOf($('vs-s').value + $('vs-u').value + $('vs-w').value);
     const { G, desc } = innerProduct(V, X);
     const vs = S.parseVectors($('vs-s').value, V, X, 'Vector');
     if (!vs.length) fail('Type the vectors, one per line.');
+    const us = $('vs-u').value.trim() ? S.parseVectors($('vs-u').value, V, X, 'Vector u') : [];
     let w = null;
     if ($('vs-w').value.trim()) {
       const ws = S.parseVectors($('vs-w').value, V, X, 'The vector w');
       if (ws.length !== 1) fail('Type one vector w.');
       w = ws[0];
     }
-    st = { V, X, vs, w, G, ip: O.ipFrom(G), desc, error: null };
+    st = { V, X, vs, us, w, G, ip: O.ipFrom(G), desc, error: null };
     $('vs-status').innerHTML = `${vs.length} vector${vs.length === 1 ? '' : 's'} in V, dim V = ${V.dim}`;
     $('vs-status').dataset.kind = 'ok';
-    $('vs-preview').innerHTML = disp(R`V = ${V.tex}`) + disp(vs.map((v, j) => R`\mathbf{v}_{${j + 1}} = ${v.tex}`).join(R`, \quad `)) + (w ? disp(R`\mathbf{w} = ${w.tex}`) : '') +
+    $('vs-preview').innerHTML = disp(R`V = ${V.tex}`) + disp(vs.map((v, j) => R`\mathbf{v}_{${j + 1}} = ${v.tex}`).join(R`, \quad `)) + (us.length ? disp(us.map((u, j) => R`\mathbf{u}_{${j + 1}} = ${u.tex}`).join(R`, \quad `)) : '') + (w ? disp(R`\mathbf{w} = ${w.tex}`) : '') +
       `<p class="tl-muted">Inner product: ${desc}.</p>`;
   } catch (e) {
     if (!(e instanceof S.InputError)) console.error(e);
@@ -88,6 +91,7 @@ function read() {
   }
   document.querySelectorAll('#la-panel-vectors [data-op]').forEach(b => { b.disabled = !!st.error; });
   if (!st.error) $('vs-member').disabled = $('vs-proj').disabled = !st.w;
+  if (!st.error) $('vs-sum').disabled = !st.us.length;
   typeset($('vs-status'));
   typeset($('vs-preview'));
 }
@@ -305,14 +309,70 @@ function opLengths() {
   return { html, tex: ['% Lengths and inner products', R`\[ ${norms.join(R`, \quad `)} \]`, R`\[ \left[ ${ipT(R`\mathbf{v}_i`, R`\mathbf{v}_j`)} \right] = ${mat(Gm)} \]`] };
 }
 
-export const VEC_OPS = { 'vec-indep': opIndep, 'vec-span': opSpan, 'vec-member': opMember, 'vec-gs': opGS, 'vec-proj': opProj, 'vec-perp': opPerp, 'vec-lengths': opLengths };
-export const VEC_TITLES = { 'vec-indep': 'Linear independence', 'vec-span': 'A basis of the span', 'vec-member': 'Is w in the span?', 'vec-gs': 'The Gram–Schmidt process', 'vec-proj': 'Orthogonal projection', 'vec-perp': 'The orthogonal complement', 'vec-lengths': 'Lengths, inner products and angles' };
+// ---------------------------------------------------------------- W₁ + W₂ and W₁ ∩ W₂
+function opSum() {
+  const { V, vs, us } = need();
+  if (!us.length) fail(R`Type a second list \(\mathbf{u}_1, \dots, \mathbf{u}_m\) first.`);
+  const k = vs.length, m = us.length, dim = V.dim;
+  const W1 = R`W_1`, W2 = R`W_2`;
+  const uname = j => R`\mathbf{u}_{${j + 1}}`;
+  // bases of W₁ and W₂: the pivot columns
+  const r1 = L.rowReduce(colsOf(vs), { reduced: false }), r2 = L.rowReduce(colsOf(us), { reduced: false });
+  const b1 = r1.pivots.map(p => p[1]), b2 = r2.pivots.map(p => p[1]);
+  // W₁ + W₂: the pivot columns of [v_1 … v_k u_1 … u_m]
+  const both = colsOf([...vs, ...us]);
+  const rs = L.rowReduce(both, { reduced: false });
+  const bs = rs.pivots.map(p => p[1]);
+  const sumBasis = bs.map(j => (j < k ? vs[j] : us[j - k]));
+  const sumNames = bs.map(j => (j < k ? vname(j) : uname(j - k)));
+  // W₁ ∩ W₂: a₁x₁ + … = b₁y₁ + … with x's, y's the two bases: the null space of [x's | −y's]
+  const X1 = b1.map(j => vs[j].c), Y2 = b2.map(j => us[j].c);
+  const Mint = Array.from({ length: dim }, (_, i) => [...X1.map(x => x[i]), ...Y2.map(y => y[i].neg())]);
+  const ns = L.nullSpace(Mint);
+  const inter = ns.basis.map(sol => cleared(X1[0].map((_, i) => X1.reduce((s, x, t) => s.add(sol[t].mul(x[i])), Q.ZERO))));
+  const d1 = b1.length, d2 = b2.length, ds = bs.length, di = inter.length;
+  const direct = di === 0;
+  let words = '';
+  if (ds === dim) words += ` \\(${W1} + ${W2}\\) is all of \\(V = ${V.tex}\\).`;
+  if (di === d1 && d1 < d2) words += ` \\(${W1} \\subseteq ${W2}\\).`;
+  else if (di === d2 && d2 < d1) words += ` \\(${W2} \\subseteq ${W1}\\).`;
+  else if (di === d1 && d1 === d2) words += ` \\(${W1} = ${W2}\\).`;
+  if (direct) words += ` Since \\(${W1} \\cap ${W2} = \\{\\mathbf{0}\\}\\), the sum is a <b>direct sum</b>, \\(${W1} \\oplus ${W2}\\)${ds === dim ? `, so \\(V = ${W1} \\oplus ${W2}\\)` : ''}.`;
+  let html = block('Result',
+    `<p>Here \\(${W1} = \\operatorname{Span}\\{${vlist(k)}\\}\\) has dimension ${d1}, and \\(${W2} = \\operatorname{Span}\\{${vlist(m, 'u')}\\}\\) has dimension ${d2}.</p>` +
+    `<p><b>Sum</b> (dimension ${ds}): a basis of \\(${W1} + ${W2} = \\operatorname{Span}\\{${vlist(k)}, ${vlist(m, 'u')}\\}\\) is</p>` +
+    disp(R`\left\{ ${sumBasis.map(v => v.tex).join(R`,\; `)} \right\} \quad (${sumNames.join(', ')})`) +
+    `<p><b>Intersection</b> (dimension ${di}): ${di ? 'a basis of \\(' + W1 + ' \\cap ' + W2 + '\\) is' : '\\(' + W1 + ' \\cap ' + W2 + ' = \\{\\mathbf{0}\\}\\).'}</p>` +
+    (di ? disp(setOf(inter)) : '') +
+    `<p>Check: \\(\\dim(${W1} + ${W2}) = \\dim ${W1} + \\dim ${W2} - \\dim(${W1} \\cap ${W2})\\), that is, \\(${ds} = ${d1} + ${d2} - ${di}\\).${words}</p>`);
+  if (showSteps()) {
+    const xs = b1.map(j => vname(j)), ys = b2.map(j => uname(j));
+    const coefs = (n, l) => Array.from({ length: n }, (_, t) => `${l}_{${t + 1}}`);
+    const a = coefs(xs.length, 'a'), b = coefs(ys.length, 'b');
+    const eq = R`${xs.map((x, t) => `${a[t]}${x}`).join(' + ')} = ${ys.map((y, t) => `${b[t]}${y}`).join(' + ')}`;
+    const sols = ns.basis.map(sol => R`(${[...a, ...b].join(', ')}) = (${sol.map(q => q.toTeX()).join(', ')})`);
+    html += block('Steps',
+      details(R`Bases of \(W_1\) and \(W_2\): the pivot columns`, coordsNote() + disp(R`${mat(colsOf(vs))} \sim ${mat(boxedPivots(r1.A, r1.pivots))}`) +
+        `<p>so \\(${W1}\\) has basis \\(${xs.join(', ')}\\);</p>` + disp(R`${mat(colsOf(us))} \sim ${mat(boxedPivots(r2.A, r2.pivots))}`) + `<p>so \\(${W2}\\) has basis \\(${ys.join(', ')}\\).</p>`, false) +
+      details(R`\(W_1 + W_2\): row reduce the matrix of all the vectors`, `<p>\\(${W1} + ${W2}\\) is spanned by all the vectors together, so its basis is given by the pivot columns:</p>` + rowReduceBlock('Row reduce', both, rs, true, k), true) +
+      details(R`\(W_1 \cap W_2\): a vector in both spans`, `<p>A vector is in both exactly when it is a combination of the basis of \\(${W1}\\) and also of the basis of \\(${W2}\\):</p>` + disp(eq) +
+        `<p>Moving everything to one side gives a homogeneous system; its matrix has the basis vectors of \\(${W1}\\) as columns, then minus those of \\(${W2}\\):</p>` +
+        disp(mat(Mint)) + stepsHTML(ns.steps, Mint) + disp(R`\sim ${mat(boxedPivots(ns.R, ns.pivots))}`) +
+        (sols.length ? `<p>Each basic solution gives a vector \\(${a.map((c, t) => `${c}${xs[t]}`).join(' + ')}\\) of the intersection (here scaled to clear fractions):</p>` + disp(sols.map((x, t) => R`${x} \;\Rightarrow\; ${texOf(inter[t])}`).join(R` \\ `).replace(/^/, R`\begin{gathered} `) + R` \end{gathered}`) : '<p>The only solution is 0, so the intersection is \\(\\{\\mathbf{0}\\}\\).</p>'), true));
+  }
+  return { html, tex: ['% W_1 + W_2: the pivot columns of all the vectors', stepsTeX(rs.steps, both, k), '% W_1 \\cap W_2: the null space of [basis of W_1 | -(basis of W_2)]', stepsTeX(ns.steps, Mint),
+    R`\[ ${di ? R`W_1 \cap W_2 = \operatorname{Span} ${setOf(inter)}` : R`W_1 \cap W_2 = \{\mathbf{0}\}`} \]`] };
+}
+
+export const VEC_OPS = { 'vec-indep': opIndep, 'vec-span': opSpan, 'vec-member': opMember, 'vec-gs': opGS, 'vec-proj': opProj, 'vec-perp': opPerp, 'vec-lengths': opLengths, 'vec-sum': opSum };
+export const VEC_TITLES = { 'vec-indep': 'Linear independence', 'vec-span': 'A basis of the span', 'vec-member': 'Coordinates of w (is w in the span?)', 'vec-gs': 'The Gram–Schmidt process', 'vec-proj': 'Orthogonal projection', 'vec-perp': 'The orthogonal complement', 'vec-lengths': 'Lengths, inner products and angles', 'vec-sum': 'Sum and intersection of two subspaces' };
 
 // ---------------------------------------------------------------- setting up the tab
 function load(e) {
   setSpace('vs-v', e.V);
   $('vs-s').value = e.S;
   $('vs-w').value = e.w || '';
+  $('vs-u').value = e.U || '';
   if (e.ip) {
     $('vs-ip').value = e.ip[0];
     if (e.ip[0] === 'int') { $('vs-a').value = e.ip[1]; $('vs-b').value = e.ip[2]; }
