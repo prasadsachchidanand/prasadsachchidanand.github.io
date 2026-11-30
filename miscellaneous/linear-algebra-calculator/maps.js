@@ -27,6 +27,10 @@ const MAP_EXAMPLES = {
   symmetric: { label: 'ℙ₂ → M₂ₓ₂, coefficients named', V: ['P', 2], W: ['M', 2, 2], rule: 'T(a + bx + cx^2) = [a, b; b, c]' },
   eigenbasis: { label: 'ℝ² in a basis of eigenvectors', V: ['R', 2], W: 'same', rule: 'T(x) = [7, 2; -4, 1] x', B: '(1, -1)\n(1, -2)' },
   rotation: { label: 'Rotation of ℝ² by 90°', V: ['R', 2], W: 'same', rule: 'T(x1, x2) = (-x2, x1)' },
+  compose: { label: 'Composition S∘T: ℝ³ → ℝ² → ℝ²', V: ['R', 3], W: ['R', 2], rule: 'T(x1, x2, x3) = (x1 + x2, x2 - x3)', S: 'S(y1, y2) = (y1 - y2, 2y1)' },
+  composeP: { label: 'Composition on ℙ₂: S(p) = p′ after T(p) = x p', V: ['P', 2], W: ['P', 3], rule: 'T(p) = x p', S: "S(p) = p'", U: ['P', 2] },
+  onBasis: { label: 'T given on a basis of ℝ²: find T(x, y)', V: ['R', 2], W: 'same', rule: 'T(1, 1) = (2, 3); T(1, -1) = (0, 1)' },
+  onBasisP: { label: 'T given on a basis of ℙ₂, into ℝ²', V: ['P', 2], W: ['R', 2], rule: 'T(1) = (1, 0); T(1 + x) = (1, 1); T(1 + x + x^2) = (0, 2)' },
   twoBases: { label: 'ℝ³ → ℝ², a basis on each side', V: ['R', 3], W: ['R', 2], rule: 'T(x1, x2, x3) = (x1 - 2x2, x2 + x3)', B: '(1, 0, 1)\n(1, 1, 0)\n(0, 1, 1)', C: '(1, 1)\n(1, -1)' },
 };
 const COB_EXAMPLES = {
@@ -81,7 +85,7 @@ const num = n => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven',
 // ---------------------------------------------------------------- reading the inputs
 const KINDS = [['R', 'ℝⁿ'], ['P', 'ℙₙ, polynomials of degree ≤ n'], ['M', 'Mₘₓₙ, m × n matrices']];
 export function pickerHTML(id, same) {
-  return `<select id="${id}-kind" aria-label="The space">${same ? '<option value="same">the same as V</option>' : ''}` +
+  return `<select id="${id}-kind" aria-label="The space">${same ? `<option value="same">the same as ${typeof same === 'string' ? same : 'V'}</option>` : ''}` +
     KINDS.map(([k, t]) => `<option value="${k}">${t}</option>`).join('') + '</select>' +
     `<span class="la-dims"><label id="${id}-a-box"><span id="${id}-a-label">n =</span> <input type="number" id="${id}-a" min="0" max="9" value="3" aria-label="n"></label>` +
     `<label id="${id}-b-box">× <input type="number" id="${id}-b" min="1" max="9" value="2" aria-label="n"></label></span>`;
@@ -134,7 +138,8 @@ const ruleHelp = V => (V.kind === 'P'
   ? "Write T(p) = … using p(2), p', p'', p(x + 1), x p, int(p) (the integral from 0 to x), int(p, 0, 1); or name the coefficients: T(a + bx + cx^2) = …."
   : V.kind === 'M' ? 'Write T(A) = … using A^T, tr(A), an entry such as a12, a product such as [1, 2; 3, 4] A; or name the entries: T([a, b; c, d]) = ….'
     : 'Write T(x1, x2, …) = (…, …) with a name for each coordinate, or T(x) = [1, 2; 3, 4] x.') +
-  ' Multiply with a space or *; write a matrix as [1, 2; 3, 4].';
+  ' Multiply with a space or *; write a matrix as [1, 2; 3, 4].' +
+  (V.kind === 'R' ? ' Or give T on a basis, separated by ;: T(1, 1) = (2, 3); T(1, -1) = (0, 1).' : V.kind === 'P' ? ' Or give T on a basis, separated by ;: T(1) = …; T(1 + x) = …; ….' : ' Or give T on a basis, separated by ;: T([1, 0; 0, 0]) = …; ….');
 
 // ---------------------------------------------------------------- the state of the two tabs
 let mapState = { error: 'Not read yet.' }, cobState = { error: 'Not read yet.' };
@@ -163,6 +168,7 @@ function readMap() {
     const problem = S.linearityProblem(rule);
     if (problem) fail(problem);
     mapState = { V, W, rule, X, B, C, error: null };
+    readSecond(mapState, pv);
   } catch (e) {
     if (!(e instanceof S.InputError)) console.error(e);
     mapState = { error: e instanceof S.InputError ? e.message : esc(e.message || e) };
@@ -170,6 +176,25 @@ function readMap() {
   showMapPreview(mapState, pv);
   document.querySelectorAll('#la-panel-map [data-op]').forEach(b => { b.disabled = !!mapState.error; });
   if (!mapState.error) $('lm-eigen').disabled = !S.sameSpace(mapState.V, mapState.W);
+  $('lm-compose').disabled = !!mapState.error || !mapState.S;
+}
+// the second map S : W → U (optional), for S∘T; a problem with it only turns off "Composition"
+function readSecond(st, pv) {
+  const Uraw = readSpace('lm-u');
+  if (!$('lm-s').value.trim()) return;
+  const U = Uraw || st.W;
+  try {
+    const Sr = S.parseRule($('lm-s').value, st.W, U);
+    const p = S.linearityProblem(Sr);
+    if (p) fail(p);
+    Object.assign(st, { S: Sr, U });
+  } catch (e) {
+    if (!(e instanceof S.InputError)) console.error(e);
+    const m = e instanceof S.InputError ? e.message : esc(e.message || e);
+    // the messages about the left-hand side speak of T and V; here they are S and W
+    st.sError = `The second map \\(S : W \\to U\\): ${m.replace(/(^|[^A-Za-z])T\(/g, '$1S(').replace(/V = /g, 'W = ')}`;
+  }
+  pv.S = st.S; pv.U = U;
 }
 function basisLine(Bs, V, same) {
   if (same) return R`\mathcal{C} = \mathcal{B}`;
@@ -182,14 +207,15 @@ function showMapPreview(st, pv) {
     status.innerHTML = st.error;
     status.dataset.kind = 'error';
   } else {
-    status.innerHTML = `dim V = ${st.V.dim}, dim W = ${st.W.dim}` + (st.B.full ? '' : `; \\(${cal('B')}\\) spans a subspace of dimension ${st.B.k}`);
-    status.dataset.kind = 'ok';
+    status.innerHTML = st.sError || (`dim V = ${st.V.dim}, dim W = ${st.W.dim}` + (st.S ? `, dim U = ${st.U.dim}` : '') + (st.B.full ? '' : `; \\(${cal('B')}\\) spans a subspace of dimension ${st.B.k}`));
+    status.dataset.kind = st.sError ? 'error' : 'ok';
   }
   let html = '';
   if (pv) {
     const { V, W, rule, B, C } = pv;
-    html = disp(R`${rule.F} : ${V.tex} \to ${W.tex}`) + disp(rule.tex);
+    html = disp(R`${rule.F} : ${V.tex} \to ${W.tex}`) + (rule.given ? disp(rule.given.join(R`, \quad `)) + '<p class="tl-muted" style="margin: 0;">so, by linearity,</p>' : '') + disp(rule.tex);
     if (B) html += disp(basisLine(B, V)) + disp(basisLine(C, W, C === B));
+    if (pv.S) html += disp(R`${pv.S.F} : ${W.tex} \to ${pv.U.tex}`) + disp(pv.S.tex);
   }
   $('lm-preview').innerHTML = html;
   typeset(status);
@@ -248,7 +274,7 @@ function matrixOf(st, C, why = R`, so it has no coordinates relative to \(${cal(
   return { M: red.A.slice(0, k).map(r => r.slice(k)), imgs, aug, red };
 }
 const argTeX = (st, j) => { const b = st.B.vecs[j]; return st.B.std && st.V.kind !== 'P' && st.V.kind !== 'M' ? b.name : b.tex; };
-const matName = (st, C) => (C === st.B ? R`[${st.rule.F}]_{\mathcal{B}}` : R`[${st.rule.F}]_{${cal(C.letter)} \leftarrow \mathcal{B}}`);
+const matName = (st, C) => (C === st.B ? R`[${st.rule.F}]_{\mathcal{B}}` : R`[${st.rule.F}]_{\mathcal{B}}^{${cal(C.letter)}}`);
 
 function basisWords(Bs) {
   const V = Bs.V;
@@ -282,6 +308,22 @@ function matrixSteps(st, mm, C) {
   return { html, tex };
 }
 
+// T given by its values T(v_1), …, T(v_n) on a basis: its formula, from A = [T(v_1) ⋯ T(v_n)] [v_1 ⋯ v_n]⁻¹
+function formulaBlock(st) {
+  const { rule: { F, values: x, tex }, V, W } = st, n = V.dim;
+  const how = [V, W].filter((U, i) => U.kind !== 'R' && (i === 0 || !S.sameSpace(U, V))).map(U => (U.kind === 'P' ? 'a polynomial by its coefficients' : 'a matrix by its entries, row by row'));
+  const coordsWord = how.length ? ` (with ${how.join(', and ')})` : '';
+  const vs = seqTeX(j => R`\mathbf{v}_{${j}}`, n), Tv = seqTeX(j => R`${F}(\mathbf{v}_{${j}})`, n);
+  const aug = x.B.map((r, i) => [...r, ...L.identity(n)[i]]);
+  const html = block(`The formula of ${F}`,
+    R`<p>${F} is given on the vectors \(${seqTeX(j => R`\mathbf{v}_{${j}}`, n, ', ')}\), which are a basis. Every vector is a combination of them, and \(${F}(c_1\mathbf{v}_1 + \dots + c_n\mathbf{v}_n) = c_1${F}(\mathbf{v}_1) + \dots + c_n${F}(\mathbf{v}_n)\). In matrices${coordsWord}: \(${F}\) sends the columns of \([\, ${vs} \,]\) to those of \([\, ${Tv} \,]\), so the matrix of \(${F}\) relative to the standard bases is</p>` +
+    disp(R`A = \left[\, ${Tv} \,\right] \left[\, ${vs} \,\right]^{-1} = ${L.texMatrix(x.Wm)}${L.texMatrix(x.Binv)} = ${L.texMatrix(x.A)}`) +
+    '<p>and so</p>' + disp(tex) +
+    (showSteps() ? details(R`The inverse of \([\, ${vs} \,]\): row reduce \([\, ${vs} \mid I \,]\)`, disp(L.texMatrix(aug, n)) + stepsHTML(x.steps, aug, n), false) : ''));
+  return { html, tex: ['% The formula of T from its values on a basis: A = [T(v_1) ... T(v_n)] [v_1 ... v_n]^{-1}',
+    R`\[ A = ${L.texMatrix(x.Wm)}${L.texMatrix(x.Binv)} = ${L.texMatrix(x.A)} \]`, R`\[ ${tex} \]`] };
+}
+
 function opMatrix() {
   const st = need(mapState), C = st.C, mm = matrixOf(st, C), name = matName(st, C);
   const { rule: { F }, V, W, B } = st;
@@ -292,6 +334,11 @@ function opMatrix() {
   if (C === B && !B.std && B.full) {
     const A = matrixOf({ ...st, B: readBasis('std', '', V, st.X, 'E') }, readBasis('std', '', W, st.X, 'E')).M, P = colsOf(B.vecs, V.dim);
     html += block('The standard matrix', `<p>If \\(A\\) is the matrix of \\(${F}\\) relative to the standard basis, and the columns of \\(P\\) are the coordinate vectors of the vectors of \\(\\mathcal{B}\\), then \\(${name} = P^{-1}AP\\), with</p>` + disp(R`A = ${L.texMatrix(A)}, \qquad P = ${L.texMatrix(P)}.`));
+  }
+  if (st.rule.values) {
+    const f = formulaBlock(st);
+    html += f.html;
+    tex.push(...f.tex);
   }
   const s = matrixSteps(st, mm, C);
   if (showSteps()) html += block('Steps', s.html);
@@ -444,7 +491,7 @@ function opInverse() {
   const mm = matrixOf(st, C), M = mm.M, name = matName(st, C), n = M.length;
   const inv = L.inverse(M);
   const aug = M.map((row, i) => [...row, ...L.identity(n)[i]]);
-  const invName = C === B ? R`[${F}^{-1}]_{\mathcal{B}}` : R`[${F}^{-1}]_{\mathcal{B} \leftarrow ${cal(C.letter)}}`;
+  const invName = C === B ? R`[${F}^{-1}]_{\mathcal{B}}` : R`[${F}^{-1}]_{${cal(C.letter)}}^{\mathcal{B}}`;
   let html;
   const tex = ['% The inverse of T', R`\[ ${name} = ${L.texMatrix(M)} \]`, stepsTeX(inv.steps, aug, n)];
   if (!inv.invertible) {
@@ -470,7 +517,7 @@ function opInverse() {
 }
 
 // ---------------------------------------------------------------- change of basis
-const Pname = (to, from) => R`\underset{${cal(to)} \leftarrow ${cal(from)}}{P}`;
+const Pname = (to, from) => R`[I]_{${cal(from)}}^{${cal(to)}}`;      // [I]_B^C: B-coordinates to C-coordinates
 function coordsIn(Bs, c, what) {        // [x]_B by row reducing [b_1 … b_k | x]
   const aug = Array.from({ length: c.length }, (_, i) => [...Bs.vecs.map(b => b.c[i]), c[i]]);
   const red = L.rowReduce(aug, { reduced: true, cols: Bs.k });
@@ -495,7 +542,7 @@ function opChange() {
     `<p>Its columns are the coordinate vectors of the vectors of \\(\\mathcal{B}\\) relative to \\(\\mathcal{C}\\), and for every \\(\\mathbf{x}\\) in ${B.full ? '\\(V\\)' : 'the subspace'}, \\([\\mathbf{x}]_{\\mathcal{C}} = ${Pname('C', 'B')}\\,[\\mathbf{x}]_{\\mathcal{B}}\\). In the other direction:</p>` +
     disp(R`${Pname('B', 'C')} = \left(${Pname('C', 'B')}\right)^{-1} = ${L.texMatrix(back.inv)}`) +
     `<p>Here ${basisWords(B)}, and ${basisWords(C)}.</p>` +
-    (C.std ? `<p>Since \\(\\mathcal{C}\\) is the standard basis, the columns of \\(${Pname('C', 'B')}\\) are just the coordinate vectors of the vectors of \\(\\mathcal{B}\\); this is the matrix \\(P_{\\mathcal{B}}\\).</p>` : ''));
+    (C.std ? `<p>Since \\(\\mathcal{C}\\) is the standard basis, the columns of \\(${Pname('C', 'B')}\\) are just the coordinate vectors of the vectors of \\(\\mathcal{B}\\).</p>` : ''));
   if (showSteps()) {
     const bInv = back.steps ? details(R`The inverse: row reduce \([P \mid I]\)`, disp(L.texMatrix(P.map((r, i) => [...r, ...L.identity(k)[i]]), k)) + stepsHTML(back.steps, P.map((r, i) => [...r, ...L.identity(k)[i]]), k), false) : '';
     html += block('Steps', details(R`Row reduce \([\, ${seqTeX(j => R`\mathbf{c}_{${j}}`, k)} \mid ${seqTeX(j => R`\mathbf{b}_{${j}}`, k)} \,]\) to \([\, I \mid ${Pname('C', 'B')} \,]\)`,
@@ -530,8 +577,63 @@ function opCoords() {
   return { html, tex };
 }
 
-export const MAP_OPS = { 'map-matrix': opMatrix, 'map-kernel': opKernel, 'map-eigen': opEigen, 'map-inverse': opInverse, 'cob-matrix': opChange, 'cob-coords': opCoords };
-export const MAP_TITLES = { 'map-matrix': 'The matrix of T', 'map-kernel': 'Kernel and range of T', 'map-eigen': 'Eigenvalues and eigenvectors of T', 'map-inverse': 'The inverse of T', 'cob-matrix': 'Change-of-coordinates matrix', 'cob-coords': 'Coordinates of x' };
+// ---------------------------------------------------------------- S∘T
+function opCompose() {
+  const st = need(mapState);
+  if (!st.S) fail(st.sError || 'Type a second map S : W → U first.');
+  const { rule: T, S: Sr, V, W, U, B, C, X } = st;
+  const D = readBasis('std', '', U, X, 'D');
+  const cC = cal(C.letter);
+  const mT = matrixOf(st, C), stS = { rule: Sr, V: W, W: U, B: C, X: Sr.X || X }, mS = matrixOf(stS, D);
+  const prod = L.matMul(mS.M, mT.M);
+  const ST = { F: R`(${Sr.F} \circ ${T.F})`, X, V, W: U, apply: c => Sr.apply(S.coords(W, T.apply(c))) };
+  const direct = matrixOf({ ...st, rule: ST, W: U }, D).M;
+  const ok = direct.every((r, i) => r.every((v, j) => v.sub(prod[i][j]).isZero()));
+  const Astd = matrixOf({ ...st, rule: ST, W: U, B: readBasis('std', '', V, X, 'E') }, D).M;
+  const formula = S.formulaOf(R`(${Sr.F} \circ ${T.F})`, V, U, Astd, X).tex;
+  const nT = C === B ? R`[${T.F}]_{\mathcal{B}}` : R`[${T.F}]_{\mathcal{B}}^{${cC}}`;
+  const nS = R`[${Sr.F}]_{${cC}}^{\mathcal{D}}`, nST = R`[${Sr.F} \circ ${T.F}]_{\mathcal{B}}^{\mathcal{D}}`;
+  let html = block('Result',
+    disp(R`${nST} = ${nS}\,${nT} = ${L.texMatrix(mS.M)}${L.texMatrix(mT.M)} = ${L.texMatrix(prod)}`) +
+    `<p>The matrix of a composition is the product of the matrices, in the same order: \\(${Sr.F} \\circ ${T.F}\\) means “first \\(${T.F}\\), then \\(${Sr.F}\\)”. Here ${C === B ? `${basisWords(B)}, for both V and W` : `${basisWords(B)}; ${basisWords(C)}`}; and \\(\\mathcal{D}\\) is the standard basis of \\(U = ${U.tex}\\).${ok ? ` Check: applying \\(${Sr.F} \\circ ${T.F}\\) to the vectors of \\(\\mathcal{B}\\) directly gives the same matrix.` : ''}</p>` +
+    `<p>The formula:</p>` + disp(formula) +
+    (S.sameSpace(V, U) && S.sameSpace(V, W) ? `<p class="tl-muted">In general \\(${Sr.F} \\circ ${T.F} \\neq ${T.F} \\circ ${Sr.F}\\), as matrix products do not commute.</p>` : ''));
+  if (showSteps()) {
+    const sT = matrixSteps(st, mT, C), sS = matrixSteps(stS, mS, D);
+    const fixS = h => (C.letter === 'B' ? h : h.replace(/\\mathcal\{B\}/g, cC).replace(/\\mathbf\{b\}/g, R`\mathbf{c}`));
+    html += block('Steps', details(R`The matrix of \(${T.F}\): \(${nT}\)`, sT.html + disp(R`${nT} = ${L.texMatrix(mT.M)}`), false) +
+      details(R`The matrix of \(${Sr.F}\): \(${nS}\)`, fixS(sS.html) + disp(R`${nS} = ${L.texMatrix(mS.M)}`), false));
+  }
+  return { html, tex: ['% The matrix of S o T is the product of the matrices', R`\[ ${nST} = ${nS}\,${nT} = ${L.texMatrix(mS.M)}${L.texMatrix(mT.M)} = ${L.texMatrix(prod)} \]`, R`\[ ${formula} \]`] };
+}
+
+// ---------------------------------------------------------------- the dual basis of B
+// f_i(x) = the i-th coordinate of x relative to B; with P = [b_1 ⋯ b_n], the coefficients of f_i
+// (on the standard coordinates of x) are row i of P⁻¹
+function opDual() {
+  const st = need(cobState), { V, B, X } = st, n = V.dim;
+  if (!B.full) fail(R`A dual basis needs a basis of all of \(V\); \(\mathcal{B}\) has ${B.k} vectors and \(\dim V = ${n}\).`);
+  const P = colsOf(B.vecs, n), r = L.inverse(P), Pinv = r.inv;
+  const fs = Pinv.map((row, i) => S.formulaOf(`f_{${i + 1}}`, V, S.makeSpace('R', 1), [row], X).tex);
+  const names = seqTeX(j => `f_{${j}}`, n, ', ');
+  const aug = P.map((row, i) => [...row, ...L.identity(n)[i]]);
+  let html = block('Result',
+    `<p>The dual basis \\(\\mathcal{B}^* = \\{${names}\\}\\) of \\(V^*\\) is given by \\(f_i(\\mathbf{b}_j) = 1\\) if \\(i = j\\) and \\(0\\) if \\(i \\neq j\\). So \\(f_i(\\mathbf{x})\\) is the \\(i\\)-th coordinate of \\(\\mathbf{x}\\) relative to \\(\\mathcal{B}\\): \\(\\mathbf{x} = f_1(\\mathbf{x})\\mathbf{b}_1 + \\dots + f_n(\\mathbf{x})\\mathbf{b}_n\\).</p>` +
+    disp(R`\begin{aligned} ${fs.map(f => f.replace(' = ', ' &= ')).join(R` \\[0.6ex] `)} \end{aligned}`) +
+    `<p>Here ${basisWords(B)}.${B.std ? ' For the standard basis, the dual basis picks out the coordinates.' : ''}</p>`);
+  if (showSteps()) {
+    const vals = Pinv.map((row, i) => B.vecs.map(b => row.reduce((s2, c, k) => s2.add(c.mul(b.c[k])), L.Q.ZERO)));
+    html += block('Steps', `<p>Write each \\(f_i\\) by its values on the standard coordinates of \\(\\mathbf{x}\\): \\(f_i(\\mathbf{x}) = \\mathbf{r}_i \\cdot [\\mathbf{x}]\\), with \\(\\mathbf{r}_i\\) a row of numbers. The conditions \\(f_i(\\mathbf{b}_j) = \\delta_{ij}\\) say that the matrix with rows \\(\\mathbf{r}_i\\), times \\(P = [\\, ${seqTeX(j => R`\mathbf{b}_{${j}}`, n)} \\,]\\), is \\(I\\). So the rows \\(\\mathbf{r}_i\\) are the rows of \\(P^{-1}\\):</p>` +
+      disp(R`P = ${L.texMatrix(P)}, \qquad P^{-1} = ${L.texMatrix(Pinv)}`) +
+      details(R`\(P^{-1}\): row reduce \([P \mid I]\)`, disp(L.texMatrix(aug, n)) + stepsHTML(r.steps, aug, n), false) +
+      `<p>Check: the values \\(f_i(\\mathbf{b}_j)\\) (row \\(i\\), column \\(j\\)) are</p>` + disp(L.texMatrix(vals)));
+  }
+  const tex = ['% The dual basis of B: the rows of P^{-1}', stepsTeX(r.steps, aug, n), R`\begin{align*}` + '\n' + fs.map(f => f.replace(' = ', ' &= ')).join(' \\\\\n') + '\n' + R`\end{align*}`];
+  return { html, tex };
+}
+
+export const MAP_OPS = { 'map-matrix': opMatrix, 'map-kernel': opKernel, 'map-eigen': opEigen, 'map-inverse': opInverse, 'map-compose': opCompose, 'cob-matrix': opChange, 'cob-coords': opCoords, 'cob-dual': opDual };
+export const MAP_TITLES = { 'map-matrix': 'The matrix of T', 'map-kernel': 'Kernel and range of T', 'map-eigen': 'Eigenvalues and eigenvectors of T', 'map-inverse': 'The inverse of T', 'map-compose': 'Composition S∘T', 'cob-matrix': 'Change-of-coordinates matrix', 'cob-coords': 'Coordinates of x', 'cob-dual': 'The dual basis' };
 
 // ---------------------------------------------------------------- setting up the two tabs
 function loadMapExample(e) {
@@ -542,6 +644,8 @@ function loadMapExample(e) {
   $('lm-b').value = e.B || '';
   $('lm-c-kind').value = e.C ? 'own' : e.W === 'same' ? 'same' : 'std';
   $('lm-c').value = e.C || '';
+  setSpace('lm-u', e.U || 'same');
+  $('lm-s').value = e.S || '';
 }
 function loadCobExample(e) {
   setSpace('cb-v', e.V);
@@ -552,7 +656,7 @@ function loadCobExample(e) {
   $('cb-x').value = e.x || '';
 }
 export function initMaps() {
-  document.querySelectorAll('[data-space]').forEach(el => { el.innerHTML = pickerHTML(el.dataset.space, el.hasAttribute('data-same')); });   // all tabs
+  document.querySelectorAll('[data-space]').forEach(el => { el.innerHTML = pickerHTML(el.dataset.space, el.hasAttribute('data-same') && (el.dataset.same || 'V')); });   // all tabs
   const fill = (sel, ex) => { sel.insertAdjacentHTML('beforeend', Object.entries(ex).map(([k, e]) => `<option value="${k}">${esc(e.label)}</option>`).join('')); };
   fill($('lm-example'), MAP_EXAMPLES);
   fill($('cb-example'), COB_EXAMPLES);

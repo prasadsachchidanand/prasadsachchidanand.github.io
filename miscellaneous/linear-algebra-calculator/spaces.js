@@ -8,7 +8,7 @@
  * a0 + a1 x + … + an x^n; the entries row by row. All arithmetic is exact (fractions, la-core.js).
  * Error messages are HTML with \( \) maths in them.
  */
-import { Q, inverse as matInverse } from './la-core.js';
+import { Q, inverse as matInverse, determinant, rank as matRank, adjugate } from './la-core.js';
 
 export class InputError extends Error {}
 const fail = html => { throw new InputError(html); };
@@ -158,6 +158,14 @@ function evaluate(node, env) {
     case 'fn': {
       const xs = node.args.map(ev);
       if (node.name === 'transpose') return transpose(xs[0]);
+      if (['det', 'inv', 'rank', 'adj'].includes(node.name)) {
+        const x = xs[0], sq = x.t === 'm' && x.r.length === x.r[0].length;
+        if (node.name === 'rank') { if (!'vm'.includes(x.t)) fail(`rank needs a matrix, not ${describe(x)}.`); return num(Q.int(matRank(toMat(x)).rank)); }
+        if (!sq) fail(`${node.name} needs a square matrix, not ${describe(x)}.`);
+        if (node.name === 'det') return num(determinant(x.r).det);
+        if (node.name === 'adj') return mat(adjugate(x.r));
+        return power(x, -1);
+      }
       if (node.name === 'tr') {
         const x = xs[0];
         if (asScalar(x) != null && x.t !== 'v') return num(asScalar(x));
@@ -178,8 +186,8 @@ function evaluate(node, env) {
 }
 
 // ---------------------------------------------------------------- reading formulas
-const FUNCS = ['tr', 'trace', 'int', 'transpose'];
-function tokenize(src) {
+const FUNCS = ['tr', 'trace', 'int', 'transpose', 'det', 'inv', 'rank', 'adj'];
+export function tokenize(src) {
   const s = String(src).replace(/[−–—]/g, '-').replace(/[’′‘`´]/g, "'").replace(/″/g, "''").replace(/[·×⋅∗]/g, '*')
     .replace(/ᵀ/g, '^T').replace(/²/g, '^2').replace(/³/g, '^3');
   const toks = [];
@@ -208,7 +216,7 @@ function tokenize(src) {
 }
 
 // names: the names that may be used; apps: names of polynomials that can be evaluated, p(2)
-function parse({ toks, s }, names, apps = new Set(), known = '') {
+export function parse({ toks, s }, names, apps = new Set(), known = '') {
   let pos = 0;
   const peek = (d = 0) => toks[pos + d];
   const isOp = (t, v) => t && t.k === 'op' && t.v === v;
@@ -284,7 +292,7 @@ function parse({ toks, s }, names, apps = new Set(), known = '') {
       const args = [expr(false)];
       while (isOp(peek(), ',')) { pos++; args.push(expr(false)); }
       expect(')');
-      const ok = { tr: [1], transpose: [1], int: [1, 3] }[t.v];
+      const ok = { tr: [1], transpose: [1], int: [1, 3], det: [1], inv: [1], rank: [1], adj: [1] }[t.v];
       if (!ok.includes(args.length)) fail(t.v === 'int' ? 'Write int(p) for the integral from 0 to x, or int(p, a, b) for the integral from a to b.' : `${t.v} takes one argument.`);
       return { k: 'fn', name: t.v, args };
     }
@@ -390,6 +398,9 @@ function texAST(node, o) {
       const [a, lo, hi] = node.args;
       if (node.name === 'tr') return `\\operatorname{tr}${par(t(a))}`;
       if (node.name === 'transpose') return `${base(a)}^{T}`;
+      if (node.name === 'det') return `\\det${par(t(a))}`;
+      if (node.name === 'rank' || node.name === 'adj') return `\\operatorname{${node.name}}${par(t(a))}`;
+      if (node.name === 'inv') return `${base(a)}^{-1}`;
       if (!lo) return `\\int_{0}^{${o.X || 'x'}} ${texAST(a, { ...o, at: 's' })}\\, ds`;
       const X = o.X || 'x';
       return `\\int_{${t(lo)}}^{${t(hi)}} ${texAST(a, { ...o, at: X })}\\, d${X}`;
@@ -574,10 +585,113 @@ function pattern(lhs, V) {
   return fail(`For \\(V = ${V.tex}\\), write T(A) = …, or name the ${V.m * V.n} entries row by row, as in T([a, b; c, d]) = ….`);
 }
 
+// ---------------------------------------------------------------- T given by its values on a basis
+// "T(1, 1) = (2, 3); T(1, -1) = (0, 1)": the definitions, split at ; (or at a comma before the
+// next T( ), outside brackets
+function definitions(src) {
+  const parts = [];
+  let depth = 0, last = 0;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if ('([{'.includes(ch)) depth++;
+    else if (')]}'.includes(ch)) depth--;
+    else if (depth === 0 && (ch === ';' || ch === '\n' || (ch === ',' && /^,\s*[A-Za-z]\s*\(/.test(src.slice(i)) && src.slice(last, i).includes('=')))) {
+      parts.push(src.slice(last, i)); last = i + 1;
+    }
+  }
+  parts.push(src.slice(last));
+  return parts.map(p => p.trim()).filter(Boolean);
+}
+// the letters of a polynomial variable may appear in a vector; nothing else may
+const concrete = (text, V) => tokenize(text).toks.every(t => t.k !== 'id' || (V.kind === 'P' && /^[xt]$/.test(t.v)));
+const LETTERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'k'];
+// the names of the coordinates of a general element of V, and how it is written
+function generalNames(V, X, avoidX) {
+  if (V.kind === 'R' && avoidX && V.n <= LETTERS.length) return { ns: LETTERS.slice(0, V.n), tex: LETTERS.slice(0, V.n).join(', ') };
+  if (V.kind === 'R') {
+    const ns = V.n <= 3 ? ['x', 'y', 'z'].slice(0, V.n) : Array.from({ length: V.n }, (_, i) => `x_{${i + 1}}`);
+    return { ns, tex: ns.join(', ') };
+  }
+  const ns = V.dim <= LETTERS.length ? LETTERS.slice(0, V.dim) : Array.from({ length: V.dim }, (_, i) => `a_{${i + 1}}`);
+  if (V.kind === 'P') return { ns, tex: ns.map((a, k) => a + (k === 0 ? '' : k === 1 ? X : `${X}^{${k}}`)).join(' + ') };
+  return { ns, tex: `\\begin{bmatrix}${rowsOf(V, ns).map(r => r.join(' & ')).join(' \\\\ ')}\\end{bmatrix}` };
+}
+// Σ c_j name_j, as TeX: 2x - y, \frac{1}{2}a + c, 0
+function linearTeX(cs, ns) {
+  const ts = [];
+  cs.forEach((c, j) => {
+    if (c.isZero()) return;
+    const neg = c.sign() < 0, a = neg ? c.neg() : c;
+    ts.push({ neg, body: `${a.isOne() ? '' : a.toTeX()}${ns[j]}` });
+  });
+  return ts.length ? ts.map((t, i) => (i === 0 ? (t.neg ? '-' : '') + t.body : `${t.neg ? '-' : '+'} ${t.body}`)).join(' ') : '0';
+}
+// the formula of the linear map with matrix A (in the standard bases) as TeX: T(x, y) = (x + y, 2x),
+// T(a + bx + cx^2) = …, T\left(\begin{bmatrix} a & b \\ c & d \end{bmatrix}\right) = …
+export function formulaOf(F, V, W, A, X = 'x') {
+  const g = generalNames(V, X, W.kind === 'P');
+  const forms = A.map(r => linearTeX(r, g.ns));
+  const bracket = t => (/ [+-] /.test(t) ? `(${t})` : t);
+  let out;
+  if (W.kind === 'R') out = W.n === 1 ? forms[0] : `(${forms.join(', ')})`;
+  else if (W.kind === 'P') {
+    const ts = [];
+    const more = forms.filter(f => f !== '0').length > 1;
+    forms.forEach((f, k2) => { if (f === '0') return; const pow = k2 === 0 ? '' : k2 === 1 ? X : `${X}^{${k2}}`; ts.push(k2 === 0 ? (more ? bracket(f) : f) : `${bracket(f)}${pow}`); });
+    out = ts.length ? ts.join(' + ').replace(/\+ -/g, '- ') : '0';
+  } else out = `\\begin{bmatrix}${rowsOf(W, forms).map(r => r.join(' & ')).join(' \\\\ ')}\\end{bmatrix}`;
+  const lhs = V.kind === 'M' ? `${F}\\left(${g.tex}\\right)` : `${F}(${g.tex})`;
+  return { tex: `${lhs} = ${out}`, g, forms, lhs };
+}
+function valuesRule(src, V, W) {
+  const parts = definitions(src);
+  const defs = [];
+  for (const part of parts) {
+    const m = /^([A-Za-z])\s*\(([\s\S]*)\)\s*=([\s\S]*)$/.exec(part);
+    if (!m || m[3].includes('=') || !m[2].trim() || !concrete(m[2], V)) return null;
+    defs.push({ F: m[1], arg: m[2].trim(), val: m[3].trim() });
+  }
+  if (!defs.length) return null;
+  const F = defs[0].F;
+  if (defs.some(d => d.F !== F)) fail(`Use the same name for the map in every definition, such as ${F}.`);
+  const all = defs.map(d => d.arg + ' ' + d.val).join(' ');
+  const X = /(^|[^A-Za-z])t([^A-Za-z]|$)/.test(all) && !/(^|[^A-Za-z])x([^A-Za-z]|$)/.test(all) ? 't' : 'x';
+  const read = (text, U, what) => {
+    const names = U.kind === 'P' || V.kind === 'P' || W.kind === 'P' ? new Set(['x', 't']) : new Set();
+    try { return coords(U, evaluate(parse(tokenize(text), names), { x: X1(), t: X1() })); } catch (e) {
+      if (!(e instanceof InputError)) throw e;
+      return fail(`In “${esc(text)}” (${what}): ${/^(a|an) /.test(e.message) ? `this is ${e.message}` : e.message}.`.replace(/\.\.$/, '.'));
+    }
+  };
+  const vs = defs.map((d, j) => read(definitions(d.arg.replace(/,/g, ';')).length > 1 && V.kind === 'R' ? `(${d.arg})` : d.arg, V, `vector ${j + 1}, which should be in \\(V = ${V.tex}\\)`));
+  const ws = defs.map((d, j) => read(d.val, W, `the value of ${F} at vector ${j + 1}, which should be in \\(W = ${W.tex}\\)`));
+  const n = V.dim, k = defs.length;
+  const B = Array.from({ length: n }, (_, i) => vs.map(v => v[i]));        // columns: the vectors
+  const inv = k === n ? matInverse(B) : null;
+  if (!inv || !inv.invertible) {
+    const why = k < n ? `${k} vector${k === 1 ? '' : 's'}, but \\(\\dim ${V.tex} = ${n}\\)` : k > n ? `${k} vectors, more than \\(\\dim ${V.tex} = ${n}\\)` : 'vectors that are linearly dependent';
+    fail(`${F} is given on ${why}. A linear map is fixed by its values on a <b>basis</b>, so give ${F} at ${n} linearly independent vectors.`);
+  }
+  const Wm = Array.from({ length: W.dim }, (_, i) => ws.map(w => w[i]));
+  const A = Wm.map(r => inv.inv[0].map((_, j) => r.reduce((s, x, t) => s.add(x.mul(inv.inv[t][j])), Q.ZERO)));
+  const { tex, g } = formulaOf(F, V, W, A, X);
+  const elTeX = (U, c) => (U.kind === 'R' ? (U.n === 1 ? c[0].toTeX() : `(${c.map(v => v.toTeX()).join(', ')})`) : texCoords(U, c, X));
+  const make = c => (W.kind === 'R' ? vec(c) : W.kind === 'P' ? { t: 'p', c: trim(c) } : mat(rowsOf(W, c)));
+  return {
+    F, X, V, W, pattern: { kind: 'values' },
+    tex,
+    given: defs.map((d, j) => `${V.kind === 'R' ? `${F}${V.n === 1 ? `(${elTeX(V, vs[j])})` : elTeX(V, vs[j])}` : applyTeX(F, V, texCoords(V, vs[j], X))} = ${elTeX(W, ws[j])}`),
+    values: { vs, ws, B, Binv: inv.inv, steps: inv.steps, Wm, A, general: g },
+    apply: c => make(A.map(r => r.reduce((s, x, j) => s.add(x.mul(c[j])), Q.ZERO))),
+  };
+}
+
 // ---------------------------------------------------------------- a linear map T : V → W
 export function parseRule(text, V, W) {
   const src = String(text || '').trim();
   if (!src) fail('Type the rule for T, such as T(p) = p\' + x p.');
+  const byValues = valuesRule(src, V, W);
+  if (byValues) return byValues;
   let F = 'T', lhs = null, body = src;
   const eq = src.indexOf('=');
   if (eq >= 0) {
@@ -634,15 +748,15 @@ export function linearityProblem(rule) {
   const w = c => texCoords(W, c, X), v = c => texCoords(V, c, X);
   const TE = E.map(e => T(e.c));                // first, so that a value not in W is reported at a basis vector
   const z = T(zeros(n));
-  if (!z.every(x => x.isZero())) return `<b>T is not linear</b>: \\(${F}(0) = ${w(z)}\\), but a linear map sends 0 to 0.`;
+  if (!z.every(x => x.isZero())) return `<b>${F} is not linear</b>: \\(${F}(0) = ${w(z)}\\), but a linear map sends 0 to 0.`;
   for (let i = 0; i < n; i++) for (let j = i; j < n; j++) {
     const u = E[i].c, x = E[j].c, lhs = T(sum(u, x)), rhs = sum(TE[i], TE[j]);
-    if (!same(lhs, rhs)) return `<b>T is not linear</b>: with \\(u = ${v(u)}\\) and \\(v = ${v(x)}\\), \\(${F}(u + v) = ${w(lhs)}\\), but \\(${F}(u) + ${F}(v) = ${w(rhs)}\\).`;
+    if (!same(lhs, rhs)) return `<b>${F} is not linear</b>: with \\(u = ${v(u)}\\) and \\(v = ${v(x)}\\), \\(${F}(u + v) = ${w(lhs)}\\), but \\(${F}(u) + ${F}(v) = ${w(rhs)}\\).`;
   }
   const k = [2, -3, 5, -1, 4, -6, 3, -2, 7].slice(0, n).map(Q.int);
   const u = k.reduce((s, kj, j) => s.map((x, i) => x.add(kj.mul(E[j].c[i]))), zeros(n));
   const lhs = T(u), rhs = k.reduce((s, kj, j) => s.map((x, i) => x.add(kj.mul(TE[j][i]))), zeros(W.dim));
-  if (!same(lhs, rhs)) return `<b>T is not linear</b>: \\(${F}\\left(${v(u)}\\right) = ${w(lhs)}\\), which is not the same combination of \\(${E.map(e => `${F}(${e.name})`).join(', ')}\\).`;
+  if (!same(lhs, rhs)) return `<b>${F} is not linear</b>: \\(${F}\\left(${v(u)}\\right) = ${w(lhs)}\\), which is not the same combination of \\(${E.map(e => `${F}(${e.name})`).join(', ')}\\).`;
   return null;
 }
 

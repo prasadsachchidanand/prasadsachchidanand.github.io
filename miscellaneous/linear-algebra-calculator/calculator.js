@@ -8,7 +8,10 @@ import * as L from './la-core.js';
 import { documentToTypst } from './typst.js';
 import { MAP_OPS, MAP_TITLES, initMaps } from './maps.js';
 import { VEC_OPS, VEC_TITLES, initVectors } from './vectors.js';
+import { AR_OPS, AR_TITLES, initArith } from './arith.js';
 import { opLU, opQR, opLeastSquares, opOrthDiag, opSVD } from './factor.js';
+import { opAdjugate, opCramer, opElementary, opMinPoly, opJordan, opProps, opPowerN } from './more.js';
+import { opRowOps, rowOpsAction } from './rowops.js';
 import { InputError } from './spaces.js';
 import { esc, showSteps, NARROW, disp, stepsHTML, stepsTeX, block, details, boxedPivots, vecList, integerMultiple, cleared, lamTeX, factoredTeX, charPolySteps, cofactorDetSteps, typeset } from './show.js';
 
@@ -23,6 +26,7 @@ const EXAMPLES = {
   complex: '0.5 -0.6\n0.75 1.1',
   system: '1 2 -1 | 4\n2 1 1 | 5\n1 -1 2 | 1',
   fractions: '1/2 1/3\n1/4 1/5',
+  fib: '1 1\n1 0',
 };
 
 let parsed = null;          // { M, bar } of the box, or null
@@ -240,15 +244,17 @@ const OPS = {
   diag: M => opEigen(M, true),
 };
 // factor.js: they return { html, tex }
-const MORE = { lu: opLU, qr: opQR, lsq: opLeastSquares, orth: opOrthDiag, svd: opSVD };
+const MORE = { lu: opLU, qr: opQR, lsq: opLeastSquares, orth: opOrthDiag, svd: opSVD,
+  adj: opAdjugate, cramer: opCramer, elem: opElementary, minpoly: opMinPoly, jordan: opJordan, props: opProps, rowops: opRowOps, powern: opPowerN };
 Object.entries(MORE).forEach(([k, f]) => { OPS[k] = (M, bar) => { const r = f(M, bar); tex = r.tex; return r.html; }; });
-const WITH_B = new Set(['solve', 'lsq']);           // these use the column after “|”
+const WITH_B = new Set(['solve', 'lsq', 'cramer', 'rowops']);           // these use the column after “|”
 const TITLES = { ref: 'Row echelon form', rref: 'Reduced row echelon form', rank: 'Rank, column space and row space', solve: 'Solving the system', inverse: 'Inverse', det: 'Determinant', eigen: 'Eigenvalues and eigenvectors', diag: 'Diagonalization',
-  lu: 'LU factorization', qr: 'QR factorization', lsq: 'Least-squares solution', orth: 'Orthogonal diagonalization', svd: 'Singular value decomposition' };
+  lu: 'LU factorization', qr: 'QR factorization', lsq: 'Least-squares solution', orth: 'Orthogonal diagonalization', svd: 'Singular value decomposition',
+  adj: 'Adjugate and inverse', cramer: 'Cramer’s rule', elem: 'A product of elementary matrices', minpoly: 'Characteristic and minimal polynomials', jordan: 'Jordan canonical form', props: 'Properties of A', rowops: 'Row operations by hand', powern: 'A formula for Aⁿ' };
 
-// the tabs: Matrix, Vectors (vectors.js), Linear map and Change of basis (maps.js)
-const TABS = ['matrix', 'vectors', 'map', 'basis'];
-const tabOf = op => (op.startsWith('vec-') ? 'vectors' : op.startsWith('map-') ? 'map' : op.startsWith('cob-') ? 'basis' : 'matrix');
+// the tabs: Matrix, Arithmetic (arith.js), Vectors (vectors.js), Linear map and Coordinates (maps.js)
+const TABS = ['matrix', 'arith', 'vectors', 'map', 'basis'];
+const tabOf = op => (op.startsWith('vec-') ? 'vectors' : op.startsWith('map-') ? 'map' : op.startsWith('cob-') ? 'basis' : op.startsWith('ar-') ? 'arith' : 'matrix');
 let tab = 'matrix';
 const lastOp = {};          // the last operation on each tab, shown again on coming back to it
 
@@ -257,6 +263,7 @@ function run(op, scroll = true) {
   try {
     if (MAP_OPS[op]) ({ html, tex } = MAP_OPS[op]());
     else if (VEC_OPS[op]) ({ html, tex } = VEC_OPS[op]());
+    else if (AR_OPS[op]) ({ html, tex } = AR_OPS[op]());
     else {
       if (!parsed) return;
       const { M, bar } = parsed;
@@ -271,7 +278,7 @@ function run(op, scroll = true) {
   }
   lastOp[tabOf(op)] = op;
   document.querySelectorAll('[data-op]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.op === op)));
-  $('la-title').textContent = TITLES[op] || MAP_TITLES[op] || VEC_TITLES[op];
+  $('la-title').textContent = TITLES[op] || MAP_TITLES[op] || VEC_TITLES[op] || AR_TITLES[op];
   $('la-output').innerHTML = html;
   $('la-result').hidden = false;
   $('la-copy').hidden = $('la-copy-typst').hidden = !tex.length;
@@ -313,7 +320,7 @@ function start() {
   const boxes = document.querySelectorAll('.la-steps-box');
   boxes.forEach(b => b.addEventListener('change', () => { boxes.forEach(o => { o.checked = b.checked; }); if (lastOp[tab]) run(lastOp[tab]); }));
   // the eigenvalue steps are laid out for the width of the screen: lay them out again when it changes
-  NARROW.addEventListener('change', () => { const op = lastOp[tab]; if (op && /^(eigen|diag|map-eigen)$/.test(op)) run(op, false); });
+  NARROW.addEventListener('change', () => { const op = lastOp[tab]; if (op && /^(eigen|diag|map-eigen|elem|det|cramer|ar-eval)$/.test(op)) run(op, false); });
   TABS.forEach((name, i) => {
     $(`la-tab-${name}`).addEventListener('click', () => showTab(name));
     $(`la-tab-${name}`).addEventListener('keydown', e => {
@@ -324,8 +331,18 @@ function start() {
       $(`la-tab-${next}`).focus();
     });
   });
+  // "Row operations by hand": its form and buttons are in the output; after each action, show it again
+  const again = () => { run('rowops', false); const i = $('ro-input'); if (i) i.focus({ preventScroll: true }); };
+  $('la-output').addEventListener('submit', e => { if (e.target.id !== 'ro-form') return; e.preventDefault(); rowOpsAction({ kind: 'apply', text: $('ro-input').value }); again(); });
+  $('la-output').addEventListener('click', e => {
+    const b = e.target.closest('[data-ro]');
+    if (!b) return;
+    rowOpsAction(b.dataset.ro === 'use' ? { kind: 'apply', text: b.dataset.text } : { kind: b.dataset.ro });
+    again();
+  });
   initMaps();
   initVectors();
+  initArith();
   readMatrix();
   const h = location.hash.slice(1);
   showTab(TABS.includes(h) ? h : 'matrix', false);

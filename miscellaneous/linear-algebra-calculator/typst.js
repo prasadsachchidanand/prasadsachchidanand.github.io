@@ -16,6 +16,8 @@ const SYMBOLS = {
   ge: '>=', geq: '>=', in: 'in', checkmark: 'checkmark', prime: 'prime', leftarrow: '<-', Rightarrow: '=>', mapsto: '|->',
   ker: 'ker', dim: 'dim', int: 'integral', top: 'top', langle: '⟨', rangle: '⟩', perp: 'perp', vdots: 'dots.v', ddots: 'dots.down',
   cos: 'cos', theta: 'theta', sigma: 'sigma', Sigma: 'Sigma',
+  circ: 'compose', delta: 'delta',
+  cap: 'inter', cup: 'union', oplus: 'plus.o', subseteq: 'subset.eq', chi: 'chi',
   ',': 'thin', ':': 'med', ';': 'thick', '!': '', ' ': ' ', '{': '{', '}': '}', '|': 'bar.v.double',
 };
 const DELIMS = { bmatrix: '"["', pmatrix: '"("', vmatrix: '"|"', Vmatrix: '"||"', Bmatrix: '"{"', matrix: '#none' };
@@ -48,7 +50,8 @@ export function mathToTypst(src, ctx = 'align') {
 
   function cmd(name, c) {
     switch (name) {
-      case 'frac': { const a = group(null), b = group(null); return ` frac(${a}, ${b})`; }
+      case 'binom': { const a = group(null), b = group(null); return ` binom(${a}, ${b})`; }
+      case 'frac': case 'dfrac': case 'tfrac': { const a = group(null), b = group(null); return ` frac(${a}, ${b})`; }
       case 'sqrt': return ` sqrt(${group(null)})`;
       case 'xrightarrow': return ` stretch(->)^(${group(null)}) `;
       case 'text': case 'mathrm': case 'textrm': return ` "${raw()}" `;
