@@ -50,6 +50,7 @@ export function mathToTypst(src, ctx = 'align') {
 
   function cmd(name, c) {
     switch (name) {
+      case 'substack': return ` mat(delim: #none, ${group('matrix')}) `;      // operations stacked over an arrow
       case 'binom': { const a = group(null), b = group(null); return ` binom(${a}, ${b})`; }
       case 'frac': case 'dfrac': case 'tfrac': { const a = group(null), b = group(null); return ` frac(${a}, ${b})`; }
       case 'sqrt': return ` sqrt(${group(null)})`;

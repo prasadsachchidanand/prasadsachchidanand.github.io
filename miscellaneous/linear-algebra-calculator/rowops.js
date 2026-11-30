@@ -110,10 +110,10 @@ export function opRowOps(M, bar) {
     `<div class="ro-tools"><button type="button" class="tl-btn" data-ro="hint"><i class="fas fa-lightbulb"></i> Suggest a step</button>` +
     `<button type="button" class="tl-btn" data-ro="undo"${state.steps.length ? '' : ' disabled'}><i class="fas fa-rotate-left"></i> Undo</button>` +
     `<button type="button" class="tl-btn" data-ro="reset"${state.steps.length ? '' : ' disabled'}><i class="fas fa-arrows-rotate"></i> Start again</button></div>` +
-    `<p class="la-help">Swap: <code>R1 &lt;-&gt; R2</code>. Scale: <code>R3 -&gt; 1/2 R3</code> or <code>R3 -&gt; -R3</code>. Replace: <code>R2 -&gt; R2 - 3R1</code>. Several at once: separate them by <code>;</code>.</p>` +
+    `<p class="la-help">Swap: <code>R1 &lt;-&gt; R2</code>. Scale: <code>R3 -&gt; 1/2 R3</code> or <code>R3 -&gt; -R3</code>. Replace: <code>R2 -&gt; R2 - 3R1</code>. Several at once: <code>R2 -&gt; R2 - R1, R3 -&gt; R3 - 2R1</code> (or separate them by <code>;</code> or “and”).</p>` +
     (state.message ? `<p class="tl-status" data-kind="${state.messageKind || 'error'}" id="ro-message">${state.message}</p>` : '') +
     block('Now', disp(L.texMatrix(now, bar)) + `<p>${word}</p>`) +
-    block(`Your row operations (${state.steps.length})`, disp(L.texMatrix(state.start, bar)) + hist);
+    block(`Your row operations (${state.steps.reduce((t, x) => t + (x.count || 1), 0)})`, disp(L.texMatrix(state.start, bar)) + hist);
   const tex = state.steps.length ? ['% Row operations', stepsTeX(state.steps, state.start, bar)] : [];
   return { html, tex };
 }
@@ -133,18 +133,27 @@ export function rowOpsAction(a) {
     state.messageKind = 'info';
     return;
   }
-  const parts = String(a.text || '').split(/[;\n]/).map(x => x.trim()).filter(Boolean);
+  // several operations: separated by ; or "and", or by a comma before the next R… ->
+  const parts = String(a.text || '').split(/;|\n|\band\b|,(?=\s*[Rr]\s*_?\{?\d+\}?\s*(?:->|→|=>|:=|=|<->|<>|↔))/i).map(x => x.trim()).filter(Boolean);
   if (!parts.length) { state.message = 'Type a row operation first.'; return; }
   try {
     let A = M;
-    const done = [];
-    for (const p of parts) {
+    const done = [], changed = new Map(), notes = [];      // changed: row → the operation that changed it
+    parts.forEach((p, k) => {
       const o = parseOp(p, A.length);
+      // the rows this operation reads, other than the one it changes
+      const reads = o.type === 'swap' ? [o.i, o.j] : o.type === 'add' ? [o.r] : o.type === 'combo' ? o.coef.map((c, j) => (j !== o.i && !c.isZero() ? j : -1)).filter(j => j >= 0) : [];
+      reads.filter(j => changed.has(j)).forEach(j => notes.push(`operation ${k + 1} uses the new row ${j + 1}, as changed by operation ${changed.get(j) + 1}`));
       A = apply(A, o);
-      done.push({ op: opTeX(o), text: opText(o), M: A, combo: o.type === 'combo' });
-    }
-    state.steps.push(...done);
-    if (done.some(d => d.combo)) { state.message = 'Note: that is more than one elementary row operation at once (a scaling and a replacement).'; state.messageKind = 'info'; }
+      (o.type === 'swap' ? [o.i, o.j] : [o.i]).forEach(j => changed.set(j, k));
+      done.push({ op: opTeX(o), combo: o.type === 'combo' });
+    });
+    // one step for the lot, with the operations stacked over the arrow
+    state.steps.push({ op: done.length === 1 ? done[0].op : `\\substack{${done.map(d => d.op).join(' \\\\ ')}}`, M: A, count: done.length });
+    const msgs = [];
+    if (notes.length) msgs.push(`The operations are done one after another, in the order written, so ${notes.join('; ')}. Done all at once from the old rows, they would give something else.`);
+    if (done.some(d => d.combo)) msgs.push('Note: that includes more than one elementary row operation at once (a scaling and a replacement).');
+    if (msgs.length) { state.message = msgs.join(' '); state.messageKind = 'info'; }
   } catch (e) {
     if (!(e instanceof InputError)) throw e;
     state.message = e.message;
