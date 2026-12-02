@@ -129,7 +129,7 @@ window.RETREAT = {
         },
         { start: '10:30', end: '11:00', type: 'break', title: 'Tea' },
         { start: '11:00', end: '12:00', type: 'talk', speaker: 'Ujjal Timshina', institution: 'IIIT-Delhi', title: 'Homogeneous operator tuples in the Cowen-Douglas class', abstract: '' },
-        { start: '12:00', end: '13:00', type: 'talk', speaker: 'Jyoti Yadav', institution: 'IIIT-Delhi', title: '', abstract: '' },
+        { start: '12:00', end: '13:00', type: 'talk', speaker: 'Jyoti Yadav', institution: 'IIIT-Delhi', title: 'A discussion on the geometry of Riemannian maps', abstract: '' },
         { start: '13:00', end: '14:30', type: 'meal', title: 'Lunch' },
         {
           start: '14:30', end: '15:00', type: 'talk', student: true, speaker: 'Suvam Goswami', institution: 'IIIT-Delhi',
