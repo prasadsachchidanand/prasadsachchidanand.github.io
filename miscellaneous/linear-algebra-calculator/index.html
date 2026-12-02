@@ -43,6 +43,15 @@
     .la-ops button i { width: 1.1rem; text-align: center; }
     .la-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .5rem; }
     .la-copy { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .la-hint { margin: 0 0 .25rem; font-size: .82rem; color: var(--tl-muted); }
+    /* copying a selected part (copy-part.js): the bar under the selection, and the formulas in it */
+    #la-result { position: relative; }
+    .la-selbar { position: absolute; z-index: 20; display: flex; align-items: center; gap: .4rem; padding: .3rem .4rem .3rem .6rem;
+      border: 1px solid var(--tl-line); border-radius: .6rem; background: var(--tl-card); box-shadow: 0 6px 18px rgba(15, 23, 42, .18); }
+    .la-selbar .tl-btn { padding: .3rem .65rem; font-size: .82rem; }
+    .la-selbar-label { font-size: .78rem; color: var(--tl-muted); white-space: nowrap; }
+    #la-output mjx-container { cursor: pointer; }
+    #la-output mjx-container.la-picked { background: var(--tl-accent-soft); background: color-mix(in srgb, var(--tl-accent) 13%, transparent); border-radius: .3rem; }
     .la-head h2 { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--tl-ink); }
     .la-block { margin-top: 1rem; }
     .la-block h3 { margin: 0 0 .4rem; font-size: 1rem; font-weight: 700; color: var(--tl-ink); }
@@ -406,6 +415,7 @@
                 <button type="button" class="tl-btn" id="la-copy-typst"><i class="fas fa-copy"></i> Copy Typst</button>
               </div>
             </div>
+            <p class="la-hint" id="la-hint">To copy just one part, select it or click a formula, then choose Typst or LaTeX.</p>
             <div id="la-output" aria-live="polite"></div>
           </div>
 
