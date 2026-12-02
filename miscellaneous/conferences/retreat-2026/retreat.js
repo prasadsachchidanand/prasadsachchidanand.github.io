@@ -8,6 +8,8 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // links to other sites (people, institutions, slides) open in a new tab
+  // arXiv:2611.32752 (or arXiv:2611.32752v1) in an abstract links to the paper; s is already escaped
+  const arxivLinks = s => s.replace(/\barXiv:(\d{4}\.\d{4,5}(?:v\d+)?)/g, (m, id) => `<a href="https://arxiv.org/abs/${id}" target="_blank" rel="noopener">${m}</a>`);
   const link = (text, url) => (url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text));
 
   // ---------------------------------------------------------------- dates and times (IST)
@@ -94,6 +96,7 @@
 
   // ---------------------------------------------------------------- about
   function about() {
+    $('rt-about-h').textContent = `About the ${R.noun || 'retreat'}`;
     $('rt-about').innerHTML = R.about.map(p => `<p>${esc(p)}</p>`).join('') +
       `<p class="rt-note">${esc(R.invitation)} ${esc(R.talkFormat)}</p>`;
   }
@@ -106,7 +109,7 @@
     if (it.type === 'talk') {
       const title = it.title ? `<a href="#${it.id}">${esc(it.title)}</a>` : '<span class="rt-tba">Title to be announced</span>';
       const who = it.speaker ? `${esc(it.speaker)}${it.institution ? ` <span class="rt-inst">${esc(it.institution)}</span>` : ''}` : '<span class="rt-tba">Speaker to be announced</span>';
-      body = `<p class="rt-kind">${it.student ? 'PhD student talk' : 'Talk'}</p><p class="rt-what">${title}</p><p class="rt-who">${who}</p>`;
+      body = `<p class="rt-kind">${it.student ? 'Student talk' : 'Talk'}</p><p class="rt-what">${title}</p><p class="rt-who">${who}</p>`;
     } else {
       body = `<p class="rt-what">${esc(it.title || KIND[it.type])}</p>${it.note ? `<p class="rt-who">${esc(it.note)}</p>` : ''}`;
     }
@@ -139,15 +142,15 @@
   function talkCards() {
     if (!announced.length) {
       const students = talks.filter(t => t.student).length;
-      $('rt-talks').innerHTML = `<p class="rt-empty">Speakers, titles and abstracts will appear here as they are confirmed. There are ${talks.length} talks${students ? `, ${students} of them by PhD students` : ''}; see the programme above for the times.</p>`;
+      $('rt-talks').innerHTML = `<p class="rt-empty">Speakers, titles and abstracts will appear here as they are confirmed. There are ${talks.length} talks${students ? `, ${students} of them by students` : ''}; see the programme above for the times.</p>`;
       return;
     }
     $('rt-talks').innerHTML = announced.map(t => `
       <article class="rt-talk-card" id="${t.id}">
-        <p class="rt-talk-when">${esc(fmt(R.days[t.day].date, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${esc(t.start)}–${esc(hhmm(t.to))}${t.student ? ' · PhD student talk' : ''}</p>
+        <p class="rt-talk-when">${esc(fmt(R.days[t.day].date, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${esc(t.start)}–${esc(hhmm(t.to))}${t.student ? ' · Student talk' : ''}</p>
         <h3>${t.title ? esc(t.title) : '<span class="rt-tba">Title to be announced</span>'}</h3>
         <p class="rt-talk-who">${t.speaker ? link(t.speaker, t.url) : '<span class="rt-tba">Speaker to be announced</span>'}${t.institution ? ` <span class="rt-inst">${esc(t.institution)}</span>` : ''}</p>
-        ${t.abstract ? `<div class="rt-abstract">${String(t.abstract).split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('')}</div>` : ''}
+        ${t.abstract ? `<div class="rt-abstract">${String(t.abstract).split(/\n\s*\n/).map(p => `<p>${arxivLinks(esc(p))}</p>`).join('')}</div>` : ''}
         ${t.slides ? `<p><a class="rt-button" href="${esc(t.slides)}" target="_blank" rel="noopener">Slides</a></p>` : ''}
       </article>`).join('');
   }
@@ -160,7 +163,7 @@
         <article class="rt-inst-card">
           <h3>${link(inst.name, inst.url)}${inst.host ? ' <span class="rt-host">Host</span>' : ''}</h3>
           <p class="rt-inst-full">${esc(inst.full)}</p>
-          ${people.length ? `<ul class="rt-people">${people.map(p => `<li>${link(p.name, p.url)}${p.student ? ' <span class="rt-inst">PhD student</span>' : ''}</li>`).join('')}</ul>` : ''}
+          ${people.length ? `<ul class="rt-people">${people.map(p => `<li>${link(p.name, p.url)}</li>`).join('')}</ul>` : ''}
         </article>`;
     }).join('');
     $('rt-participants-note').textContent = R.participants.length ? `${R.participants.length} participants.` : 'The list of participants will appear here.';
@@ -171,7 +174,7 @@
   function rooms(v) {
     const parts = [];
     if (v.room) parts.push(`Talks are in <strong>${esc(v.room)}</strong>.`);
-    parts.push(`A room is reserved for open discussions throughout the retreat${v.discussionRoom ? `: <strong>${esc(v.discussionRoom)}</strong>` : ''}.`);
+    parts.push(`A room is reserved for open discussions throughout the ${esc(R.noun || 'retreat')}${v.discussionRoom ? `: <strong>${esc(v.discussionRoom)}</strong>` : ''}.`);
     const pending = [!v.room && 'the room for the talks', !v.discussionRoom && 'the discussion room'].filter(Boolean);
     if (pending.length) parts.push(`${pending.join(' and ').replace(/^t/, 'T')} will be announced here.`);
     return parts.join(' ');
