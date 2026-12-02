@@ -134,12 +134,12 @@ window.RETREAT = {
         {
           start: '14:30', end: '15:00', type: 'talk', student: true, speaker: 'Suvam Goswami', institution: 'IIIT-Delhi',
           title: 'Sard’s theorem for smooth manifolds',
-          abstract: 'This talk consists of a brief overview of the proof of Sard’s theorem, a simple-sounding but very powerful result in Differential topology, which states that “The set of all critical values of a smooth map between smooth manifolds is a measure-zero subset of that smooth map’s codomain.” In the proof of this theorem, we will see how elegantly the general result follows from first establishing the result for smooth maps between Euclidean spaces. We shall establish this weaker result by induction on the dimensions of the domain and codomain.',
+          abstract: 'This talk consists of a brief overview of the proof of Sard’s theorem, a simple-sounding but very powerful result in differential topology, which states that “The set of all critical values of a smooth map between smooth manifolds is a measure-zero subset of that smooth map’s codomain.” In the proof of this theorem, we will see how elegantly the general result follows from first establishing the result for smooth maps between Euclidean spaces. We shall establish this weaker result by induction on the dimensions of the domain and codomain.',
         },
         {
           start: '15:00', end: '15:30', type: 'talk', student: true, speaker: 'Kajal Gahtyari', institution: 'IIIT-Delhi',
           title: 'Tangent Space of the Grassmannian',
-          abstract: 'The Grassmannian manifold $G(k,n)$ is the space of all $k$-planes through the origin in Euclidean space $\\mathbb R^{n}$. The objective of this talk is to find its Tangent Space for which we will be defining a suitable atlas using projection operators.',
+          abstract: 'The Grassmannian manifold $G(k,n)$ is the space of all $k$-planes through the origin in Euclidean space $\\mathbb R^{n}$. The objective of this talk is to find its tangent space for which we will be defining a suitable atlas using projection operators.',
         },
         { start: '15:30', end: '16:00', type: 'break', title: 'Tea' },
         { start: '16:00', end: '18:00', type: 'discussion', title: 'Discussion', note: 'In the discussion room, in small groups or at the board' },
