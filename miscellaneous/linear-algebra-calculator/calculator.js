@@ -2,7 +2,7 @@
  * Linear algebra calculator: echelon forms, rank, null space (Ax = 0) or Ax = b, inverse,
  * determinant, eigenvalues and eigenvectors, and diagonalization, with every step.
  * All arithmetic is exact (la-core.js); results are shown with MathJax and can be copied as LaTeX
- * or as Typst (typst.js converts the LaTeX).
+ * or as Typst (typst.js converts the LaTeX); copy-part.js copies a selected part of an answer.
  */
 import * as L from './la-core.js';
 import { documentToTypst } from './typst.js';
@@ -12,6 +12,7 @@ import { AR_OPS, AR_TITLES, initArith } from './arith.js';
 import { opLU, opQR, opLeastSquares, opOrthDiag, opSVD } from './factor.js';
 import { opAdjugate, opCramer, opElementary, opMinPoly, opJordan, opProps, opPowerN } from './more.js';
 import { opRowOps, rowOpsAction } from './rowops.js';
+import { initPartCopy } from './copy-part.js';
 import { InputError } from './spaces.js';
 import { esc, showSteps, NARROW, disp, stepsHTML, stepsTeX, block, details, boxedPivots, vecList, integerMultiple, cleared, lamTeX, factoredTeX, charPolySteps, cofactorDetSteps, typeset } from './show.js';
 
@@ -31,6 +32,7 @@ const EXAMPLES = {
 
 let parsed = null;          // { M, bar } of the box, or null
 let tex = [];               // the LaTeX of the current answer, for "Copy LaTeX" (and "Copy Typst")
+let hidePartCopy = () => {};   // hides the bar for copying a selected part (copy-part.js)
 
 // ---------------------------------------------------------------- reading the matrix
 function readMatrix() {
@@ -279,9 +281,11 @@ function run(op, scroll = true) {
   lastOp[tabOf(op)] = op;
   document.querySelectorAll('[data-op]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.op === op)));
   $('la-title').textContent = TITLES[op] || MAP_TITLES[op] || VEC_TITLES[op] || AR_TITLES[op];
+  hidePartCopy();
   $('la-output').innerHTML = html;
   $('la-result').hidden = false;
   $('la-copy').hidden = $('la-copy-typst').hidden = !tex.length;
+  $('la-hint').hidden = !/\\[[(]/.test(html);      // nothing to pick out of an answer with no maths
   typeset($('la-output'));
   if (scroll) $('la-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -316,6 +320,7 @@ function start() {
   document.querySelectorAll('[data-op]').forEach(b => b.addEventListener('click', () => run(b.dataset.op)));
   $('la-copy').addEventListener('click', () => copyTeX(false));
   $('la-copy-typst').addEventListener('click', () => copyTeX(true));
+  hidePartCopy = initPartCopy($('la-output'), $('la-result'));
   // "Show the steps": one box on each tab, ticked alike
   const boxes = document.querySelectorAll('.la-steps-box');
   boxes.forEach(b => b.addEventListener('change', () => { boxes.forEach(o => { o.checked = b.checked; }); if (lastOp[tab]) run(lastOp[tab]); }));

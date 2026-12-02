@@ -16,7 +16,7 @@ const SYMBOLS = {
   ge: '>=', geq: '>=', in: 'in', checkmark: 'checkmark', prime: 'prime', leftarrow: '<-', Rightarrow: '=>', mapsto: '|->',
   ker: 'ker', dim: 'dim', int: 'integral', top: 'top', langle: '⟨', rangle: '⟩', perp: 'perp', vdots: 'dots.v', ddots: 'dots.down',
   cos: 'cos', theta: 'theta', sigma: 'sigma', Sigma: 'Sigma',
-  circ: 'compose', delta: 'delta',
+  circ: 'compose', delta: 'delta', sim: 'tilde.op',
   cap: 'inter', cup: 'union', oplus: 'plus.o', subseteq: 'subset.eq', chi: 'chi',
   ',': 'thin', ':': 'med', ';': 'thick', '!': '', ' ': ' ', '{': '{', '}': '}', '|': 'bar.v.double',
 };
