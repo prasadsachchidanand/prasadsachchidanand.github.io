@@ -18,6 +18,7 @@ window.RETREAT = {
   place: 'IIIT-Delhi, New Delhi',
   tagline: 'Four days of talks and discussion among mathematicians from IIIT-Delhi, Shiv Nadar University and IIT Delhi.',
   invitation: 'Participation is by invitation; there is no registration or application.',
+  poster: 'poster.pdf',      // optional: a poster, linked at the top of the page (source: poster.tex, kept local)
 
   about: [
     'The symposium brings together mathematicians working in geometry, topology and related areas from IIIT-Delhi, Shiv Nadar University and IIT Delhi for a few days of mathematics away from the usual routine of teaching and administration. The idea is simple: a small group, long talks, and plenty of time to talk to each other.',
@@ -64,7 +65,7 @@ window.RETREAT = {
   venue: {
     name: 'Indraprastha Institute of Information Technology Delhi (IIIT-Delhi)',
     address: 'Okhla Industrial Estate, Phase III, New Delhi 110020',
-    room: '',             // room for the talks, e.g. 'Room A-106, Academic Block'
+    room: 'B-105 (R&D Building)',   // room for the talks
     discussionRoom: '',   // the room reserved for open discussions
     map: 'https://www.google.com/maps/search/?api=1&query=IIIT-Delhi%2C+Okhla+Phase+III%2C+New+Delhi',
   },
