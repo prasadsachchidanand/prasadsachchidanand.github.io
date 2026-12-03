@@ -90,12 +90,13 @@ window.RETREAT = {
           title: 'From Teichmüller Theory to Higher Teichmüller Theory',
           abstract: 'Classical Teichmüller theory identifies the deformation space of marked hyperbolic structures on a closed oriented surface with a distinguished component of the $\\mathrm{PSL}(2, \\mathbb R)$-character variety. In this talk, we explore its generalization to higher-rank Lie groups through Hitchin components. Finally, we present recent results establishing that the energy functional on Teichmüller space is Morse for a dense $G_\\delta$ subset of full measure in every Hitchin component, with only finitely many critical points below any prescribed energy level for such representations. We also discuss the existence of multiple nondegenerate critical points and unstable minimal surfaces for $g \\geq 3$ and $n \\geq 4$. This is joint work with P. Deb, A. Dhochak, and S. Prasad.',
         },
-        { start: '10:30', end: '11:00', type: 'break', title: 'Tea' },
+        { start: '10:30', end: '10:50', type: 'break', title: 'Tea' },
         {
-          start: '11:00', end: '12:00', type: 'talk', speaker: 'Pinakinath Saha', institution: 'IIT Delhi', url: 'https://researchambit.iitd.ac.in/faculty/pinakinath',
+          start: '10:50', end: '11:50', type: 'talk', speaker: 'Pinakinath Saha', institution: 'IIT Delhi', url: 'https://researchambit.iitd.ac.in/faculty/pinakinath',
           title: 'Line bundles on regular semisimple Hessenberg varieties',
           abstract: 'Let $G$ be a connected simply-connected simple algebraic group over $\\mathbb{C}$ and let $B$ be a Borel subgroup of $G$. Let $Y$ be an irreducible regular semisimple Hessenberg variety in $G/B$. In this talk, we discuss when the natural restriction map ${\\rm Pic}(G/B)\\longrightarrow {\\rm Pic}(Y)$ of Picard groups induced by the inclusion $Y\\subseteq G/B$ is an isomorphism. This talk is based on recent joint work with Arkadev Ghosh (arXiv:2611.32752v1).',
         },
+        { start: '11:50', end: '12:00', type: 'break', title: 'Break' },
         {
           start: '12:00', end: '13:00', type: 'talk', speaker: 'Arkadev Ghosh', institution: 'IIT Delhi',
           title: 'Geometric Invariant Theory of Type A Peterson varieties',
@@ -128,8 +129,13 @@ window.RETREAT = {
           title: 'From Asymptotic Slopes of Vector Bundles to Higgs Bundles',
           abstract: 'In this talk, we discuss the notion of asymptotic s-slopes of vector bundles on a smooth projective curve and revisit results comparing the slope of a vector bundle with its asymptotic slopes. We then introduce the notion of asymptotic slopes for Higgs bundles. Finally, we propose a problem concerning the relationship between the slope of a semistable Higgs bundle and its Higgs asymptotic slope, with the aim of understanding whether an analogous characterization holds in the Higgs setting.',
         },
-        { start: '10:30', end: '11:00', type: 'break', title: 'Tea' },
-        { start: '11:00', end: '12:00', type: 'talk', speaker: 'Ujjal Timshina', institution: 'IIIT-Delhi', title: 'Homogeneous operator tuples in the Cowen-Douglas class', abstract: '' },
+        { start: '10:30', end: '10:50', type: 'break', title: 'Tea' },
+        {
+          start: '10:50', end: '11:50', type: 'talk', speaker: 'Ujjal Timshina', institution: 'IIIT-Delhi',
+          title: 'Homogeneous operator tuples in the Cowen–Douglas class over the Unit Polydisc',
+          abstract: 'In this talk, we will describe a family of reproducing kernel Hilbert spaces of $\\mathbb{C}^r$ valued holomorphic functions over the open unit polydisc $\\mathbb{D}^n$ generalizing the construction of Korányi–Misra in the characterization of all irreducible $\\mathrm{M\\ddot{o}b}$-homogeneous operators in the Cowen–Douglas class of arbitrary rank over $\\mathbb{D}$. We will then show that the tuple of the adjoint of multiplication operators by the coordinate functions on each of these Hilbert spaces belongs to the Cowen–Douglas class over $\\mathbb{D}^n$. Furthermore, we\'ll describe the necessary and sufficient condition to obtain $\\mathrm{M\\ddot{o}b}^n$-homogeneous operators in the Cowen–Douglas class of arbitrary rank over $\\mathbb{D}^n$ whose associated representation is multiplicity-free. Finally, for $n = 2$, we will discuss how this construction yields all $\\mathrm{M\\ddot{o}b}^{2}$-homogeneous, irreducible tuples of operators in the Cowen–Douglas class of arbitrary rank over $\\mathbb{D}^2$, whose associated representations are multiplicity-free. Finally, we\'ll briefly introduce a large class of $\\mathrm{M\\ddot{o}b}^{2}$-homogeneous, irreducible tuples of operators in the Cowen–Douglas class of arbitrary rank over $\\mathbb{D}^2$ by dropping the multiplicity-free assumption. This is ongoing work with P. Deb.',
+        },
+        { start: '11:50', end: '12:00', type: 'break', title: 'Break' },
         {
           start: '12:00', end: '13:00', type: 'talk', speaker: 'Jyoti Yadav', institution: 'IIIT-Delhi',
           title: 'A discussion on the geometry of Riemannian maps',
