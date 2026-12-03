@@ -130,7 +130,11 @@ window.RETREAT = {
         },
         { start: '10:30', end: '11:00', type: 'break', title: 'Tea' },
         { start: '11:00', end: '12:00', type: 'talk', speaker: 'Ujjal Timshina', institution: 'IIIT-Delhi', title: 'Homogeneous operator tuples in the Cowen-Douglas class', abstract: '' },
-        { start: '12:00', end: '13:00', type: 'talk', speaker: 'Jyoti Yadav', institution: 'IIIT-Delhi', title: 'A discussion on the geometry of Riemannian maps', abstract: '' },
+        {
+          start: '12:00', end: '13:00', type: 'talk', speaker: 'Jyoti Yadav', institution: 'IIIT-Delhi',
+          title: 'A discussion on the geometry of Riemannian maps',
+          abstract: 'In this talk, we discuss various types of Riemannian maps, particularly Clairaut anti-invariant Riemannian maps from/to Kähler manifolds. We investigate the geometry of the fibers and leaves associated with these maps when the total or base manifold admits a Ricci soliton structure. Furthermore, we establish conditions under which the range and kernel spaces of these maps are Einstein. Finally, we investigate conditions under which a vertical potential vector field on the target manifold induces a conformal vector field on the range space.',
+        },
         { start: '13:00', end: '14:30', type: 'meal', title: 'Lunch' },
         {
           start: '14:30', end: '15:00', type: 'talk', student: true, speaker: 'Suvam Goswami', institution: 'IIIT-Delhi',
@@ -142,8 +146,13 @@ window.RETREAT = {
           title: 'Tangent Space of the Grassmannian',
           abstract: 'The Grassmannian manifold $G(k,n)$ is the space of all $k$-planes through the origin in Euclidean space $\\mathbb R^{n}$. The objective of this talk is to find its tangent space for which we will be defining a suitable atlas using projection operators.',
         },
-        { start: '15:30', end: '16:00', type: 'break', title: 'Tea' },
-        { start: '16:00', end: '18:00', type: 'discussion', title: 'Discussion', note: 'In the discussion room, in small groups or at the board' },
+        {
+          start: '15:30', end: '16:00', type: 'talk', student: true, speaker: 'Subhankar Dhara', institution: 'IIIT-Delhi',
+          title: 'On base loci of universal bundles of Grassmann bundles',
+          abstract: 'The study of positivity and base loci of vector bundles is an important topic in algebraic geometry. In this work, we aim to investigate the behaviour of augmented base loci of vector bundles on Grassmannian bundles. In particular, motivated by the known relationship between the augmented base loci of a vector bundle and the tautological line bundle on its associated projective bundle, we plan to explore whether analogous results hold for Grassmannian bundles. More precisely, we intend to investigate the relationship between the augmented base loci of the tautological line bundle and the universal quotient bundle on a Grassmannian bundle, and the augmented base locus of the original vector bundle on the base variety.',
+        },
+        { start: '16:00', end: '16:30', type: 'break', title: 'Tea' },
+        { start: '16:30', end: '18:00', type: 'discussion', title: 'Discussion', note: 'In the discussion room, in small groups or at the board' },
         { start: '19:30', end: '21:00', type: 'meal', title: 'Dinner' },
       ],
     },
