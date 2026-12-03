@@ -56,7 +56,7 @@
     { heading: 'More', col: 2, items: [
       ['Useful links', 'miscellaneous/useful-links/'],
       ['Conferences', 'miscellaneous/conferences/', [
-        ['Symposium 2026', 'miscellaneous/conferences/retreat-2026/', 'new-tab'],
+        ['Symposium 2026', 'miscellaneous/conferences/symposium-2026/', 'new-tab'],
         // a separate repository, so the full address (works on the local copy too)
         ['ICDGT 2024', 'https://prasadsachchidanand.github.io/ICDGT-2024/', 'new-tab'],
       ]],
