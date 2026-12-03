@@ -61,6 +61,7 @@
     ];
     $('rt-facts').innerHTML = facts.map(f => `<li>${esc(f)}</li>`).join('');
     $('rt-art').innerHTML = poincareDisk();
+    if (R.poster) { $('rt-poster').href = R.poster; $('rt-poster').hidden = false; }
     status();
   }
 

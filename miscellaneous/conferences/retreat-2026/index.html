@@ -81,6 +81,9 @@
     .rt-facts li, .rt-status { border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; padding: .25rem .8rem; font-size: .88rem; color: var(--hero-ink); }
     .rt-status { display: inline-block; margin-top: 1rem; background: rgba(255, 255, 255, .08); }
     .rt-status[data-live="true"] { background: #1f8f6a; border-color: #1f8f6a; }
+    .rt-poster { display: inline-block; margin: 1rem 0 0 .4rem; border: 1px solid #f0c987; border-radius: 999px; padding: .25rem .8rem; font-size: .88rem; font-weight: 600; color: #f0c987; text-decoration: none; }
+    .rt-poster:hover { background: rgba(240, 201, 135, .14); }
+    .rt-poster[hidden] { display: none; }
     .rt-art svg { display: block; width: 100%; max-width: 18rem; margin-left: auto; }
     .rt-art .rim { fill: rgba(255, 255, 255, .03); stroke: var(--geo); stroke-width: .006; }
     .rt-art path { fill: none; stroke: var(--geo); }
@@ -179,7 +182,7 @@
       .rt-venue-grid { grid-template-columns: 1fr; }
     }
     @media print {
-      .rt-top, .rt-art, .rt-button, .rt-status { display: none !important; }
+      .rt-top, .rt-art, .rt-button, .rt-status, .rt-poster { display: none !important; }
       .rt-hero { background: none; color: #000; }
       .rt-hero h1, .rt-tagline, .rt-kicker { color: #000; }
       .rt-day { break-inside: avoid; }
@@ -214,6 +217,7 @@
           <p class="rt-tagline" id="rt-tagline">Four days of talks and discussion among mathematicians from IIIT-Delhi, Shiv Nadar University and IIT Delhi.</p>
           <ul class="rt-facts" id="rt-facts"></ul>
           <span class="rt-status" id="rt-status"></span>
+          <a class="rt-poster" id="rt-poster" href="poster.pdf" target="_blank" rel="noopener" hidden>Poster (PDF)</a>
         </div>
         <div class="rt-art" id="rt-art" aria-hidden="true"></div>
       </div>
