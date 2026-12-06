@@ -213,6 +213,7 @@ const subcategoryToCategoryMap = {
     'frobenius': 'differential-equation', 'greens-function': 'differential-equation',
     'homogeneous-equation': 'differential-equation', 'integral-equation': 'differential-equation',
     'integrating-factor': 'differential-equation', 'laplace-equation': 'differential-equation',
+    'legendre-polynomials': 'differential-equation',
     'linear-equation': 'differential-equation', 'nonlinear-first-order': 'differential-equation',
     'orthogonal-trajectories': 'differential-equation', 'reduction-of-order': 'differential-equation',
     'separable': 'differential-equation', 'separation-of-variables': 'differential-equation',

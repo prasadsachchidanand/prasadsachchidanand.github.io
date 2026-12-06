@@ -1,5 +1,5 @@
 // AUTO-GENERATED FILE - DO NOT EDIT MANUALLY
-// Generated on: 2026-11-23T02:21:28.975Z
+// Generated on: 2026-12-05T15:11:16.500Z
 // Run "node generate-books-data.js" (from miscellaneous/daily-problems/) to regenerate
 
 const booksData = {
@@ -1874,6 +1874,15 @@ const booksData = {
                 "problem": "Let\n    \\[\n        \\alpha_1 = (1, 1, -2, 1), \\quad \\alpha_2 = (3, 0, 4, -1), \\quad \\alpha_3 = (-1, 2, 5, 2).\n    \\]\n    Let\n    \\[\n        \\alpha = (4, -5, 9, -7), \\quad \\beta = (3, 1, -4, 4), \\quad \\gamma = (-1, 1, 0, 1).\n    \\]\n    <ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Which of the vectors $\\alpha, \\beta, \\gamma$ are in the subspace of $\\mathbb{R}^4$ spanned by the $\\alpha_i$?</li>\n<li class=\"my-4\">Which of the vectors $\\alpha, \\beta, \\gamma$ are in the subspace of $\\mathbb{C}^4$ spanned by the $\\alpha_i$?</li>\n<li class=\"my-4\">Does this suggest a theorem?</li></ol>"
               },
               {
+                "number": "2.6.3",
+                "source": "daily",
+                "date": "2026-12-06",
+                "topic": "linear-algebra",
+                "title": "Hoffman and Kunze 2.6.3: A homogeneous system whose solution space is the span of three given vectors in $\\mathbb{R}^4$",
+                "difficulty": "easy",
+                "problem": "Consider the vectors in $\\mathbb{R}^4$ defined by\n    \\[\n        \\alpha_1 = (-1, 0, 1, 2), \\quad \\alpha_2 = (3, 4, -2, 5), \\quad \\alpha_3 = (1, 4, 0, 9).\n    \\]\n    Find a system of homogeneous linear equations for which the space of solutions is exactly the subspace of $\\mathbb{R}^4$ spanned by the three given vectors."
+              },
+              {
                 "number": "2.6.6",
                 "source": "daily",
                 "date": "2026-01-04",
@@ -3037,6 +3046,15 @@ const booksData = {
                 "title": "Munkres - 1.7.8 - Countable Sets: $\\{ 0, 1 \\}^\\omega$ and the set of its countable subsets have the same cardinality",
                 "difficulty": "medium",
                 "problem": "Let $X$ denote the two-element set $\\{ 0, 1 \\}$; let $\\mathcal{B}$ be the set of <em>countable</em> subsets of $X^\\omega$. Show that $X^\\omega$ and $\\mathcal{B}$ have the same cardinality."
+              },
+              {
+                "number": "1.7.9",
+                "source": "daily",
+                "date": "2026-12-12",
+                "topic": "miscellaneous",
+                "title": "Munkres - 1.7.9 - Countable Sets: $h(n) = [h(n+1)]^2 - [h(n-1)]^2$ is not a recursive definition, yet it has solutions, and more than one",
+                "difficulty": "medium",
+                "problem": "<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">The formula\n    \\[\n        \\begin{aligned} h(1) &= 1, \\\\ h(2) &= 2, \\\\ h(n) &= [h(n+1)]^2 - [h(n-1)]^2 \\quad \\text{for } n \\geq 2 \\end{aligned} \\qquad (*)\n    \\]\n    is not one to which the principle of recursive definition applies. Show that nevertheless there does exist a function $h : \\mathbb{Z}_+ \\to \\mathbb{R}$ satisfying this formula. [<em>Hint:</em> Reformulate $(*)$ so that the principle will apply and require $h$ to be positive.]</li>\n<li class=\"my-4\">Show that the formula $(*)$ of part (a) does not determine $h$ uniquely. [<em>Hint:</em> If $h$ is a positive function satisfying $(*)$, let $f(i) = h(i)$ for $i \\neq 3$, and let $f(3) = -h(3)$.]</li>\n<li class=\"my-4\">Show that there is no function $h : \\mathbb{Z}_+ \\to \\mathbb{R}$ satisfying the formula\n    \\[\n        \\begin{aligned} h(1) &= 1, \\\\ h(2) &= 2, \\\\ h(n) &= [h(n+1)]^2 + [h(n-1)]^2 \\quad \\text{for } n \\geq 2. \\end{aligned}\n    \\]\n    </li></ol>"
               }
             ]
           }
@@ -4639,6 +4657,15 @@ const booksData = {
                 "title": "Bartle and Sherbert 3.2.17: $\\lim(x_{n+1}/x_n) = 1$ does not decide convergence",
                 "difficulty": "easy",
                 "problem": "<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Give an example of a convergent sequence $(x_n)$ of positive numbers with $\\lim(x_{n+1}/x_n) = 1$.</li>\n<li class=\"my-4\">Give an example of a divergent sequence with this property. (Thus, this property cannot be used as a test for convergence.)</li></ol>"
+              },
+              {
+                "number": "3.2.18",
+                "source": "daily",
+                "date": "2026-12-07",
+                "topic": "real-analysis",
+                "title": "Bartle and Sherbert 3.2.18: If $\\lim(x_{n+1}/x_n) = L \\gt 1$, then $(x_n)$ is unbounded",
+                "difficulty": "easy",
+                "problem": "Let $X = (x_n)$ be a sequence of positive real numbers such that $\\lim(x_{n+1}/x_n) = L \\gt 1$. Show that $X$ is not a bounded sequence and hence is not convergent."
               }
             ]
           }

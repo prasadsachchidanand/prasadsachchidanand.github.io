@@ -2526,6 +2526,20 @@
         "limits",
         "real-analysis-bartle-sherbert (3.2.17)"
       ]
+    },
+    {
+      "date": "2026-12-07",
+      "title": "Bartle and Sherbert 3.2.18: If $\\lim(x_{n+1}/x_n) = L \\gt 1$, then $(x_n)$ is unbounded",
+      "difficulty": "easy",
+      "problem": "Let $X = (x_n)$ be a sequence of positive real numbers such that $\\lim(x_{n+1}/x_n) = L \\gt 1$. Show that $X$ is not a bounded sequence and hence is not convergent.",
+      "hint": "<ul class=\"math-list-disc my-4\"><li class=\"my-4\">Choose a number $r$ with $1 \\lt r \\lt L$. From some index $K$ on, $x_{n+1} \\gt r x_n$.</li>\n<li class=\"my-4\">Compare $x_n$ with $r^{n-K} x_K$, and recall that $r^m$ is unbounded when $r \\gt 1$.</li></ul>",
+      "solution": "<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>A ratio bigger than $r$.</strong> Let $r = \\frac{1 + L}{2}$, so that $1 \\lt r \\lt L$. Since $\\lim(x_{n+1}/x_n) = L$, for $\\varepsilon = L - r \\gt 0$ there is $K \\in \\mathbb{N}$ such that $\\vert x_{n+1}/x_n - L \\vert \\lt L - r$ for all $n \\geq K$. In particular $x_{n+1}/x_n \\gt r$, that is, $x_{n+1} \\gt r x_n$ for all $n \\geq K$ (multiplying by $x_n \\gt 0$).</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Geometric growth.</strong> By induction, $x_n \\geq r^{n-K} x_K$ for all $n \\geq K$: it is an equality for $n = K$, and if it holds for $n$, then $x_{n+1} \\gt r x_n \\geq r^{n+1-K} x_K$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>$X$ is unbounded.</strong> Write $r = 1 + h$ with $h \\gt 0$. By Bernoulli's inequality, $r^m \\geq 1 + mh$ for every $m \\in \\mathbb{N}$. Given any $M \\gt 0$, the Archimedean property gives $m \\in \\mathbb{N}$ with $1 + mh \\gt M / x_K$, and then for $n = K + m$\n    \\[\n        x_n \\geq r^m x_K \\geq (1 + mh)\\, x_K \\gt M.\n    \\]\n    So no number bounds $X$. Since every convergent sequence is bounded, $X$ is not convergent.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Another proof, from Theorem 3.2.11.</strong> Put $y_n = 1/x_n \\gt 0$. Then $y_{n+1}/y_n = x_n/x_{n+1} \\to 1/L$ and $1/L \\lt 1$, so by Theorem 3.2.11 (see <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2026-11-23\">Exercise 3.2.16</a>) $\\lim(y_n) = 0$. If $x_n \\leq M$ for all $n$, then $y_n \\geq 1/M \\gt 0$ for all $n$, which is impossible for a sequence with limit $0$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\">Together with Theorem 3.2.11 and <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2026-11-30\">Exercise 3.2.17</a>: for a sequence of positive numbers whose ratios $x_{n+1}/x_n$ tend to $L$, the case $L \\lt 1$ forces $\\lim(x_n) = 0$, the case $L \\gt 1$ forces divergence, and $L = 1$ decides nothing.</div>",
+      "tags": [
+        "real-analysis",
+        "sequences",
+        "limits",
+        "real-analysis-bartle-sherbert (3.2.18)"
+      ]
     }
   ]
 }
