@@ -100,6 +100,12 @@
     .rt-sub { color: var(--muted); margin: -.6rem 0 1.4rem; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
 
+    /* group photo */
+    .rt-photo { margin: 0; }
+    .rt-photo a { display: block; }
+    .rt-photo img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); }
+    .rt-photo figcaption { margin-top: .6rem; color: var(--muted); font-size: .93rem; }
+
     /* programme */
     .rt-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin-bottom: 2rem; }
     .rt-glance-day { display: flex; flex-direction: column; gap: .15rem; padding: 1rem 1.1rem; text-decoration: none; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; transition: border-color .15s, transform .15s; }
@@ -185,7 +191,7 @@
       .rt-top, .rt-art, .rt-button, .rt-status, .rt-poster { display: none !important; }
       .rt-hero { background: none; color: #000; }
       .rt-hero h1, .rt-tagline, .rt-kicker { color: #000; }
-      .rt-day { break-inside: avoid; }
+      .rt-day, .rt-photo { break-inside: avoid; }
     }
   </style>
 </head>
@@ -196,6 +202,7 @@
       <a class="rt-brand" href="#top" id="rt-brand">Symposium 2026</a>
       <nav class="rt-nav" aria-label="Sections">
         <a href="#about">About</a>
+        <a href="#photo" id="rt-nav-photo" hidden>Photo</a>
         <a href="#programme">Programme</a>
         <a href="#talks">Talks</a>
         <a href="#participants">Participants</a>
@@ -227,6 +234,13 @@
       <div class="wrap">
         <h2 id="rt-about-h">About the symposium</h2>
         <div class="rt-lead" id="rt-about"></div>
+      </div>
+    </section>
+
+    <section class="rt-section" id="photo" hidden>
+      <div class="wrap">
+        <h2>Group photo</h2>
+        <figure class="rt-photo" id="rt-photo"></figure>
       </div>
     </section>
 
