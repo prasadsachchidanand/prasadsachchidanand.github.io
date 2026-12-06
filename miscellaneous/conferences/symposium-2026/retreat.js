@@ -1,6 +1,6 @@
 /*
- * Lays out the retreat page from data.js (window.RETREAT): the header, the programme day by day,
- * the talks with their abstracts, the institutions and participants, and the venue.
+ * Lays out the retreat page from data.js (window.RETREAT): the header, the group photo (if any),
+ * the programme day by day, the talks with their abstracts, the institutions and participants, and the venue.
  * During the retreat the current session is marked (India time).
  */
 (function () {
@@ -100,6 +100,18 @@
     $('rt-about-h').textContent = `About the ${R.noun || 'retreat'}`;
     $('rt-about').innerHTML = R.about.map(p => `<p>${esc(p)}</p>`).join('') +
       `<p class="rt-note">${esc(R.invitation)} ${esc(R.talkFormat)}</p>`;
+  }
+
+  // ---------------------------------------------------------------- group photo (optional)
+  function photo() {
+    const ph = R.photo;
+    if (!ph || !ph.src) return;
+    const size = ph.width && ph.height ? ` width="${esc(ph.width)}" height="${esc(ph.height)}"` : '';
+    $('rt-photo').innerHTML =
+      `<a href="${esc(ph.src)}" target="_blank" rel="noopener"><img src="${esc(ph.src)}" alt="${esc(ph.alt || 'Group photo')}"${size} loading="lazy" decoding="async"></a>` +
+      (ph.caption ? `<figcaption>${esc(ph.caption)}</figcaption>` : '');
+    $('photo').hidden = false;
+    $('rt-nav-photo').hidden = false;
   }
 
   // ---------------------------------------------------------------- programme
@@ -223,6 +235,7 @@
 
   header();
   about();
+  photo();
   programme();
   talkCards();
   participants();

@@ -19,6 +19,13 @@ window.RETREAT = {
   tagline: 'Four days of talks and discussion among mathematicians from IIIT-Delhi, Shiv Nadar University and IIT Delhi.',
   invitation: 'Participation is by invitation; there is no registration or application.',
   poster: 'poster.pdf',      // optional: a poster, linked at the top of the page (source: poster.tex, kept local)
+  // optional: a group photo, shown in its own section after "About" (with a "Photo" link in the menu)
+  photo: {
+    src: 'group-photo.jpg',
+    width: 1024, height: 768,
+    alt: 'Group photo of the symposium participants standing in front of a glass-fronted building at IIIT-Delhi',
+    caption: 'Participants of the symposium at IIIT-Delhi, 5\u00a0December 2026.',
+  },
 
   about: [
     'The symposium brings together mathematicians working in geometry, topology and related areas from IIIT-Delhi, Shiv Nadar University and IIT Delhi for a few days of mathematics away from the usual routine of teaching and administration. The idea is simple: a small group, long talks, and plenty of time to talk to each other.',
