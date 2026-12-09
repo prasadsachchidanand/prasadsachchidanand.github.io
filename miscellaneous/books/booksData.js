@@ -1,5 +1,5 @@
 // AUTO-GENERATED FILE - DO NOT EDIT MANUALLY
-// Generated on: 2026-12-05T15:11:16.500Z
+// Generated on: 2026-12-06T05:36:21.473Z
 // Run "node generate-books-data.js" (from miscellaneous/daily-problems/) to regenerate
 
 const booksData = {
@@ -3853,6 +3853,19 @@ const booksData = {
                 "title": "Munkres 2.21.12: Addition, multiplication, reciprocals, subtraction and quotients are continuous on $\\mathbb{R}$",
                 "difficulty": "medium",
                 "problem": "Prove continuity of the algebraic operations on $\\mathbb{R}$, as follows: Use the metric $d(a, b) = \\vert a - b \\vert$ on $\\mathbb{R}$ and the metric on $\\mathbb{R}^2$ given by the equation\n    \\[\n        \\rho((x, y), (x_0, y_0)) = \\max \\{ \\vert x - x_0 \\vert, \\vert y - y_0 \\vert \\}.\n    \\]\n    <ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Show that addition is continuous.</li>\n<li class=\"my-4\">Show that multiplication is continuous.</li>\n<li class=\"my-4\">Show that the operation of taking reciprocals is a continuous map from $\\mathbb{R} - \\{ 0 \\}$ to $\\mathbb{R}$.</li>\n<li class=\"my-4\">Show that the subtraction and quotient operations are continuous.</li></ol>"
+              }
+            ]
+          },
+          "22": {
+            "problems": [
+              {
+                "number": "2.22.2",
+                "source": "daily",
+                "date": "2026-12-10",
+                "topic": "topology",
+                "title": "Munkres 2.22.2: A map with a continuous right inverse is a quotient map, and so is every retraction",
+                "difficulty": "easy",
+                "problem": "<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Let $p : X \\to Y$ be a continuous map. Show that if there is a continuous map $f : Y \\to X$ such that $p \\circ f$ equals the identity map of $Y$, then $p$ is a quotient map.</li>\n<li class=\"my-4\">If $A \\subset X$, a <strong>retraction</strong> of $X$ onto $A$ is a continuous map $r : X \\to A$ such that $r(a) = a$ for each $a \\in A$. Show that a retraction is a quotient map.</li></ol>"
               }
             ]
           }

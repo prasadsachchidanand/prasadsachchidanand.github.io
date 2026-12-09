@@ -112,6 +112,7 @@ const subcategoryToCategoryMap = {
     'metric-space': 'topology',
     'open-set': 'topology',
     'product-topology': 'topology',
+    'quotient-topology': 'topology',
     'hausdorff-space': 'topology',
     'homeomorphism': 'topology',
     'connectedness': 'topology',
