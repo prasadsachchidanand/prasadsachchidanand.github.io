@@ -224,7 +224,7 @@ const subcategoryToCategoryMap = {
     // miscellaneous
     'axiom-of-choice': 'miscellaneous', 'cardinality': 'miscellaneous', 'cartesian-product': 'miscellaneous',
     'countable-sets': 'miscellaneous', 'field-axioms': 'miscellaneous', 'finite-sets': 'miscellaneous',
-    'induction': 'miscellaneous', 'order-axioms': 'miscellaneous', 'order-relations': 'miscellaneous',
+    'induction': 'miscellaneous', 'recursive-definition': 'miscellaneous', 'order-axioms': 'miscellaneous', 'order-relations': 'miscellaneous',
     'power-set': 'miscellaneous',
 };
 

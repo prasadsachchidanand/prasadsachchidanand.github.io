@@ -1,5 +1,5 @@
 // AUTO-GENERATED FILE - DO NOT EDIT MANUALLY
-// Generated on: 2026-12-06T05:36:21.473Z
+// Generated on: 2026-12-15T01:09:32.642Z
 // Run "node generate-books-data.js" (from miscellaneous/daily-problems/) to regenerate
 
 const booksData = {
@@ -1883,6 +1883,15 @@ const booksData = {
                 "problem": "Consider the vectors in $\\mathbb{R}^4$ defined by\n    \\[\n        \\alpha_1 = (-1, 0, 1, 2), \\quad \\alpha_2 = (3, 4, -2, 5), \\quad \\alpha_3 = (1, 4, 0, 9).\n    \\]\n    Find a system of homogeneous linear equations for which the space of solutions is exactly the subspace of $\\mathbb{R}^4$ spanned by the three given vectors."
               },
               {
+                "number": "2.6.4",
+                "source": "daily",
+                "date": "2026-12-13",
+                "topic": "linear-algebra",
+                "title": "Hoffman and Kunze 2.6.4: Three vectors forming a basis of $\\mathbb{C}^3$, and the coordinates of $(a, b, c)$ in it",
+                "difficulty": "easy",
+                "problem": "In $\\mathbb{C}^3$, let\n    \\[\n        \\alpha_1 = (1, 0, -\\iota), \\quad \\alpha_2 = (1 + \\iota, 1 - \\iota, 1), \\quad \\alpha_3 = (\\iota, \\iota, \\iota).\n    \\]\n    Prove that these vectors form a basis for $\\mathbb{C}^3$. What are the coordinates of the vector $(a, b, c)$ in this basis?"
+              },
+              {
                 "number": "2.6.6",
                 "source": "daily",
                 "date": "2026-01-04",
@@ -3057,6 +3066,19 @@ const booksData = {
                 "problem": "<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">The formula\n    \\[\n        \\begin{aligned} h(1) &= 1, \\\\ h(2) &= 2, \\\\ h(n) &= [h(n+1)]^2 - [h(n-1)]^2 \\quad \\text{for } n \\geq 2 \\end{aligned} \\qquad (*)\n    \\]\n    is not one to which the principle of recursive definition applies. Show that nevertheless there does exist a function $h : \\mathbb{Z}_+ \\to \\mathbb{R}$ satisfying this formula. [<em>Hint:</em> Reformulate $(*)$ so that the principle will apply and require $h$ to be positive.]</li>\n<li class=\"my-4\">Show that the formula $(*)$ of part (a) does not determine $h$ uniquely. [<em>Hint:</em> If $h$ is a positive function satisfying $(*)$, let $f(i) = h(i)$ for $i \\neq 3$, and let $f(3) = -h(3)$.]</li>\n<li class=\"my-4\">Show that there is no function $h : \\mathbb{Z}_+ \\to \\mathbb{R}$ satisfying the formula\n    \\[\n        \\begin{aligned} h(1) &= 1, \\\\ h(2) &= 2, \\\\ h(n) &= [h(n+1)]^2 + [h(n-1)]^2 \\quad \\text{for } n \\geq 2. \\end{aligned}\n    \\]\n    </li></ol>"
               }
             ]
+          },
+          "8": {
+            "problems": [
+              {
+                "number": "1.8.1",
+                "source": "daily",
+                "date": "2026-12-19",
+                "topic": "miscellaneous",
+                "title": "Munkres - 1.8.1 - Recursive Definition: Defining the finite sum $b_1 + b_2 + \\cdots + b_n$ rigorously",
+                "difficulty": "easy",
+                "problem": "Let $(b_1, b_2, \\ldots)$ be an infinite sequence of real numbers. The sum $\\sum_{k=1}^n b_k$ is defined by induction as follows:\n    \\[\n        \\begin{aligned} \\sum_{k=1}^n b_k &= b_1 && \\text{for } n = 1, \\\\ \\sum_{k=1}^n b_k &= \\Big( \\sum_{k=1}^{n-1} b_k \\Big) + b_n && \\text{for } n \\gt 1. \\end{aligned}\n    \\]\n    Let $A$ be the set of real numbers; choose $\\rho$ so that Theorem 8.4 applies to define this sum rigorously. We sometimes denote the sum $\\sum_{k=1}^n b_k$ by the symbol $b_1 + b_2 + \\cdots + b_n$."
+              }
+            ]
           }
         }
       },
@@ -3866,6 +3888,15 @@ const booksData = {
                 "title": "Munkres 2.22.2: A map with a continuous right inverse is a quotient map, and so is every retraction",
                 "difficulty": "easy",
                 "problem": "<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Let $p : X \\to Y$ be a continuous map. Show that if there is a continuous map $f : Y \\to X$ such that $p \\circ f$ equals the identity map of $Y$, then $p$ is a quotient map.</li>\n<li class=\"my-4\">If $A \\subset X$, a <strong>retraction</strong> of $X$ onto $A$ is a continuous map $r : X \\to A$ such that $r(a) = a$ for each $a \\in A$. Show that a retraction is a quotient map.</li></ol>"
+              },
+              {
+                "number": "2.22.3",
+                "source": "daily",
+                "date": "2026-12-17",
+                "topic": "topology",
+                "title": "Munkres 2.22.3: A quotient map that is neither open nor closed",
+                "difficulty": "easy",
+                "problem": "Let $\\pi_1 : \\mathbb{R} \\times \\mathbb{R} \\to \\mathbb{R}$ be projection on the first coordinate. Let $A$ be the subspace of $\\mathbb{R} \\times \\mathbb{R}$ consisting of all points $x \\times y$ for which either $x \\geq 0$ or $y = 0$ (or both); let $q : A \\to \\mathbb{R}$ be obtained by restricting $\\pi_1$. Show that $q$ is a quotient map that is neither open nor closed."
               }
             ]
           }
@@ -4679,6 +4710,15 @@ const booksData = {
                 "title": "Bartle and Sherbert 3.2.18: If $\\lim(x_{n+1}/x_n) = L \\gt 1$, then $(x_n)$ is unbounded",
                 "difficulty": "easy",
                 "problem": "Let $X = (x_n)$ be a sequence of positive real numbers such that $\\lim(x_{n+1}/x_n) = L \\gt 1$. Show that $X$ is not a bounded sequence and hence is not convergent."
+              },
+              {
+                "number": "3.2.19",
+                "source": "daily",
+                "date": "2026-12-14",
+                "topic": "real-analysis",
+                "title": "Bartle and Sherbert 3.2.19: Convergence of $(n^2 a^n)$, $(b^n / n^2)$, $(b^n / n!)$ and $(n! / n^n)$",
+                "difficulty": "easy",
+                "problem": "Discuss the convergence of the following sequences, where $a$, $b$ satisfy $0 \\lt a \\lt 1$, $b \\gt 1$.<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">$(n^2 a^n)$,</li>\n<li class=\"my-4\">$(b^n / n^2)$,</li>\n<li class=\"my-4\">$(b^n / n!)$,</li>\n<li class=\"my-4\">$(n! / n^n)$.</li></ol>"
               }
             ]
           }
