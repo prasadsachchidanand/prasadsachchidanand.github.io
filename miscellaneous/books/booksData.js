@@ -1,5 +1,5 @@
 // AUTO-GENERATED FILE - DO NOT EDIT MANUALLY
-// Generated on: 2026-12-15T01:09:32.642Z
+// Generated on: 2026-12-15T01:13:47.056Z
 // Run "node generate-books-data.js" (from miscellaneous/daily-problems/) to regenerate
 
 const booksData = {
@@ -1889,7 +1889,7 @@ const booksData = {
                 "topic": "linear-algebra",
                 "title": "Hoffman and Kunze 2.6.4: Three vectors forming a basis of $\\mathbb{C}^3$, and the coordinates of $(a, b, c)$ in it",
                 "difficulty": "easy",
-                "problem": "In $\\mathbb{C}^3$, let\n    \\[\n        \\alpha_1 = (1, 0, -\\iota), \\quad \\alpha_2 = (1 + \\iota, 1 - \\iota, 1), \\quad \\alpha_3 = (\\iota, \\iota, \\iota).\n    \\]\n    Prove that these vectors form a basis for $\\mathbb{C}^3$. What are the coordinates of the vector $(a, b, c)$ in this basis?"
+                "problem": "In $\\mathbb{C}^3$, let\n    \\[\n        \\begin{aligned} \\alpha_1 &= (1, 0, -\\iota), \\\\ \\alpha_2 &= (1 + \\iota, 1 - \\iota, 1), \\\\ \\alpha_3 &= (\\iota, \\iota, \\iota). \\end{aligned}\n    \\]\n    Prove that these vectors form a basis for $\\mathbb{C}^3$. What are the coordinates of the vector $(a, b, c)$ in this basis?"
               },
               {
                 "number": "2.6.6",
@@ -3076,7 +3076,7 @@ const booksData = {
                 "topic": "miscellaneous",
                 "title": "Munkres - 1.8.1 - Recursive Definition: Defining the finite sum $b_1 + b_2 + \\cdots + b_n$ rigorously",
                 "difficulty": "easy",
-                "problem": "Let $(b_1, b_2, \\ldots)$ be an infinite sequence of real numbers. The sum $\\sum_{k=1}^n b_k$ is defined by induction as follows:\n    \\[\n        \\begin{aligned} \\sum_{k=1}^n b_k &= b_1 && \\text{for } n = 1, \\\\ \\sum_{k=1}^n b_k &= \\Big( \\sum_{k=1}^{n-1} b_k \\Big) + b_n && \\text{for } n \\gt 1. \\end{aligned}\n    \\]\n    Let $A$ be the set of real numbers; choose $\\rho$ so that Theorem 8.4 applies to define this sum rigorously. We sometimes denote the sum $\\sum_{k=1}^n b_k$ by the symbol $b_1 + b_2 + \\cdots + b_n$."
+                "problem": "Let $(b_1, b_2, \\ldots)$ be an infinite sequence of real numbers. The sum $\\sum_{k=1}^n b_k$ is defined by induction as follows:\n    \\[\n        \\begin{aligned} \\sum_{k=1}^n b_k &= b_1 \\quad \\text{for } n = 1, \\\\ \\sum_{k=1}^n b_k &= \\Big( \\sum_{k=1}^{n-1} b_k \\Big) + b_n \\\\ &\\qquad \\text{for } n \\gt 1. \\end{aligned}\n    \\]\n    Let $A$ be the set of real numbers; choose $\\rho$ so that Theorem 8.4 applies to define this sum rigorously. We sometimes denote the sum $\\sum_{k=1}^n b_k$ by the symbol $b_1 + b_2 + \\cdots + b_n$."
               }
             ]
           }
