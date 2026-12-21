@@ -2568,6 +2568,20 @@
         "limits",
         "real-analysis-bartle-sherbert (3.2.20)"
       ]
+    },
+    {
+      "date": "2026-12-28",
+      "title": "Bartle and Sherbert 3.2.21: $\\lim(x_n^{1/n}) = 1$ does not decide convergence",
+      "difficulty": "easy",
+      "problem": "<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Give an example of a convergent sequence $(x_n)$ of positive numbers with $\\lim(x_n^{1/n}) = 1$.</li>\n<li class=\"my-4\">Give an example of a divergent sequence $(x_n)$ of positive numbers with $\\lim(x_n^{1/n}) = 1$. (Thus, this property cannot be used as a test for convergence.)</li></ol>",
+      "hint": "<ul class=\"math-list-disc my-4\"><li class=\"my-4\">Use $\\lim(n^{1/n}) = 1$.</li>\n<li class=\"my-4\">Try $x_n = 1/n$ and $x_n = n$.</li></ul>",
+      "solution": "<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>A limit we need: $\\lim(n^{1/n}) = 1$.</strong> Write $n^{1/n} = 1 + k_n$ with $k_n \\geq 0$. For $n \\geq 2$, the binomial theorem gives\n    \\[\n        n = (1 + k_n)^n \\geq \\frac{n(n - 1)}{2} k_n^2,\n    \\]\n    so $k_n^2 \\leq \\frac{2}{n - 1}$ and $0 \\leq k_n \\leq \\sqrt{2/(n - 1)} \\to 0$. Hence $n^{1/n} \\to 1$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>(a)</strong> Let $x_n = 1/n$. Then $(x_n)$ converges to $0$, and\n    \\[\n        x_n^{1/n} = \\frac{1}{n^{1/n}} \\to \\frac{1}{1} = 1.\n    \\]\n    (The constant sequence $x_n = 1$ is an even simpler example: it converges to $1$ and $x_n^{1/n} = 1$ for all $n$.)</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>(b)</strong> Let $x_n = n$. Then $(x_n)$ is unbounded, so it diverges, while $x_n^{1/n} = n^{1/n} \\to 1$.<br><br>A divergent example that stays bounded: $x_n = 2 + (-1)^n$, which alternates between $1$ and $3$. Since $1 \\leq x_n \\leq 3$, we have $1 \\leq x_n^{1/n} \\leq 3^{1/n}$, and $3^{1/n} \\to 1$, so $x_n^{1/n} \\to 1$ by the squeeze theorem.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Remark.</strong> By <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2026-12-21\">Exercise 3.2.20</a>, $\\lim(x_n^{1/n}) \\lt 1$ forces $x_n \\to 0$, and if the limit is $\\gt 1$ the sequence is unbounded. The examples show that the borderline value $1$ allows anything: convergence to $0$ or to $1$, divergence to $\\infty$, or oscillation. The same happens for the ratio test, as in <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2026-11-30\">Exercise 3.2.17</a>.</div>",
+      "tags": [
+        "real-analysis",
+        "sequences",
+        "limits",
+        "real-analysis-bartle-sherbert (3.2.21)"
+      ]
     }
   ]
 }

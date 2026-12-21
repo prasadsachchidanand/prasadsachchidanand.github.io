@@ -2471,6 +2471,20 @@
         "homeomorphism",
         "topology-munkres (2.22.4)"
       ]
+    },
+    {
+      "date": "2026-12-31",
+      "title": "Munkres 2.22.5: The restriction of an open map to an open subspace is an open map",
+      "difficulty": "easy",
+      "problem": "Let $p : X \\to Y$ be an open map. Show that if $A$ is open in $X$, then the map $q : A \\to p(A)$ obtained by restricting $p$ is an open map.",
+      "hint": "<ul class=\"math-list-disc my-4\"><li class=\"my-4\">An open subset of the open subspace $A$ is open in $X$.</li>\n<li class=\"my-4\">If $V$ is open in $Y$ and $V \\subset p(A)$, then $V = V \\cap p(A)$ is open in the subspace $p(A)$.</li></ul>",
+      "solution": "<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Proof.</strong> Let $U$ be open in $A$. Then $U = A \\cap W$ for some open set $W$ of $X$. Since $A$ is open in $X$, $U$ is an intersection of two open sets of $X$, so $U$ is open in $X$. As $p$ is an open map, $p(U)$ is open in $Y$. Moreover $U \\subset A$, so $q(U) = p(U) \\subset p(A)$, and\n    \\[\n        q(U) = p(U) = p(U) \\cap p(A)\n    \\]\n    is open in the subspace topology of $p(A)$. Hence $q$ is an open map.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Openness of $A$ is needed.</strong> In <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2026-12-17\">Exercise 22.3</a>, the projection $\\pi_1 : \\mathbb{R} \\times \\mathbb{R} \\to \\mathbb{R}$ is open, but its restriction $q$ to the closed set $A = \\{ x \\times y : x \\geq 0 \\text{ or } y = 0 \\}$ is not: the set $[0, \\infty) \\times (1, 2)$ is open in $A$, and its image $[0, \\infty)$ is not open in $\\mathbb{R} = q(A)$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Remarks.</strong><ul class=\"math-list-disc my-4\"><li class=\"my-4\">The same argument shows: if $p$ is a closed map and $A$ is closed in $X$, then $q : A \\to p(A)$ is a closed map.</li>\n<li class=\"my-4\">Since $q$ is continuous and surjective, it follows that if $p$ is an open map and $A$ is open, then $q : A \\to p(A)$ is a quotient map.</li></ul></div>",
+      "tags": [
+        "topology",
+        "quotient-topology",
+        "open-set",
+        "topology-munkres (2.22.5)"
+      ]
     }
   ]
 }

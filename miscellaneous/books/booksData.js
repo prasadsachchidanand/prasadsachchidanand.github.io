@@ -1,5 +1,5 @@
 // AUTO-GENERATED FILE - DO NOT EDIT MANUALLY
-// Generated on: 2026-12-21T16:27:16.132Z
+// Generated on: 2026-12-21T16:33:58.363Z
 // Run "node generate-books-data.js" (from miscellaneous/daily-problems/) to regenerate
 
 const booksData = {
@@ -1052,6 +1052,15 @@ const booksData = {
                 "title": "Herstein - 2.4.41 - If $p = 4n + 1$ is prime, then $x^2 \\equiv -1 \\pmod p$ has a solution",
                 "difficulty": "medium",
                 "problem": "Using the result of Problem 40, show that if $p$ is a prime of the form $p = 4n + 1$, then we can solve $x^2 \\equiv -1 \\bmod p$ (with $x$ an integer). [<strong>Recall:</strong> Problem 40 (<a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2026-12-16\">16 December 2026</a>) says that $U_p$ is cyclic.]"
+              },
+              {
+                "number": "2.4.42",
+                "source": "daily",
+                "date": "2026-12-30",
+                "topic": "abstract-algebra",
+                "title": "Herstein - 2.4.42 - If $p = 4n + 1$ is prime, then $y = ((p - 1)/2)!$ satisfies $y^2 \\equiv -1 \\pmod p$",
+                "difficulty": "medium",
+                "problem": "Using Wilson's Theorem (see Problem 28), show that if $p$ is a prime of the form $p = 4n + 1$ and if\n    \\[\n        \\begin{aligned} y &= 1 \\cdot 2 \\cdot 3 \\cdots \\frac{p - 1}{2} \\\\ &= \\left( \\frac{p - 1}{2} \\right)!, \\end{aligned}\n    \\]\n    then $y^2 \\equiv -1 \\bmod p$. (This gives another proof of the result in Problem 41.)"
               }
             ]
           }
@@ -1908,6 +1917,15 @@ const booksData = {
                 "title": "Basis of row space of a matrix - Hoffman and Kunze",
                 "difficulty": "medium",
                 "problem": "Let $V$ be the real vector space spanned by the rows of the matrix \n    \\[\n        A = \n        \\begin{bmatrix}\n            3 & 21 & 0 & 9 &  0 \\\\\n            1 & 7 & -1 & -2 &  -1 \\\\\n            2 & 14 & 0 & 6 &  1 \\\\\n            6 & 42 & -1 & 13 &  0 \\\\\n        \\end{bmatrix}.\n    \\]\n    Find a basis for $V$."
+              },
+              {
+                "number": "2.6.7",
+                "source": "daily",
+                "date": "2026-12-27",
+                "topic": "linear-algebra",
+                "title": "Hoffman and Kunze 2.6.7: $AX = Y$ has a solution if and only if $A$ and the augmented matrix have the same row rank",
+                "difficulty": "medium",
+                "problem": "Let $A$ be an $m \\times n$ matrix over the field $F$, and consider the system of equations $AX = Y$. Prove that this system of equations has a solution if and only if the row rank of $A$ is equal to the row rank of the augmented matrix of the system."
               }
             ]
           }
@@ -3095,6 +3113,15 @@ const booksData = {
                 "title": "Munkres - 1.8.2 - Recursive Definition: Defining the finite product $b_1 b_2 \\cdots b_n$ rigorously",
                 "difficulty": "easy",
                 "problem": "Let $(b_1, b_2, \\ldots)$ be an infinite sequence of real numbers. We define the product $\\prod_{k=1}^n b_k$ by the equations\n    \\[\n        \\begin{aligned} \\prod_{k=1}^1 b_k &= b_1, \\\\ \\prod_{k=1}^n b_k &= \\Big( \\prod_{k=1}^{n-1} b_k \\Big) \\cdot b_n \\\\ &\\qquad \\text{for } n \\gt 1. \\end{aligned}\n    \\]\n    Use Theorem 8.4 to define this product rigorously. We sometimes denote the product $\\prod_{k=1}^n b_k$ by the symbol $b_1 b_2 \\cdots b_n$."
+              },
+              {
+                "number": "1.8.3",
+                "source": "daily",
+                "date": "2027-01-02",
+                "topic": "miscellaneous",
+                "title": "Munkres - 1.8.3 - Recursive Definition: $a^n$ and $n!$ as special cases of the finite product",
+                "difficulty": "easy",
+                "problem": "Obtain the definitions of $a^n$ and $n!$ for $n \\in \\mathbb{Z}_+$ as special cases of Exercise 2."
               }
             ]
           }
@@ -3924,6 +3951,15 @@ const booksData = {
                 "title": "Munkres 2.22.4: Two quotients of the plane, and the familiar spaces they are",
                 "difficulty": "medium",
                 "problem": "<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Define an equivalence relation on the plane $X = \\mathbb{R}^2$ as follows:\n    \\[\n        \\begin{aligned} &x_0 \\times y_0 \\sim x_1 \\times y_1 \\\\ &\\quad \\text{if } x_0 + y_0^2 = x_1 + y_1^2. \\end{aligned}\n    \\]\n    Let $X^*$ be the corresponding quotient space. It is homeomorphic to a familiar space; what is it? [<em>Hint:</em> Set $g(x \\times y) = x + y^2$.]</li>\n<li class=\"my-4\">Repeat (a) for the equivalence relation\n    \\[\n        \\begin{aligned} &x_0 \\times y_0 \\sim x_1 \\times y_1 \\\\ &\\quad \\text{if } x_0^2 + y_0^2 = x_1^2 + y_1^2. \\end{aligned}\n    \\]\n    </li></ol>"
+              },
+              {
+                "number": "2.22.5",
+                "source": "daily",
+                "date": "2026-12-31",
+                "topic": "topology",
+                "title": "Munkres 2.22.5: The restriction of an open map to an open subspace is an open map",
+                "difficulty": "easy",
+                "problem": "Let $p : X \\to Y$ be an open map. Show that if $A$ is open in $X$, then the map $q : A \\to p(A)$ obtained by restricting $p$ is an open map."
               }
             ]
           }
@@ -4755,6 +4791,15 @@ const booksData = {
                 "title": "Bartle and Sherbert 3.2.20: The root test for sequences: if $\\lim(x_n^{1/n}) = L \\lt 1$, then $\\lim(x_n) = 0$",
                 "difficulty": "easy",
                 "problem": "Let $(x_n)$ be a sequence of positive real numbers such that $\\lim(x_n^{1/n}) = L \\lt 1$. Show that there exists a number $r$ with $0 \\lt r \\lt 1$ such that $0 \\lt x_n \\lt r^n$ for all sufficiently large $n \\in \\mathbb{N}$. Use this to show that $\\lim(x_n) = 0$."
+              },
+              {
+                "number": "3.2.21",
+                "source": "daily",
+                "date": "2026-12-28",
+                "topic": "real-analysis",
+                "title": "Bartle and Sherbert 3.2.21: $\\lim(x_n^{1/n}) = 1$ does not decide convergence",
+                "difficulty": "easy",
+                "problem": "<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Give an example of a convergent sequence $(x_n)$ of positive numbers with $\\lim(x_n^{1/n}) = 1$.</li>\n<li class=\"my-4\">Give an example of a divergent sequence $(x_n)$ of positive numbers with $\\lim(x_n^{1/n}) = 1$. (Thus, this property cannot be used as a test for convergence.)</li></ol>"
               }
             ]
           }

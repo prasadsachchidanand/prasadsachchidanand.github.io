@@ -2553,6 +2553,20 @@
         "recursive-definition",
         "topology-munkres (1.8.2)"
       ]
+    },
+    {
+      "date": "2027-01-02",
+      "title": "Munkres - 1.8.3 - Recursive Definition: $a^n$ and $n!$ as special cases of the finite product",
+      "difficulty": "easy",
+      "problem": "Obtain the definitions of $a^n$ and $n!$ for $n \\in \\mathbb{Z}_+$ as special cases of Exercise 2.",
+      "hint": "<ul class=\"math-list-disc my-4\"><li class=\"my-4\">In <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2026-12-26\">Exercise 2</a> the product $\\prod_{k=1}^n b_k$ is defined for any sequence $(b_k)$ of real numbers.</li>\n<li class=\"my-4\">Choose the sequence: $b_k = a$ for every $k$, and $b_k = k$.</li></ul>",
+      "solution": "<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Recall.</strong> In <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2026-12-26\">Exercise 2</a>, Theorem 8.4 gives, for each sequence $(b_k)$ of real numbers, the product $\\prod_{k=1}^n b_k$ with\n    \\[\n        \\begin{aligned} \\prod_{k=1}^1 b_k &= b_1, \\\\ \\prod_{k=1}^n b_k &= \\Big( \\prod_{k=1}^{n-1} b_k \\Big) \\cdot b_n \\\\ &\\qquad \\text{for } n \\gt 1. \\end{aligned}\n    \\]\n    </div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Powers.</strong> Fix $a \\in \\mathbb{R}$ and take the constant sequence $b_k = a$. Define $a^n = \\prod_{k=1}^n a$. The two equations become\n    \\[\n        \\begin{aligned} a^1 &= a, \\\\ a^n &= a^{n-1} \\cdot a \\quad (n \\gt 1), \\end{aligned}\n    \\]\n    the usual recursive definition of powers. (In the language of Theorem 8.4: $a_0 = a$ and $\\rho(f) = f(m) \\cdot a$ for $f : \\{ 1, \\ldots, m \\} \\to \\mathbb{R}$.)</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Factorials.</strong> Take $b_k = k$ and define $n! = \\prod_{k=1}^n k$. The equations become\n    \\[\n        \\begin{aligned} 1! &= 1, \\\\ n! &= (n - 1)! \\cdot n \\quad (n \\gt 1). \\end{aligned}\n    \\]\n    (Here $a_0 = 1$ and $\\rho(f) = f(m) \\cdot (m + 1)$.)</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Remark: the laws of exponents follow by induction.</strong> For $m, n \\in \\mathbb{Z}_+$, $a^{m+n} = a^m a^n$. Fix $m$ and induct on $n$. For $n = 1$, $a^{m+1} = a^m \\cdot a$ is the definition. If $a^{m+n} = a^m a^n$, then\n    \\[\n        \\begin{aligned} a^{m+n+1} &= a^{m+n} \\cdot a = (a^m a^n) \\cdot a \\\\ &= a^m (a^n \\cdot a) = a^m a^{n+1}, \\end{aligned}\n    \\]\n    by associativity. Similarly $(a^m)^n = a^{mn}$: for $n = 1$ it is clear, and $(a^m)^{n+1} = (a^m)^n a^m = a^{mn} a^m = a^{mn + m}$ by the first law.</div>",
+      "tags": [
+        "miscellaneous",
+        "induction",
+        "recursive-definition",
+        "topology-munkres (1.8.3)"
+      ]
     }
   ]
 }
