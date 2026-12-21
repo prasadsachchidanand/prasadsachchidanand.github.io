@@ -2554,6 +2554,20 @@
         "limits",
         "real-analysis-bartle-sherbert (3.2.19)"
       ]
+    },
+    {
+      "date": "2026-12-21",
+      "title": "Bartle and Sherbert 3.2.20: The root test for sequences: if $\\lim(x_n^{1/n}) = L \\lt 1$, then $\\lim(x_n) = 0$",
+      "difficulty": "easy",
+      "problem": "Let $(x_n)$ be a sequence of positive real numbers such that $\\lim(x_n^{1/n}) = L \\lt 1$. Show that there exists a number $r$ with $0 \\lt r \\lt 1$ such that $0 \\lt x_n \\lt r^n$ for all sufficiently large $n \\in \\mathbb{N}$. Use this to show that $\\lim(x_n) = 0$.",
+      "hint": "<ul class=\"math-list-disc my-4\"><li class=\"my-4\">Note that $L \\geq 0$. Choose $r$ strictly between $L$ and $1$, for example $r = (L + 1)/2$.</li>\n<li class=\"my-4\">Apply the definition of the limit with $\\varepsilon = r - L$, and raise $x_n^{1/n} \\lt r$ to the $n$-th power.</li></ul>",
+      "solution": "<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Choosing $r$.</strong> Each $x_n^{1/n}$ is positive, so $L = \\lim(x_n^{1/n}) \\geq 0$. Put $r = (L + 1)/2$. Then\n    \\[\n        0 \\leq L \\lt r \\lt 1,\n    \\]\n    and in particular $0 \\lt r \\lt 1$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>The bound.</strong> Let $\\varepsilon = r - L \\gt 0$. Since $x_n^{1/n} \\to L$, there is $K \\in \\mathbb{N}$ such that $\\vert x_n^{1/n} - L \\vert \\lt \\varepsilon$ for all $n \\geq K$. For these $n$,\n    \\[\n        x_n^{1/n} \\lt L + \\varepsilon = r.\n    \\]\n    Both sides are positive and $t \\mapsto t^n$ is increasing on $(0, \\infty)$, so $x_n \\lt r^n$. Hence $0 \\lt x_n \\lt r^n$ for all $n \\geq K$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>The limit.</strong> Since $0 \\lt r \\lt 1$, we have $\\lim(r^n) = 0$. For $n \\geq K$, $0 \\lt x_n \\lt r^n$, so by the squeeze theorem (applied to the tails from $K$ on) $\\lim(x_n) = 0$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Remarks.</strong><ul class=\"math-list-disc my-4\"><li class=\"my-4\">This is the root test for sequences, the companion of the ratio test (Theorem 3.2.11; see <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2026-11-23\">Exercise 3.2.16</a>). For example, $x_n = \\left( \\frac{n}{2n + 1} \\right)^n$ has $x_n^{1/n} = \\frac{n}{2n + 1} \\to \\frac{1}{2}$, so $x_n \\to 0$.</li>\n<li class=\"my-4\">If $L \\gt 1$, the same argument with $1 \\lt r \\lt L$ gives $x_n \\gt r^n$ for large $n$, so $(x_n)$ is unbounded, just as in <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2026-12-07\">Exercise 3.2.18</a> for the ratio test.</li>\n<li class=\"my-4\">If $L = 1$, the test says nothing: $x_n = 1/n$ and $x_n = n$ both have $x_n^{1/n} \\to 1$, using $\\lim(n^{1/n}) = 1$.</li></ul></div>",
+      "tags": [
+        "real-analysis",
+        "sequences",
+        "limits",
+        "real-analysis-bartle-sherbert (3.2.20)"
+      ]
     }
   ]
 }
