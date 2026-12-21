@@ -1,5 +1,5 @@
 // AUTO-GENERATED FILE - DO NOT EDIT MANUALLY
-// Generated on: 2026-12-15T01:13:47.056Z
+// Generated on: 2026-12-21T16:27:16.132Z
 // Run "node generate-books-data.js" (from miscellaneous/daily-problems/) to regenerate
 
 const booksData = {
@@ -1892,6 +1892,15 @@ const booksData = {
                 "problem": "In $\\mathbb{C}^3$, let\n    \\[\n        \\begin{aligned} \\alpha_1 &= (1, 0, -\\iota), \\\\ \\alpha_2 &= (1 + \\iota, 1 - \\iota, 1), \\\\ \\alpha_3 &= (\\iota, \\iota, \\iota). \\end{aligned}\n    \\]\n    Prove that these vectors form a basis for $\\mathbb{C}^3$. What are the coordinates of the vector $(a, b, c)$ in this basis?"
               },
               {
+                "number": "2.6.5",
+                "source": "daily",
+                "date": "2026-12-20",
+                "topic": "linear-algebra",
+                "title": "Hoffman and Kunze 2.6.5: An explicit description of the span of four vectors in $\\mathbb{R}^5$",
+                "difficulty": "easy",
+                "problem": "Give an explicit description of the type (2-25) for the vectors\n    \\[\n        \\beta = (b_1, b_2, b_3, b_4, b_5)\n    \\]\n    in $\\mathbb{R}^5$ which are linear combinations of the vectors\n    \\[\n        \\begin{aligned} \\alpha_1 &= (1, 0, 2, 1, -1), \\\\ \\alpha_2 &= (-1, 2, -4, 2, 0), \\\\ \\alpha_3 &= (2, -1, 5, 2, 1), \\\\ \\alpha_4 &= (2, 1, 3, 5, 2). \\end{aligned}\n    \\]\n    "
+              },
+              {
                 "number": "2.6.6",
                 "source": "daily",
                 "date": "2026-01-04",
@@ -3077,6 +3086,15 @@ const booksData = {
                 "title": "Munkres - 1.8.1 - Recursive Definition: Defining the finite sum $b_1 + b_2 + \\cdots + b_n$ rigorously",
                 "difficulty": "easy",
                 "problem": "Let $(b_1, b_2, \\ldots)$ be an infinite sequence of real numbers. The sum $\\sum_{k=1}^n b_k$ is defined by induction as follows:\n    \\[\n        \\begin{aligned} \\sum_{k=1}^n b_k &= b_1 \\quad \\text{for } n = 1, \\\\ \\sum_{k=1}^n b_k &= \\Big( \\sum_{k=1}^{n-1} b_k \\Big) + b_n \\\\ &\\qquad \\text{for } n \\gt 1. \\end{aligned}\n    \\]\n    Let $A$ be the set of real numbers; choose $\\rho$ so that Theorem 8.4 applies to define this sum rigorously. We sometimes denote the sum $\\sum_{k=1}^n b_k$ by the symbol $b_1 + b_2 + \\cdots + b_n$."
+              },
+              {
+                "number": "1.8.2",
+                "source": "daily",
+                "date": "2026-12-26",
+                "topic": "miscellaneous",
+                "title": "Munkres - 1.8.2 - Recursive Definition: Defining the finite product $b_1 b_2 \\cdots b_n$ rigorously",
+                "difficulty": "easy",
+                "problem": "Let $(b_1, b_2, \\ldots)$ be an infinite sequence of real numbers. We define the product $\\prod_{k=1}^n b_k$ by the equations\n    \\[\n        \\begin{aligned} \\prod_{k=1}^1 b_k &= b_1, \\\\ \\prod_{k=1}^n b_k &= \\Big( \\prod_{k=1}^{n-1} b_k \\Big) \\cdot b_n \\\\ &\\qquad \\text{for } n \\gt 1. \\end{aligned}\n    \\]\n    Use Theorem 8.4 to define this product rigorously. We sometimes denote the product $\\prod_{k=1}^n b_k$ by the symbol $b_1 b_2 \\cdots b_n$."
               }
             ]
           }
@@ -3897,6 +3915,15 @@ const booksData = {
                 "title": "Munkres 2.22.3: A quotient map that is neither open nor closed",
                 "difficulty": "easy",
                 "problem": "Let $\\pi_1 : \\mathbb{R} \\times \\mathbb{R} \\to \\mathbb{R}$ be projection on the first coordinate. Let $A$ be the subspace of $\\mathbb{R} \\times \\mathbb{R}$ consisting of all points $x \\times y$ for which either $x \\geq 0$ or $y = 0$ (or both); let $q : A \\to \\mathbb{R}$ be obtained by restricting $\\pi_1$. Show that $q$ is a quotient map that is neither open nor closed."
+              },
+              {
+                "number": "2.22.4",
+                "source": "daily",
+                "date": "2026-12-24",
+                "topic": "topology",
+                "title": "Munkres 2.22.4: Two quotients of the plane, and the familiar spaces they are",
+                "difficulty": "medium",
+                "problem": "<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Define an equivalence relation on the plane $X = \\mathbb{R}^2$ as follows:\n    \\[\n        \\begin{aligned} &x_0 \\times y_0 \\sim x_1 \\times y_1 \\\\ &\\quad \\text{if } x_0 + y_0^2 = x_1 + y_1^2. \\end{aligned}\n    \\]\n    Let $X^*$ be the corresponding quotient space. It is homeomorphic to a familiar space; what is it? [<em>Hint:</em> Set $g(x \\times y) = x + y^2$.]</li>\n<li class=\"my-4\">Repeat (a) for the equivalence relation\n    \\[\n        \\begin{aligned} &x_0 \\times y_0 \\sim x_1 \\times y_1 \\\\ &\\quad \\text{if } x_0^2 + y_0^2 = x_1^2 + y_1^2. \\end{aligned}\n    \\]\n    </li></ol>"
               }
             ]
           }
@@ -4719,6 +4746,15 @@ const booksData = {
                 "title": "Bartle and Sherbert 3.2.19: Convergence of $(n^2 a^n)$, $(b^n / n^2)$, $(b^n / n!)$ and $(n! / n^n)$",
                 "difficulty": "easy",
                 "problem": "Discuss the convergence of the following sequences, where $a$, $b$ satisfy $0 \\lt a \\lt 1$, $b \\gt 1$.<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">$(n^2 a^n)$,</li>\n<li class=\"my-4\">$(b^n / n^2)$,</li>\n<li class=\"my-4\">$(b^n / n!)$,</li>\n<li class=\"my-4\">$(n! / n^n)$.</li></ol>"
+              },
+              {
+                "number": "3.2.20",
+                "source": "daily",
+                "date": "2026-12-21",
+                "topic": "real-analysis",
+                "title": "Bartle and Sherbert 3.2.20: The root test for sequences: if $\\lim(x_n^{1/n}) = L \\lt 1$, then $\\lim(x_n) = 0$",
+                "difficulty": "easy",
+                "problem": "Let $(x_n)$ be a sequence of positive real numbers such that $\\lim(x_n^{1/n}) = L \\lt 1$. Show that there exists a number $r$ with $0 \\lt r \\lt 1$ such that $0 \\lt x_n \\lt r^n$ for all sufficiently large $n \\in \\mathbb{N}$. Use this to show that $\\lim(x_n) = 0$."
               }
             ]
           }
