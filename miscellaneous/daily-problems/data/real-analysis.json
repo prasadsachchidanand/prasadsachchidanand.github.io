@@ -2582,6 +2582,20 @@
         "limits",
         "real-analysis-bartle-sherbert (3.2.21)"
       ]
+    },
+    {
+      "date": "2027-01-04",
+      "title": "Bartle and Sherbert 3.2.22: If $(x_n)$ converges and $\\vert x_n - y_n \\vert \\to 0$, then $(y_n)$ converges",
+      "difficulty": "easy",
+      "problem": "Suppose that $(x_n)$ is a convergent sequence and $(y_n)$ is such that for any $\\varepsilon \\gt 0$ there exists $M$ such that $\\vert x_n - y_n \\vert \\lt \\varepsilon$ for all $n \\geq M$. Does it follow that $(y_n)$ is convergent?",
+      "hint": "<ul class=\"math-list-disc my-4\"><li class=\"my-4\">The hypothesis says exactly that $\\lim (x_n - y_n) = 0$.</li>\n<li class=\"my-4\">Let $x = \\lim (x_n)$ and use the triangle inequality: $\\vert y_n - x \\vert \\leq \\vert y_n - x_n \\vert + \\vert x_n - x \\vert$.</li></ul>",
+      "solution": "<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Answer.</strong> Yes: $(y_n)$ converges, and $\\lim (y_n) = \\lim (x_n)$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Proof.</strong> Let $x = \\lim (x_n)$ and let $\\varepsilon \\gt 0$. There is $K$ with $\\vert x_n - x \\vert \\lt \\varepsilon / 2$ for all $n \\geq K$, and by hypothesis (applied to $\\varepsilon / 2$) there is $M$ with $\\vert x_n - y_n \\vert \\lt \\varepsilon / 2$ for all $n \\geq M$. For $n \\geq \\max(K, M)$,\n    \\[\n        \\begin{aligned} \\vert y_n - x \\vert &\\leq \\vert y_n - x_n \\vert + \\vert x_n - x \\vert \\\\ &\\lt \\tfrac{\\varepsilon}{2} + \\tfrac{\\varepsilon}{2} = \\varepsilon. \\end{aligned}\n    \\]\n    Hence $(y_n)$ converges to $x$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Another way.</strong> The hypothesis says that $z_n = x_n - y_n$ converges to $0$. Then $y_n = x_n - z_n$ is the difference of two convergent sequences, so it converges to $x - 0 = x$ by the limit theorem for differences.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Remarks.</strong><ul class=\"math-list-disc my-4\"><li class=\"my-4\">The converse also holds: if $(x_n)$ and $(y_n)$ converge to the same limit, then $\\vert x_n - y_n \\vert \\to 0$. So, for a convergent $(x_n)$, the condition says exactly that $(y_n)$ has the same limit.</li>\n<li class=\"my-4\">The convergence of $(x_n)$ is needed: $x_n = n$ and $y_n = n + \\frac{1}{n}$ satisfy $\\vert x_n - y_n \\vert \\to 0$, but neither sequence converges.</li>\n<li class=\"my-4\">It is not enough that $\\vert x_n - y_n \\vert$ stays small without tending to $0$: with $x_n = 0$ and $y_n = \\frac{(-1)^n}{2}$, $\\vert x_n - y_n \\vert = \\frac{1}{2}$ for all $n$, and $(y_n)$ diverges.</li></ul></div>",
+      "tags": [
+        "real-analysis",
+        "sequences",
+        "limits",
+        "real-analysis-bartle-sherbert (3.2.22)"
+      ]
     }
   ]
 }

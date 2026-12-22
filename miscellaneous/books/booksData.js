@@ -1,5 +1,5 @@
 // AUTO-GENERATED FILE - DO NOT EDIT MANUALLY
-// Generated on: 2026-12-21T16:33:58.363Z
+// Generated on: 2026-12-22T03:58:56.622Z
 // Run "node generate-books-data.js" (from miscellaneous/daily-problems/) to regenerate
 
 const booksData = {
@@ -1061,6 +1061,15 @@ const booksData = {
                 "title": "Herstein - 2.4.42 - If $p = 4n + 1$ is prime, then $y = ((p - 1)/2)!$ satisfies $y^2 \\equiv -1 \\pmod p$",
                 "difficulty": "medium",
                 "problem": "Using Wilson's Theorem (see Problem 28), show that if $p$ is a prime of the form $p = 4n + 1$ and if\n    \\[\n        \\begin{aligned} y &= 1 \\cdot 2 \\cdot 3 \\cdots \\frac{p - 1}{2} \\\\ &= \\left( \\frac{p - 1}{2} \\right)!, \\end{aligned}\n    \\]\n    then $y^2 \\equiv -1 \\bmod p$. (This gives another proof of the result in Problem 41.)"
+              },
+              {
+                "number": "2.4.43",
+                "source": "daily",
+                "date": "2027-01-06",
+                "topic": "abstract-algebra",
+                "title": "Herstein - 2.4.43 - The product of all the elements of a finite abelian group",
+                "difficulty": "hard",
+                "problem": "Let $G$ be an abelian group of order $n$, and $a_1, \\ldots, a_n$ its elements. Let $x = a_1 a_2 \\cdots a_n$. Show that:<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">If $G$ has exactly one element $b \\neq e$ such that $b^2 = e$, then $x = b$.</li>\n<li class=\"my-4\">If $G$ has more than one element $b \\neq e$ such that $b^2 = e$, then $x = e$.</li>\n<li class=\"my-4\">If $n$ is odd, then $x = e$ (see <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/2025-08-06/\">Problem 16</a>).</li></ol>"
               }
             ]
           }
@@ -1464,6 +1473,19 @@ const booksData = {
       "1": {
         "problems": [],
         "sections": {
+          "2": {
+            "problems": [
+              {
+                "number": "1.2.2",
+                "source": "daily",
+                "date": "2027-01-03",
+                "topic": "linear-algebra",
+                "title": "Hoffman and Kunze 1.2.2: Two equivalent systems of linear equations in two unknowns",
+                "difficulty": "easy",
+                "problem": "Let $F$ be the field of complex numbers. Are the following two systems of linear equations equivalent? If so, express each equation in each system as a linear combination of the equations in the other system.\n    \\[\n        \\begin{aligned} x_1 - x_2 &= 0 \\\\ 2x_1 + x_2 &= 0 \\end{aligned} \\qquad \\begin{aligned} 3x_1 + x_2 &= 0 \\\\ x_1 + x_2 &= 0 \\end{aligned}\n    \\]\n    "
+              }
+            ]
+          },
           "3": {
             "problems": [
               {
@@ -3122,6 +3144,15 @@ const booksData = {
                 "title": "Munkres - 1.8.3 - Recursive Definition: $a^n$ and $n!$ as special cases of the finite product",
                 "difficulty": "easy",
                 "problem": "Obtain the definitions of $a^n$ and $n!$ for $n \\in \\mathbb{Z}_+$ as special cases of Exercise 2."
+              },
+              {
+                "number": "1.8.4",
+                "source": "daily",
+                "date": "2027-01-09",
+                "topic": "miscellaneous",
+                "title": "Munkres - 1.8.4 - Recursive Definition: The Fibonacci numbers",
+                "difficulty": "easy",
+                "problem": "The <em>Fibonacci numbers</em> of number theory are defined recursively by the formula\n    \\[\n        \\begin{aligned} \\lambda_1 &= \\lambda_2 = 1, \\\\ \\lambda_n &= \\lambda_{n-1} + \\lambda_{n-2} \\quad \\text{for } n \\gt 2. \\end{aligned}\n    \\]\n    Define them rigorously by use of Theorem 8.4."
               }
             ]
           }
@@ -3960,6 +3991,15 @@ const booksData = {
                 "title": "Munkres 2.22.5: The restriction of an open map to an open subspace is an open map",
                 "difficulty": "easy",
                 "problem": "Let $p : X \\to Y$ be an open map. Show that if $A$ is open in $X$, then the map $q : A \\to p(A)$ obtained by restricting $p$ is an open map."
+              },
+              {
+                "number": "2.22.6",
+                "source": "daily",
+                "date": "2027-01-07",
+                "topic": "topology",
+                "title": "Munkres 2.22.6: Collapsing $K$ in $\\mathbb{R}_K$ gives a $T_1$ space that is not Hausdorff",
+                "difficulty": "hard",
+                "problem": "Recall that $\\mathbb{R}_K$ denotes the real line in the $K$-topology. (See §13.) Let $Y$ be the quotient space obtained from $\\mathbb{R}_K$ by collapsing the set $K$ to a point; let $p : \\mathbb{R}_K \\to Y$ be the quotient map.<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Show that $Y$ satisfies the $T_1$ axiom, but is not Hausdorff.</li>\n<li class=\"my-4\">Show that $p \\times p : \\mathbb{R}_K \\times \\mathbb{R}_K \\to Y \\times Y$ is not a quotient map. [<em>Hint:</em> The diagonal is not closed in $Y \\times Y$, but its inverse image is closed in $\\mathbb{R}_K \\times \\mathbb{R}_K$.]</li></ol>"
               }
             ]
           }
@@ -4800,6 +4840,15 @@ const booksData = {
                 "title": "Bartle and Sherbert 3.2.21: $\\lim(x_n^{1/n}) = 1$ does not decide convergence",
                 "difficulty": "easy",
                 "problem": "<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Give an example of a convergent sequence $(x_n)$ of positive numbers with $\\lim(x_n^{1/n}) = 1$.</li>\n<li class=\"my-4\">Give an example of a divergent sequence $(x_n)$ of positive numbers with $\\lim(x_n^{1/n}) = 1$. (Thus, this property cannot be used as a test for convergence.)</li></ol>"
+              },
+              {
+                "number": "3.2.22",
+                "source": "daily",
+                "date": "2027-01-04",
+                "topic": "real-analysis",
+                "title": "Bartle and Sherbert 3.2.22: If $(x_n)$ converges and $\\vert x_n - y_n \\vert \\to 0$, then $(y_n)$ converges",
+                "difficulty": "easy",
+                "problem": "Suppose that $(x_n)$ is a convergent sequence and $(y_n)$ is such that for any $\\varepsilon \\gt 0$ there exists $M$ such that $\\vert x_n - y_n \\vert \\lt \\varepsilon$ for all $n \\geq M$. Does it follow that $(y_n)$ is convergent?"
               }
             ]
           }
