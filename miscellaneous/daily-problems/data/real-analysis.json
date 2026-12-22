@@ -2596,6 +2596,20 @@
         "limits",
         "real-analysis-bartle-sherbert (3.2.22)"
       ]
+    },
+    {
+      "date": "2027-01-11",
+      "title": "Bartle and Sherbert 3.2.23: $\\max\\{x_n, y_n\\}$ and $\\min\\{x_n, y_n\\}$ of convergent sequences converge",
+      "difficulty": "easy",
+      "problem": "Show that if $(x_n)$ and $(y_n)$ are convergent sequences, then the sequences $(u_n)$ and $(v_n)$ defined by $u_n := \\max\\{ x_n, y_n \\}$ and $v_n := \\min\\{ x_n, y_n \\}$ are also convergent. (See Exercise 2.2.18.)",
+      "hint": "<ul class=\"math-list-disc my-4\"><li class=\"my-4\">Exercise 2.2.18: for real $a, b$, $\\max\\{ a, b \\} = \\frac{1}{2}(a + b + \\vert a - b \\vert)$ and $\\min\\{ a, b \\} = \\frac{1}{2}(a + b - \\vert a - b \\vert)$.</li>\n<li class=\"my-4\">If $z_n \\to z$, then $\\vert z_n \\vert \\to \\vert z \\vert$, because $\\big\\vert \\vert z_n \\vert - \\vert z \\vert \\big\\vert \\leq \\vert z_n - z \\vert$.</li></ul>",
+      "solution": "<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>The formulas of Exercise 2.2.18.</strong> If $a \\geq b$, then $\\vert a - b \\vert = a - b$, so\n    \\[\n        \\begin{aligned} &\\tfrac{1}{2}(a + b + \\vert a - b \\vert) \\\\ &\\quad = a = \\max\\{ a, b \\}, \\\\ &\\tfrac{1}{2}(a + b - \\vert a - b \\vert) \\\\ &\\quad = b = \\min\\{ a, b \\}. \\end{aligned}\n    \\]\n    If $a \\lt b$, swap the roles of $a$ and $b$; both sides are symmetric in $a$ and $b$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Proof.</strong> Let $x = \\lim (x_n)$ and $y = \\lim (y_n)$. Then $z_n = x_n - y_n$ converges to $z = x - y$, and by the reverse triangle inequality\n    \\[\n        \\big\\vert \\vert z_n \\vert - \\vert z \\vert \\big\\vert \\leq \\vert z_n - z \\vert \\to 0,\n    \\]\n    so $\\vert x_n - y_n \\vert \\to \\vert x - y \\vert$. By the limit theorems for sums and constant multiples,\n    \\[\n        \\begin{aligned} u_n &= \\tfrac{1}{2}(x_n + y_n + \\vert x_n - y_n \\vert) \\\\ &\\to \\tfrac{1}{2}(x + y + \\vert x - y \\vert) \\\\ &= \\max\\{ x, y \\}, \\end{aligned}\n    \\]\n    and in the same way $v_n \\to \\min\\{ x, y \\}$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Another way.</strong> For real numbers,\n    \\[\n        \\begin{aligned} &\\big\\vert \\max\\{ a, b \\} - \\max\\{ c, d \\} \\big\\vert \\\\ &\\quad \\leq \\max\\{ \\vert a - c \\vert, \\vert b - d \\vert \\}. \\end{aligned}\n    \\]\n    Indeed, we may assume $\\max\\{ a, b \\} \\geq \\max\\{ c, d \\}$ and, by symmetry, $\\max\\{ a, b \\} = a$. Then $0 \\leq a - \\max\\{ c, d \\} \\leq a - c \\leq \\vert a - c \\vert$. Taking $a = x_n$, $b = y_n$, $c = x$, $d = y$ gives $\\vert u_n - \\max\\{ x, y \\} \\vert \\leq \\max\\{ \\vert x_n - x \\vert, \\vert y_n - y \\vert \\}$, which tends to $0$. The same works for $\\min$, since $\\min\\{ a, b \\} = -\\max\\{ -a, -b \\}$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Remark.</strong> The converse is false: $x_n = (-1)^n$ and $y_n = -(-1)^n$ diverge, but $u_n = 1$ and $v_n = -1$ for all $n$.</div>",
+      "tags": [
+        "real-analysis",
+        "sequences",
+        "limits",
+        "real-analysis-bartle-sherbert (3.2.23)"
+      ]
     }
   ]
 }
