@@ -1,5 +1,5 @@
 // AUTO-GENERATED FILE - DO NOT EDIT MANUALLY
-// Generated on: 2026-12-22T03:58:56.622Z
+// Generated on: 2026-12-22T04:14:22.167Z
 // Run "node generate-books-data.js" (from miscellaneous/daily-problems/) to regenerate
 
 const booksData = {
@@ -1072,6 +1072,19 @@ const booksData = {
                 "problem": "Let $G$ be an abelian group of order $n$, and $a_1, \\ldots, a_n$ its elements. Let $x = a_1 a_2 \\cdots a_n$. Show that:<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">If $G$ has exactly one element $b \\neq e$ such that $b^2 = e$, then $x = b$.</li>\n<li class=\"my-4\">If $G$ has more than one element $b \\neq e$ such that $b^2 = e$, then $x = e$.</li>\n<li class=\"my-4\">If $n$ is odd, then $x = e$ (see <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/2025-08-06/\">Problem 16</a>).</li></ol>"
               }
             ]
+          },
+          "5": {
+            "problems": [
+              {
+                "number": "2.5.1",
+                "source": "daily",
+                "date": "2027-01-13",
+                "topic": "abstract-algebra",
+                "title": "Herstein - 2.5.1 - Which of these maps are homomorphisms? Kernels, one-to-one and onto",
+                "difficulty": "easy",
+                "problem": "Determine in each of the parts if the given mapping is a homomorphism. If so, identify its kernel and whether or not the mapping is 1-1 or onto.<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">$G = \\mathbb{Z}$ under $+$, $G' = \\mathbb{Z}_n$, $\\varphi(a) = [a]$ for $a \\in \\mathbb{Z}$.</li>\n<li class=\"my-4\">$G$ group, $\\varphi : G \\to G$ defined by $\\varphi(a) = a^{-1}$ for $a \\in G$.</li>\n<li class=\"my-4\">$G$ abelian group, $\\varphi : G \\to G$ defined by $\\varphi(a) = a^{-1}$ for $a \\in G$.</li>\n<li class=\"my-4\">$G$ group of all nonzero real numbers under multiplication, $G' = \\{ 1, -1 \\}$, $\\varphi(r) = 1$ if $r$ is positive, $\\varphi(r) = -1$ if $r$ is negative.</li>\n<li class=\"my-4\">$G$ an abelian group, $n \\gt 1$ a fixed integer, and $\\varphi : G \\to G$ defined by $\\varphi(a) = a^n$ for $a \\in G$.</li></ol>"
+              }
+            ]
           }
         }
       }
@@ -1483,6 +1496,15 @@ const booksData = {
                 "title": "Hoffman and Kunze 1.2.2: Two equivalent systems of linear equations in two unknowns",
                 "difficulty": "easy",
                 "problem": "Let $F$ be the field of complex numbers. Are the following two systems of linear equations equivalent? If so, express each equation in each system as a linear combination of the equations in the other system.\n    \\[\n        \\begin{aligned} x_1 - x_2 &= 0 \\\\ 2x_1 + x_2 &= 0 \\end{aligned} \\qquad \\begin{aligned} 3x_1 + x_2 &= 0 \\\\ x_1 + x_2 &= 0 \\end{aligned}\n    \\]\n    "
+              },
+              {
+                "number": "1.2.3",
+                "source": "daily",
+                "date": "2027-01-10",
+                "topic": "linear-algebra",
+                "title": "Hoffman and Kunze 1.2.3: A system of three equations equivalent to a system of two",
+                "difficulty": "easy",
+                "problem": "Test the following systems of equations as in <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2027-01-03\">Exercise 2</a>. (That is, over the field of complex numbers: are the two systems equivalent? If so, express each equation in each system as a linear combination of the equations in the other system.)<br><br>First system:\n    \\[\n        \\begin{aligned} -x_1 + x_2 + 4x_3 &= 0 \\\\ x_1 + 3x_2 + 8x_3 &= 0 \\\\ \\tfrac{1}{2}x_1 + x_2 + \\tfrac{5}{2}x_3 &= 0 \\end{aligned}\n    \\]\n    Second system:\n    \\[\n        \\begin{aligned} x_1 - x_3 &= 0 \\\\ x_2 + 3x_3 &= 0 \\end{aligned}\n    \\]\n    "
               }
             ]
           },
@@ -3153,6 +3175,15 @@ const booksData = {
                 "title": "Munkres - 1.8.4 - Recursive Definition: The Fibonacci numbers",
                 "difficulty": "easy",
                 "problem": "The <em>Fibonacci numbers</em> of number theory are defined recursively by the formula\n    \\[\n        \\begin{aligned} \\lambda_1 &= \\lambda_2 = 1, \\\\ \\lambda_n &= \\lambda_{n-1} + \\lambda_{n-2} \\quad \\text{for } n \\gt 2. \\end{aligned}\n    \\]\n    Define them rigorously by use of Theorem 8.4."
+              },
+              {
+                "number": "1.8.5",
+                "source": "daily",
+                "date": "2027-01-16",
+                "topic": "miscellaneous",
+                "title": "Munkres - 1.8.5 - Recursive Definition: $h(1) = 3$ and $h(i) = [h(i - 1) + 1]^{1/2}$",
+                "difficulty": "easy",
+                "problem": "Show that there is a unique function $h : \\mathbb{Z}_+ \\to \\mathbb{R}_+$ satisfying the formula\n    \\[\n        \\begin{aligned} h(1) &= 3, \\\\ h(i) &= [h(i - 1) + 1]^{1/2} \\\\ &\\qquad \\text{for } i \\gt 1. \\end{aligned}\n    \\]\n    "
               }
             ]
           }
@@ -4002,6 +4033,19 @@ const booksData = {
                 "problem": "Recall that $\\mathbb{R}_K$ denotes the real line in the $K$-topology. (See §13.) Let $Y$ be the quotient space obtained from $\\mathbb{R}_K$ by collapsing the set $K$ to a point; let $p : \\mathbb{R}_K \\to Y$ be the quotient map.<ol class=\"math-list-alpha my-4\"><li class=\"my-4\">Show that $Y$ satisfies the $T_1$ axiom, but is not Hausdorff.</li>\n<li class=\"my-4\">Show that $p \\times p : \\mathbb{R}_K \\times \\mathbb{R}_K \\to Y \\times Y$ is not a quotient map. [<em>Hint:</em> The diagonal is not closed in $Y \\times Y$, but its inverse image is closed in $\\mathbb{R}_K \\times \\mathbb{R}_K$.]</li></ol>"
               }
             ]
+          },
+          "23": {
+            "problems": [
+              {
+                "number": "2.23.1",
+                "source": "daily",
+                "date": "2027-01-14",
+                "topic": "topology",
+                "title": "Munkres 2.23.1: Connectedness in a finer and in a coarser topology",
+                "difficulty": "easy",
+                "problem": "Let $\\mathcal{T}$ and $\\mathcal{T}'$ be two topologies on $X$. If $\\mathcal{T}' \\supset \\mathcal{T}$, what does connectedness of $X$ in one topology imply about connectedness in the other?"
+              }
+            ]
           }
         }
       }
@@ -4849,6 +4893,15 @@ const booksData = {
                 "title": "Bartle and Sherbert 3.2.22: If $(x_n)$ converges and $\\vert x_n - y_n \\vert \\to 0$, then $(y_n)$ converges",
                 "difficulty": "easy",
                 "problem": "Suppose that $(x_n)$ is a convergent sequence and $(y_n)$ is such that for any $\\varepsilon \\gt 0$ there exists $M$ such that $\\vert x_n - y_n \\vert \\lt \\varepsilon$ for all $n \\geq M$. Does it follow that $(y_n)$ is convergent?"
+              },
+              {
+                "number": "3.2.23",
+                "source": "daily",
+                "date": "2027-01-11",
+                "topic": "real-analysis",
+                "title": "Bartle and Sherbert 3.2.23: $\\max\\{x_n, y_n\\}$ and $\\min\\{x_n, y_n\\}$ of convergent sequences converge",
+                "difficulty": "easy",
+                "problem": "Show that if $(x_n)$ and $(y_n)$ are convergent sequences, then the sequences $(u_n)$ and $(v_n)$ defined by $u_n := \\max\\{ x_n, y_n \\}$ and $v_n := \\min\\{ x_n, y_n \\}$ are also convergent. (See Exercise 2.2.18.)"
               }
             ]
           }

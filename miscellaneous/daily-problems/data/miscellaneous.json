@@ -2581,6 +2581,20 @@
         "recursive-definition",
         "topology-munkres (1.8.4)"
       ]
+    },
+    {
+      "date": "2027-01-16",
+      "title": "Munkres - 1.8.5 - Recursive Definition: $h(1) = 3$ and $h(i) = [h(i - 1) + 1]^{1/2}$",
+      "difficulty": "easy",
+      "problem": "Show that there is a unique function $h : \\mathbb{Z}_+ \\to \\mathbb{R}_+$ satisfying the formula\n    \\[\n        \\begin{aligned} h(1) &= 3, \\\\ h(i) &= [h(i - 1) + 1]^{1/2} \\\\ &\\qquad \\text{for } i \\gt 1. \\end{aligned}\n    \\]\n    ",
+      "hint": "<ul class=\"math-list-disc my-4\"><li class=\"my-4\">Use Theorem 8.4 with $A = \\mathbb{R}_+$, the positive reals, and $a_0 = 3$.</li>\n<li class=\"my-4\">For $f : \\{ 1, \\ldots, m \\} \\to \\mathbb{R}_+$, let $\\rho(f) = [f(m) + 1]^{1/2}$. The point to check is that $\\rho(f)$ lies in $A$.</li></ul>",
+      "solution": "<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Theorem 8.4 (Principle of recursive definition).</strong> <em>Let $A$ be a set; let $a_0$ be an element of $A$. Suppose $\\rho$ is a function that assigns, to each function $f$ mapping a nonempty section of the positive integers into $A$, an element of $A$. Then there exists a unique function $h : \\mathbb{Z}_+ \\to A$ such that</em>\n    \\[\n        \\begin{aligned} h(1) &= a_0, \\\\ h(i) &= \\rho\\big( h \\vert \\{ 1, \\ldots, i - 1 \\} \\big) \\\\ &\\qquad \\text{for } i \\gt 1. \\end{aligned}\n    \\]\n    A nonempty section of $\\mathbb{Z}_+$ is a set $\\{ 1, \\ldots, m \\}$ with $m \\geq 1$.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Choosing $A$, $a_0$ and $\\rho$.</strong> Let $A = \\mathbb{R}_+$ and $a_0 = 3 \\in A$. For a function $f : \\{ 1, \\ldots, m \\} \\to \\mathbb{R}_+$, $m \\geq 1$, define\n    \\[\n        \\rho(f) = [f(m) + 1]^{1/2}.\n    \\]\n    Since $f(m) \\gt 0$, we have $f(m) + 1 \\gt 1$, so it has a positive square root, and $\\rho(f) \\gt 1$. Thus $\\rho(f) \\in \\mathbb{R}_+$, and $\\rho$ is a function of the kind required by Theorem 8.4.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Existence and uniqueness.</strong> Theorem 8.4 gives a unique $h : \\mathbb{Z}_+ \\to \\mathbb{R}_+$ with $h(1) = 3$ and, for $i \\gt 1$,\n    \\[\n        \\begin{aligned} h(i) &= \\rho\\big( h \\vert \\{ 1, \\ldots, i - 1 \\} \\big) \\\\ &= [h(i - 1) + 1]^{1/2}. \\end{aligned}\n    \\]\n    So $h$ satisfies the formula. Conversely, any $k : \\mathbb{Z}_+ \\to \\mathbb{R}_+$ satisfying the formula has $k(1) = a_0$ and $k(i) = \\rho(k \\vert \\{ 1, \\ldots, i - 1 \\})$ for $i \\gt 1$, so $k = h$ by the uniqueness part of the theorem.</div>\n\n<hr class=\"h-px my-4 bg-gray-300 border-0\">\n<div class=\"leading-relaxed lg:text-lg md:text-base text-justify\"><strong>Remarks.</strong><ul class=\"math-list-disc my-4\"><li class=\"my-4\">Everything depends on $\\rho(f)$ lying in $\\mathbb{R}_+$. With $h(i - 1) - 1$ in place of $h(i - 1) + 1$ this fails, and there is no such function; that is Exercise 6.</li>\n<li class=\"my-4\">The values are $3, 2, \\sqrt{3}, \\sqrt{\\sqrt{3} + 1}, \\ldots$, and they decrease to the golden ratio $\\varphi = \\frac{1 + \\sqrt{5}}{2}$, the positive root of $x^2 = x + 1$. Indeed $h(i) \\gt \\varphi$ for all $i$ by induction: if $h(i - 1) \\gt \\varphi$, then $h(i)^2 = h(i - 1) + 1 \\gt \\varphi + 1 = \\varphi^2$. Next, $h(i + 1) \\lt h(i)$ is equivalent to $h(i) + 1 \\lt h(i)^2$, which holds for $h(i) \\gt \\varphi$. A decreasing sequence bounded below converges, and its limit $L \\geq \\varphi$ satisfies $L = \\sqrt{L + 1}$, so $L = \\varphi$.</li>\n<li class=\"my-4\">The ratios $\\lambda_{n+1} / \\lambda_n$ of the <a class=\"text-blue-500 hover:text-blue-800\" href=\"/miscellaneous/daily-problems/problem/?date=2027-01-09\">Fibonacci numbers</a> also tend to $\\varphi$.</li></ul></div>",
+      "tags": [
+        "miscellaneous",
+        "induction",
+        "recursive-definition",
+        "topology-munkres (1.8.5)"
+      ]
     }
   ]
 }
