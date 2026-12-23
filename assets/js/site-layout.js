@@ -12,6 +12,11 @@
  *        ...page content...
  *        <site-footer></site-footer>
  *
+ * The pages also hold plain copies of the menu links and of some lists (class "sl-static"),
+ * so that search engines can read them without JavaScript. update_static.py writes them;
+ * they are hidden here and removed once the page has loaded. Run that script after changing
+ * NAV_LINKS or adding a page.
+ *
  * Because the script is loaded in <head>, both are filled in while the page is
  * being read, so they appear immediately and page scripts can use #year/#updated.
  *
@@ -121,6 +126,7 @@
   // space every page leaves for it still fits.
   const LAYOUT_CSS = `
     site-header, site-footer { display: contents; }
+    .sl-static { display: none !important; }   /* plain copies for search engines, see below */
     html.dark .theme-icon-moon, html:not(.dark) .theme-icon-sun { display: none; }
 
     /* Never let anything (for example a Google ad) make the page wider than the screen:
@@ -487,6 +493,11 @@
       </div>
     </footer>`;
   }
+
+  // The plain copies for search engines are not needed once this script runs.
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.sl-static').forEach(el => el.remove());
+  });
 
   customElements.define('site-header', class extends HTMLElement {
     connectedCallback() {
