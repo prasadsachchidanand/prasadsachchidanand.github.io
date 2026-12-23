@@ -51,18 +51,33 @@
 		}
 	</style>
 	<!-- Shared header and footer (edit assets/js/site-layout.js) -->
-	<script src="../assets/js/site-layout.js"></script>
+	<script src="../assets/js/site-layout.js?v=2"></script>
 </head>
 
 <body style="background: #edf2f7;">
 	<div class="flex flex-col h-screen">
 
 		<!-- navbar -->
-		<site-header></site-header>
+		<site-header><nav class="sl-static"><a href="/">Home</a> <a href="/research/">Research</a> <a href="/teaching/">Teaching</a> <a href="/resume/">CV</a> <a href="/publications/">Publications</a> <a href="/miscellaneous/">Miscellaneous</a> <a href="/contact/">Contact</a></nav></site-header>
 
 		<!-- section -->
 		<section class="text-gray-600 body-font">
 			<div class="container px-5 py-24 mx-auto">
+				<div class="flex flex-col items-center text-center justify-center">
+					<h1 class="text-gray-900 text-3xl title-font font-medium">Teaching</h1>
+					<div class="w-24 h-1 bg-indigo-500 rounded mt-2 mb-4"></div>
+				</div>
+				<!-- static:courses:start -->
+<div class="sl-static">
+<ul>
+<li><a href="/teaching/linear-algebra/">Linear Algebra</a>, Monsoon 2026, IIIT Delhi</li>
+<li><a href="/teaching/algebraic-topology-I/">Algebraic Topology I</a>, Winter 2026, IIIT Delhi</li>
+<li><a href="/teaching/matrix-groups/">Matrix Groups</a>, Monsoon 2025, IIIT Delhi</li>
+<li><a href="/teaching/lorentzian-and-semi-Riemannian-geometry/">Lorentzian and Semi-Riemannian Geometry</a>, Summer 2025, University of Göttingen</li>
+<li><a href="/teaching/introduction_to_symplectic_geometry/">Introduction to Symplectic Geometry</a>, Spring 2024, Jilin University, China</li>
+</ul>
+</div>
+<!-- static:courses:end -->
 				<!-- Content will be loaded here by JavaScript -->
 				<div id="mainContent">
 					<div class="text-center py-12">
@@ -107,22 +122,12 @@
 			const years = [...new Set(data.courses.map(c => c.year))].sort().reverse();
 
 			mainContent.innerHTML = `
-                ${renderHeader()}
                 ${renderSearchAndFilters(years)}
                 ${renderCourseGrid(ongoingCourses, completedCourses)}
                 ${renderNoResults()}
             `;
 
 			initializeFilters(data.courses);
-		}
-
-		function renderHeader() {
-			return `
-                <div class="flex flex-col items-center text-center justify-center">
-                    <h2 class="text-gray-900 text-3xl title-font font-medium">Teaching</h2>
-                    <div class="w-24 h-1 bg-indigo-500 rounded mt-2 mb-4"></div>
-                </div>
-            `;
 		}
 
 		function renderSearchAndFilters(years) {
