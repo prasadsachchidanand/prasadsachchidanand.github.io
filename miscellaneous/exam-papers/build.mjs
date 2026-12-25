@@ -1,0 +1,309 @@
+#!/usr/bin/env node
+/*
+ * Builds the past-paper pages from the papers written in LaTeX in papers/ (one .tex file a paper; the
+ * format is described in papers/exam-papers.sty). Run it after adding or editing a paper:
+ *
+ *     node miscellaneous/exam-papers/build.mjs           check the papers and write the pages
+ *     node miscellaneous/exam-papers/build.mjs --check   only check the papers
+ *
+ * It lists every problem with its file and line number. If a question cannot be read, or a figure is
+ * missing, it stops and writes nothing. Otherwise it writes
+ *   questions.json          every question, for the practice page (practice/)
+ *   <paper>/index.html      a page for each paper: the questions, the answers and the solutions
+ *   index.html              the list of papers, between <!-- papers --> and <!-- /papers -->
+ * A file whose name starts with _ is skipped (a paper still being written).
+ */
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { TOPICS, EXAMS, escHTML, answerText, parsePaper } from './exam-tex.js';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const SITE = 'https://prasadsachchidanand.github.io';
+const BASE = '/miscellaneous/exam-papers/';
+const FIG_BASE = BASE + 'papers/figures/';
+const CHECK_ONLY = process.argv.includes('--check');
+const LETTERS = ['A', 'B', 'C', 'D'];
+const TYPE_NAME = { mcq: 'MCQ', msq: 'MSQ', nat: 'NAT' };
+const TYPE_TITLE = {
+  mcq: 'Multiple choice: one option is correct',
+  msq: 'Multiple select: one or more options are correct',
+  nat: 'Numerical answer: the answer is a number',
+};
+const TOPIC_NAME = Object.fromEntries(TOPICS.map(t => [t.id, t.name]));
+const TOPIC_SHORT = Object.fromEntries(TOPICS.map(t => [t.id, t.short || t.name]));
+// ?v=… after the address of a script or style sheet, from its content, so that browsers fetch it again when it changes
+const version = file => createHash('md5').update(readFileSync(join(HERE, file))).digest('hex').slice(0, 8);
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const plain = html => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
+const hours = min => (min % 60 ? `${min} minutes` : plural(min / 60, 'hour'));
+
+// ---------------------------------------------------------------- read and check the papers
+const files = readdirSync(join(HERE, 'papers')).filter(f => f.endsWith('.tex') && !f.startsWith('_')).sort();
+const papers = [];
+let fatal = 0, warnings = 0;
+for (const file of files) {
+  const id = file.replace(/\.tex$/, '');
+  if (!/^[a-z0-9-]+$/.test(id)) { console.error(`papers/${file}: use only small letters, digits and - in the file name (it becomes the address of the page)`); fatal++; continue; }
+  const parsed = parsePaper(readFileSync(join(HERE, 'papers', file), 'utf8'), { id, figBase: FIG_BASE });
+  // every figure must be in papers/figures/
+  for (const q of parsed.questions) {
+    const html = [q.q, ...(q.options || []), q.solution].join(' ');
+    for (const [, src] of html.matchAll(/<img[^>]* src="([^"]+)"/g)) {
+      const path = join(HERE, 'papers', 'figures', src.slice(FIG_BASE.length));
+      if (!src.startsWith(FIG_BASE) || !existsSync(path)) parsed.problems.push({ where: `Line ${q.line} (Q.${q.no})`, message: `the figure ${src.slice(FIG_BASE.length)} is not in papers/figures/`, fatal: true });
+    }
+  }
+  for (const p of parsed.problems) {
+    console[p.fatal ? 'error' : 'warn'](`papers/${file}: ${p.where}: ${p.message}${p.fatal ? '' : ' (warning)'}`);
+    if (p.fatal) fatal++; else warnings++;
+  }
+  papers.push({ file, ...parsed });
+}
+console.log(`${plural(papers.length, 'paper')}, ${plural(papers.reduce((t, p) => t + p.questions.length, 0), 'question')}; ${plural(fatal, 'error')}, ${plural(warnings, 'warning')}.`);
+if (fatal) { console.error('Nothing was written: fix the errors above and run this again.'); process.exit(1); }
+if (CHECK_ONLY) process.exit(0);
+
+// newest first within each exam, the exams in the order of EXAMS
+const EXAM_ORDER = Object.keys(EXAMS);
+const rank = e => (EXAM_ORDER.includes(e) ? EXAM_ORDER.indexOf(e) : EXAM_ORDER.length);
+papers.sort((a, b) => rank(a.paper.exam) - rank(b.paper.exam) || b.paper.year - a.paper.year || a.paper.code.localeCompare(b.paper.code));
+const shortName = p => `${p.examName} ${p.year}${p.code ? ` ${p.code}` : ''}`;
+
+// ---------------------------------------------------------------- questions.json, for the practice page
+const used = new Set(papers.flatMap(p => p.questions.map(q => q.topic)));
+const data = {
+  note: 'Written by build.mjs from papers/*.tex; edit those and run node build.mjs.',
+  topics: TOPICS.filter(t => used.has(t.id)),
+  papers: papers.map(({ paper: p }) => ({
+    id: p.id, exam: p.exam, examName: p.examName, year: p.year, code: p.code, short: shortName(p),
+    title: plain(p.title), minutes: p.minutes, marks: p.marks, count: p.count,
+  })),
+  questions: papers.flatMap(p => p.questions.map(({ line, section, ...q }) => q)),
+};
+writeFileSync(join(HERE, 'questions.json'), JSON.stringify(data));
+
+// ---------------------------------------------------------------- the page of a paper
+const head = ({ title, description, path, up, keywords }) => `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CVGSV7Y2CE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-CVGSV7Y2CE');
+  </script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escHTML(title)} - Sachchidanand Prasad</title>
+  <link rel="canonical" href="${SITE}${path}" />
+  <meta name="description" content="${escHTML(description)}">
+  <meta name="keywords" content="${escHTML(keywords)}">
+  <link rel="icon" type="image/png" href="${up}assets/img/favicon.png" />
+  <link rel="stylesheet" href="${up}assets/style.css">
+  <link rel="stylesheet" href="${up}assets/tools.css">
+  <link rel="stylesheet" href="${up}miscellaneous/exam-papers/exam-papers.css?v=${version('exam-papers.css')}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- MathJax 4: configure before loading -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['\\\\(', '\\\\)']], displayMath: [['\\\\[', '\\\\]']] },
+      // MathJax 4: long displayed formulas are broken into lines on narrow screens
+      output: { displayOverflow: 'linebreak', linebreaks: { inline: true } },
+      // paper.js typesets each question when it is shown, and each solution when it is opened, so that
+      // every formula is fitted to the width it is shown at
+      startup: { typeset: false }
+    };
+    // the questions stay hidden until paper.js has picked the one to show (at most 3 seconds)
+    document.documentElement.classList.add('ep-wait');
+    setTimeout(() => document.documentElement.classList.remove('ep-wait'), 3000);
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+
+  <!-- Shared header and footer (edit assets/js/site-layout.js) -->
+  <script src="${up}assets/js/site-layout.js?v=2"></script>
+</head>
+`;
+
+const NAV = '<site-header><nav class="sl-static"><a href="/">Home</a> <a href="/research/">Research</a> <a href="/teaching/">Teaching</a> <a href="/resume/">CV</a> <a href="/publications/">Publications</a> <a href="/miscellaneous/">Miscellaneous</a> <a href="/contact/">Contact</a></nav></site-header>';
+
+// A question on the page of its paper. With paper.js the reader chooses options (or types the number)
+// and checks the answer before opening the solution; data-answer holds the official answer for that.
+function questionHTML(q, negative) {
+  const name = `ans-q${q.no}`;
+  const body = q.options
+    ? `<fieldset class="ep-opts"><legend class="ep-sr">Options</legend>${q.options.map((o, k) => {
+      const right = q.type === 'mcq' ? q.answer === k : q.answer.includes(k);
+      return `<label class="ep-opt" data-right="${right ? 1 : 0}"><input type="${q.type === 'mcq' ? 'radio' : 'checkbox'}" name="${name}" value="${k}"><span class="ep-letter">(${LETTERS[k]})</span><span class="ep-otext">${o}</span></label>`;
+    }).join('')}</fieldset>`
+    : `<div class="ep-nat"><label class="tl-label" for="nat-q${q.no}">Your answer</label><input type="text" id="nat-q${q.no}" inputmode="decimal" autocomplete="off" spellcheck="false"></div>`;
+  const answer = q.type === 'mcq' ? String(q.answer) : q.type === 'msq' ? q.answer.join(',')
+    : 'value' in q.answer ? String(q.answer.value) : `${q.answer.min}:${q.answer.max}`;
+  return `
+<article class="ep-qcard" id="q${q.no}" data-topic="${q.topic}" data-type="${q.type}" data-marks="${q.marks}" data-answer="${answer}"${negative && q.type === 'mcq' ? ' data-negative="1"' : ''}>
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q${q.no}">Q.${q.no}</a>
+    <span class="ep-tag ep-tag-type" title="${TYPE_TITLE[q.type]}">${TYPE_NAME[q.type]}</span>
+    <span class="ep-tag">${plural(q.marks, 'mark')}${negative && q.type === 'mcq' ? `, −${q.marks}/3 if wrong` : ''}</span>
+    <span class="ep-tag">${TOPIC_NAME[q.topic]}</span>
+  </div>
+  <div class="ep-q">${q.q}</div>${body}
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>${escHTML(answerText(q))}</b></p>
+    ${q.solution ? `<div class="ep-solution">${q.solution}</div>` : ''}
+  </details>
+</article>`;
+}
+
+function paperPage({ paper: p, sections, questions }) {
+  const path = `${BASE}${p.id}/`;
+  const name = shortName(p), title = plain(p.title);
+  const negative = p.exam === 'GATE' || p.exam === 'JAM';
+  const topics = TOPICS.filter(t => questions.some(q => q.topic === t.id));
+  const bySection = sections.map((s, k) => {
+    const last = k + 1 < sections.length ? sections[k + 1].first : Infinity;
+    return { ...s, qs: questions.filter(q => q.no >= s.first && q.no < last) };
+  });
+  if (!bySection.length) bySection.push({ title: '', qs: questions });
+  const keywords = [name, `${p.examName} ${p.year} solutions`, `${p.examName} ${p.year} answer key`, `${p.examName} mathematics previous year questions`,
+    ...topics.filter(t => t.id !== 'ga').map(t => `${p.examName} ${t.name.toLowerCase()}`)].join(', ');
+  return head({
+    title: `${title}: Questions, Answers and Solutions`,
+    description: `All ${p.count} questions of ${title} with the official answers and a worked solution to each, sorted by topic. Practise them topic by topic or take the paper as a timed mock test.`,
+    path, up: '../../../', keywords,
+  }) + `
+<body style="background: #edf2f7;">
+  <div class="flex flex-col h-screen">
+    ${NAV}
+
+    <main class="tl text-gray-600 body-font">
+      <div class="container px-5 py-24 mx-auto">
+        <div class="tl-wrap">
+          <p class="ep-crumbs"><a class="tl-link" href="../">Past exam papers</a> <span aria-hidden="true">›</span> ${escHTML(name)}</p>
+          <div class="flex flex-col items-center text-center justify-center">
+            <h1 class="text-gray-900 text-3xl title-font font-medium">${p.title}</h1>
+            <div class="w-24 h-1 bg-indigo-500 rounded mt-2 mb-4" aria-hidden="true"></div>
+          </div>
+          <p class="tl-lead ep-about" id="ep-about">${p.about}</p>
+          <div class="ep-go">
+            <a class="tl-primary" href="../practice/?paper=${p.id}&amp;full=1"><i class="fas fa-stopwatch"></i> Mock test${p.minutes ? ` (${hours(p.minutes)})` : ''}</a>
+            <a class="tl-btn" href="../practice/?paper=${p.id}"><i class="fas fa-list-check"></i> Practise by topic</a>
+          </div>
+
+          <div class="ep-paper" id="ep-paper" data-paper="${p.id}">
+            <div class="ep-bar" id="ep-bar" hidden>
+              <div class="ep-nav">
+                <button type="button" class="tl-btn" data-go="prev" aria-label="Previous question"><i class="fas fa-arrow-left"></i></button>
+                <button type="button" class="tl-btn ep-where" id="ep-where" aria-controls="ep-side" aria-expanded="false"></button>
+                <button type="button" class="tl-btn" data-go="next" aria-label="Next question"><i class="fas fa-arrow-right"></i></button>
+              </div>
+              <div class="ep-views">
+                <button type="button" class="tl-btn" data-act="sols"></button>
+                <button type="button" class="tl-btn" data-act="view"></button>
+              </div>
+            </div>
+
+            <aside class="ep-side" id="ep-side" aria-label="Questions of the paper">
+              <div class="ep-side-top">
+                <label class="tl-label" for="ep-topic">Topic</label>
+                <select id="ep-topic">
+                  <option value="">All topics (${p.count})</option>
+                  ${topics.map(t => `<option value="${t.id}">${t.name} (${questions.filter(q => q.topic === t.id).length})</option>`).join('\n                  ')}
+                </select>
+              </div>
+              <nav class="ep-list" id="ep-list" aria-label="Go to a question">
+${bySection.map(s => `                <div class="ep-list-group">
+                  ${s.title ? `<p class="ep-list-sec">${s.title}</p>` : ''}
+                  ${s.qs.map(q => `<a href="#q${q.no}" data-id="q${q.no}" data-topic="${q.topic}" title="Q.${q.no}: ${TOPIC_NAME[q.topic]}, ${TYPE_NAME[q.type]}"><b>Q.${q.no}</b><span>${TOPIC_SHORT[q.topic]}</span></a>`).join('\n                  ')}
+                </div>`).join('\n')}
+                <div class="ep-list-group">
+                  <a href="#key" data-id="key" class="ep-list-key"><b>Answer key</b></a>
+                </div>
+              </nav>
+              <div class="ep-views ep-side-views">
+                <button type="button" class="tl-btn" data-act="sols"></button>
+                <button type="button" class="tl-btn" data-act="view"></button>
+              </div>
+            </aside>
+
+            <div class="ep-main" id="ep-main">
+${bySection.map(s => `
+              <section class="ep-section">
+                ${s.title ? `<h2 class="ep-sec">${s.title}</h2>` : ''}
+${s.qs.map(q => questionHTML(q, negative)).join('\n')}
+              </section>`).join('\n')}
+
+              <section class="tl-card ep-key" id="key" aria-labelledby="key-h">
+                <h2 class="tl-h2" id="key-h">Answer key</h2>
+                <div class="ep-keygrid">
+                  ${questions.map(q => `<a href="#q${q.no}"><span>Q.${q.no}</span> <b>${escHTML(answerText(q).replace(/^any number from /, ''))}</b></a>`).join('\n                  ')}
+                </div>
+              </section>
+
+              <div class="ep-pager" id="ep-pager" hidden>
+                <button type="button" class="tl-btn" data-go="prev"></button>
+                <button type="button" class="tl-primary" data-go="next"></button>
+              </div>
+            </div>
+          </div>
+
+          <p class="tl-note" style="margin-top: 1.5rem;">
+            ${negative ? 'MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more options are correct, and the marks need exactly the correct options; no negative marks. NAT: the answer is a number; no negative marks.' : ''}
+            The answers are those of the official answer key. If you find a mistake in a solution, please
+            <a class="tl-link" href="/contact/">let me know</a>. More papers: <a class="tl-link" href="../">past exam papers</a>.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <site-footer></site-footer>
+  </div>
+
+  <script src="../paper.js?v=${version('paper.js')}" defer></script>
+</body>
+</html>
+`;
+}
+
+for (const p of papers) {
+  mkdirSync(join(HERE, p.paper.id), { recursive: true });
+  writeFileSync(join(HERE, p.paper.id, 'index.html'), paperPage(p));
+}
+
+// ---------------------------------------------------------------- the list of papers on index.html
+const groups = [...new Set(papers.map(p => p.paper.exam))];
+const list = groups.map(exam => {
+  const ps = papers.filter(p => p.paper.exam === exam).map(p => p.paper);
+  return `
+            <section class="tl-card ep-exam" aria-labelledby="exam-${exam}">
+              <h2 class="tl-h2" id="exam-${exam}">${escHTML(EXAMS[exam] || exam)}</h2>
+              <ul class="ep-plist">
+${ps.map(p => `                <li>
+                  <a class="ep-pname" href="${p.id}/">${p.title}</a>
+                  <span class="ep-pinfo">${p.count} questions · ${p.marks} marks${p.minutes ? ` · ${hours(p.minutes)}` : ''}</span>
+                  <span class="ep-plinks"><a class="tl-btn" href="${p.id}/"><i class="fas fa-book-open"></i> Solutions</a> <a class="tl-btn" href="practice/?paper=${p.id}&amp;full=1"><i class="fas fa-stopwatch"></i> Mock test</a></span>
+                </li>`).join('\n')}
+              </ul>
+            </section>`;
+}).join('\n');
+const hubPath = join(HERE, 'index.html');
+const hub = readFileSync(hubPath, 'utf8');
+const m = hub.match(/(<!-- papers -->)[\s\S]*?(\s*<!-- \/papers -->)/);
+if (!m) { console.error('index.html: the markers <!-- papers --> and <!-- /papers --> are missing, so the list of papers was not updated'); process.exit(1); }
+writeFileSync(hubPath, hub.replace(m[0], `${m[1]}${list}${m[2]}`));
+
+console.log(`Wrote questions.json, index.html and ${papers.map(p => `${p.paper.id}/index.html`).join(', ')}.`);
+console.log('New page? Rerun automateSiteMap.py and update_static.py.');

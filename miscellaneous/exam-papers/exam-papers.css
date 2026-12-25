@@ -1,0 +1,172 @@
+/* Past exam papers: the list of papers (index.html), the page of each paper (written by build.mjs) and the
+   practice page (practice/). The shared tool styles (tl-*) are in assets/tools.css. */
+
+/* ---------------------------------------------------------------- converted from the LaTeX papers (exam-tex.js) */
+.ep-par { margin-top: .6em; }
+:is(.ep-q, .ep-otext, .ep-solution, .lp-q, .lp-otext, .lp-solution) :is(ul, ol) { margin: .35em 0; padding-left: 1.6em; }
+:is(.ep-q, .ep-otext, .ep-solution, .lp-q, .lp-otext, .lp-solution) ul { list-style: disc; }
+:is(.ep-q, .ep-otext, .ep-solution, .lp-q, .lp-otext, .lp-solution) ol { list-style: decimal; }
+:is(.ep-q, .ep-otext, .ep-solution, .lp-q, .lp-otext, .lp-solution) ol[type="a"] { list-style: lower-alpha; }
+:is(.ep-q, .ep-otext, .ep-solution, .lp-q, .lp-otext, .lp-solution) ol[type="A"] { list-style: upper-alpha; }
+:is(.ep-q, .ep-otext, .ep-solution, .lp-q, .lp-otext, .lp-solution) ol[type="i"] { list-style: lower-roman; }
+:is(.ep-q, .ep-otext, .ep-solution, .lp-q, .lp-otext, .lp-solution) ol[type="I"] { list-style: upper-roman; }
+.ep-center { text-align: center; }
+.ep-quote { margin: .4em 0 .4em 1.5em; }
+/* figures: black lines on white, in dark mode too */
+.ep-figure { display: block; margin: .8em 0; text-align: center; }
+.ep-figure img { display: inline-block; max-width: 100%; height: auto; padding: .4rem; border-radius: .4rem; background: #fff; }
+.ep-fig-inline { display: inline-block; max-width: 100%; height: auto; vertical-align: middle; border-radius: .3rem; background: #fff; }
+html.dark .ep-fig-inline { padding: .2rem; }
+.ep-coin { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; border: 1.5px solid currentColor;
+  border-radius: 50%; font-size: .78em; font-weight: 600; line-height: 1; vertical-align: .12em; }
+.ep-blank { display: inline-block; width: 4em; height: 1em; border-bottom: 1.5px solid currentColor; vertical-align: -.15em; }
+.tl mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.tl a.tl-primary { color: #fff; text-decoration: none; }
+
+/* ---------------------------------------------------------------- the list of papers */
+.ep-practice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 2rem; }
+.ep-practice > div { flex: 1 1 24rem; }
+.ep-practice p { margin: 0; line-height: 1.65; }
+.ep-exam { margin-top: 2rem; }
+.ep-plist { margin: 0; padding: 0; list-style: none; }
+.ep-plist li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .85rem 0; border-top: 1px solid var(--tl-line); }
+.ep-plist li:first-child { padding-top: 0; border-top: 0; }
+.ep-plist li:last-child { padding-bottom: 0; }
+.ep-pname { font-weight: 600; color: var(--tl-ink); text-decoration: none; }
+.ep-pname:hover { color: var(--tl-accent); text-decoration: underline; text-underline-offset: 3px; }
+.ep-pinfo { font-size: .85rem; color: var(--tl-muted); }
+.ep-plinks { display: flex; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+
+/* ---------------------------------------------------------------- the page of a paper */
+.ep-crumbs { margin: 0 0 1.25rem; font-size: .9rem; color: var(--tl-muted); }
+.ep-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem 1rem; margin: 1.5rem 0 0; }
+.ep-sec { margin: 2.5rem 0 0; font-size: 1.35rem; font-weight: 600; color: var(--tl-ink); }
+.ep-qcard { margin-top: 1rem; padding: 1.25rem; border-radius: .9rem; background: var(--tl-card); scroll-margin-top: 5rem;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 8px 24px -12px rgba(15, 23, 42, .12); }
+html.dark .ep-qcard { box-shadow: none; border: 1px solid var(--tl-line); }
+.ep-qcard:target { outline: 2px solid var(--tl-accent); outline-offset: 2px; }
+.ep-qhead { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ep-qno { margin-right: .4rem; font-weight: 700; color: var(--tl-ink); text-decoration: none; }
+.ep-qno:hover { color: var(--tl-accent); }
+.ep-tag { padding: .15rem .6rem; border: 1px solid var(--tl-line); border-radius: 999px; background: var(--tl-soft); color: var(--tl-muted);
+  font-size: .78rem; font-weight: 600; }
+.ep-tag-type { border-color: var(--tl-accent); background: var(--tl-accent-soft); color: var(--tl-accent); }
+.ep-q { margin: .9rem 0 .5rem; font-size: 1.04rem; line-height: 1.75; color: var(--tl-ink); overflow-x: auto; }
+.ep-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ep-opts { display: grid; gap: .4rem; min-width: 0; margin: .6rem 0 0; padding: 0; border: 0; }
+.ep-opt { display: flex; align-items: center; gap: .65rem; min-width: 0; padding: .45rem .8rem; border: 1px solid var(--tl-line);
+  border-radius: .6rem; line-height: 1.6; cursor: pointer; }
+.ep-opt input { flex: none; }
+.ep-opt:hover { border-color: var(--tl-accent); }
+.ep-opt:has(input:checked) { border-color: var(--tl-accent); background: var(--tl-accent-soft); }
+.ep-opt:has(input:disabled) { cursor: default; }
+.ep-nat { margin-top: .6rem; }
+.ep-nat input { display: block; width: 14rem; max-width: 100%; margin-top: .35rem; padding: .5rem .75rem; font-size: 1.05rem; }
+.ep-nat input[data-mark="right"] { border-color: var(--tl-ok); background: var(--tl-ok-soft); }
+.ep-nat input[data-mark="wrong"] { border-color: var(--tl-err); background: var(--tl-err-soft); }
+.ep-try { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1rem; }
+.ep-try[hidden], .ep-try [hidden] { display: none; }
+.ep-verdict { flex: 1 1 16rem; margin: 0; color: var(--tl-muted); font-size: .92rem; }
+.ep-verdict[data-kind] { font-size: 1rem; font-weight: 600; }
+.ep-verdict[data-kind="ok"] { color: var(--tl-ok); }
+.ep-verdict[data-kind="err"] { color: var(--tl-err); }
+.ep-verdict[data-kind="info"] { color: var(--tl-ink); }
+.ep-letter { flex: none; min-width: 1.6rem; font-weight: 700; color: var(--tl-muted); }
+.ep-otext { flex: 1; min-width: 0; overflow-x: auto; color: var(--tl-ink); }
+.ep-sol { margin-top: 1rem; }
+.ep-sol summary { width: fit-content; font-weight: 600; color: var(--tl-accent); cursor: pointer; }
+.ep-ans { margin: .6rem 0 .5rem; color: var(--tl-ink); }
+.ep-solution { padding: .8rem 1rem; border: 1px solid var(--tl-line); border-radius: .6rem; background: var(--tl-soft); line-height: 1.7;
+  overflow-x: auto; }
+/* with the solution open, the correct options are marked */
+/* after a check, the reader's choices are marked; with the solution open, the correct options too */
+.ep-opts .ep-opt[data-mark="wrong"] { border-color: var(--tl-err); background: var(--tl-err-soft); }
+:is(.ep-qcard:has(.ep-sol[open]) .ep-opt[data-right="1"], .ep-opts .ep-opt[data-mark="right"]) { border-color: var(--tl-ok); background: var(--tl-ok-soft); }
+:is(.ep-qcard:has(.ep-sol[open]) .ep-opt[data-right="1"], .ep-opt[data-mark="right"]) .ep-letter { color: var(--tl-ok); }
+.ep-opt[data-mark="wrong"] .ep-letter { color: var(--tl-err); }
+.ep-key { margin-top: 2.5rem; scroll-margin-top: 5rem; }
+.ep-keygrid { display: grid; gap: .4rem; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
+.ep-keygrid a { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem .6rem; border: 1px solid var(--tl-line);
+  border-radius: .45rem; color: var(--tl-text); font-size: .88rem; font-variant-numeric: tabular-nums; text-decoration: none; }
+.ep-keygrid a:hover { border-color: var(--tl-accent); }
+.ep-keygrid b { color: var(--tl-ink); text-align: right; }
+/* one question at a time, with the list of questions beside it (paper.js) */
+html.ep-wait .ep-paper { visibility: hidden; }
+.ep-paper { margin-top: 2rem; }
+.ep-bar, .ep-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+.ep-bar { margin-bottom: 1rem; }
+.ep-bar[hidden], .ep-pager[hidden], .ep-list a[hidden], .ep-list-group[hidden] { display: none; }
+.ep-nav, .ep-views { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.ep-where b { color: var(--tl-ink); }
+.ep-paper[data-view="all"] [data-go] { display: none; }
+.ep-pager { margin-top: 1.25rem; }
+.ep-pager [data-go="next"] { margin-left: auto; }
+.ep-side { padding: 1rem .75rem; border-radius: .9rem; background: var(--tl-card);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 8px 24px -12px rgba(15, 23, 42, .12); }
+html.dark .ep-side { box-shadow: none; border: 1px solid var(--tl-line); }
+.ep-side-top { display: flex; flex-direction: column; gap: .3rem; margin: 0 .25rem .9rem; }
+.ep-side-top select { width: 100%; }
+.ep-side-views { display: none; }
+.ep-more { display: none; }
+.ep-list-group + .ep-list-group { margin-top: .7rem; }
+.ep-list-sec { margin: 0 0 .25rem; padding: 0 .5rem; color: var(--tl-muted); font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+  text-transform: uppercase; }
+.ep-list a { display: flex; align-items: baseline; gap: .5rem; padding: .28rem .5rem; border-radius: .45rem; color: var(--tl-text);
+  font-size: .88rem; text-decoration: none; }
+.ep-list a b { flex: none; min-width: 2.7rem; color: var(--tl-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ep-list a span { min-width: 0; overflow: hidden; color: var(--tl-muted); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
+.ep-list a:hover { background: var(--tl-soft); }
+.ep-list a[aria-current="true"] { background: var(--tl-accent-soft); }
+.ep-list a[aria-current="true"] :is(b, span) { color: var(--tl-accent); }
+.ep-list a[data-res]::after { margin-left: auto; font-weight: 700; }
+.ep-list a[data-res="1"]::after { content: "✓"; color: var(--tl-ok); }
+.ep-list a[data-res="0"]::after { content: "✗"; color: var(--tl-err); }
+.ep-paper[data-view="one"] .ep-sec { margin-top: 0; }
+.ep-paper[data-view="one"] .ep-key { margin-top: 0; }
+.ep-paper[data-view="one"] .ep-qcard:target { outline: none; }
+.ep-main > .ep-section:first-child .ep-sec { margin-top: 0; }
+@media (min-width: 1024px) {
+  .ep-paper { display: grid; grid-template-columns: 15rem minmax(0, 1fr); grid-template-areas: "side bar" "side main"; column-gap: 1.5rem;
+    align-items: start; }
+  .ep-bar { grid-area: bar; }
+  .ep-main { grid-area: main; min-width: 0; }
+  .ep-side { grid-area: side; position: sticky; top: 5rem; display: flex; flex-direction: column; max-height: calc(100vh - 6rem); }
+  .ep-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .ep-where { border-color: transparent; pointer-events: none; }
+  .ep-caret, .ep-paper[data-view="all"] .ep-where { display: none; }
+}
+@media (max-width: 1023.98px) {
+  /* the list is a grid of question numbers, opened by the button between the arrows */
+  .ep-paper { display: flex; flex-direction: column; }
+  .ep-js .ep-side { display: none; }
+  .ep-js .ep-side[data-open] { display: block; margin-bottom: 1rem; }
+  .ep-side-top { max-width: 22rem; }
+  .ep-list-group { display: flex; flex-wrap: wrap; gap: .35rem; }
+  .ep-list-sec { flex-basis: 100%; margin: 0; }
+  .ep-list a { justify-content: center; min-width: 3.4rem; padding: .4rem .45rem; border: 1px solid var(--tl-line); }
+  .ep-list a b { min-width: 0; }
+  .ep-list a span { display: none; }
+  .ep-list a[data-res]::after { margin-left: .15rem; }
+  .ep-list a[aria-current="true"] { border-color: var(--tl-accent); }
+  .ep-where[aria-expanded="true"] { border-color: var(--tl-accent); color: var(--tl-accent); }
+  .ep-bar { gap: .5rem; }
+  .ep-bar .ep-views { display: none; }
+  .ep-side-views { display: flex; margin-top: 1rem; padding-top: .9rem; border-top: 1px solid var(--tl-line); }
+}
+@media (max-width: 640px) {
+  .ep-about[data-clamp] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .ep-more { display: block; margin: .3rem 0 0; padding: 0; border: 0; background: none; color: var(--tl-accent); font: inherit;
+    font-size: .92rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .ep-go { flex-wrap: nowrap; gap: .5rem; }
+  .ep-go > a { flex: 1 1 0; justify-content: center; padding: .55rem .6rem; font-size: .92rem; text-align: center; }
+  .ep-side-views .tl-btn { flex: 1 1 auto; justify-content: center; }
+  .ep-nav { width: 100%; }
+  .ep-where { flex: 1; justify-content: center; }
+}
+
+@media (max-width: 560px) {
+  .ep-qcard { padding: 1rem; }
+  .ep-q { font-size: 1rem; }
+  .ep-opt { padding: .45rem .65rem; }
+  .ep-plinks { margin-left: 0; }
+}

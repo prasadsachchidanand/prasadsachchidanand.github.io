@@ -1,0 +1,291 @@
+/*
+ * The page of a paper (written by build.mjs). Shows one question at a time, with the list of questions
+ * beside it (on a phone, behind the button between the arrows), or all the questions on one page; the
+ * choice is kept in this browser. The topic menu narrows the list, and Previous and Next go through that
+ * topic only. The address ends in #q14 for question 14, so a question can be linked to. The arrow keys
+ * go to the previous and next question.
+ * MathJax typesets a question when it is first shown and a solution when it is first opened, so that
+ * long formulas are broken to fit the width they are shown at.
+ * Each question can be tried: choose the options (or type the number) and check the answer; a wrong
+ * answer can be tried again before the solution is opened. The result is kept with those of the practice
+ * page (exam-papers-results), and shown as a tick or a cross in the list.
+ * Without this script every question is shown, and the list links to them.
+ */
+(() => {
+  const paper = document.getElementById('ep-paper');
+  const done = () => document.documentElement.classList.remove('ep-wait');
+  if (!paper) { done(); return; }
+  const $ = id => document.getElementById(id);
+  const side = $('ep-side'), list = $('ep-list'), bar = $('ep-bar'), pager = $('ep-pager');
+  const where = $('ep-where'), topicMenu = $('ep-topic'), about = $('ep-about');
+  const viewBtns = [...paper.querySelectorAll('[data-act="view"]')], solBtns = [...paper.querySelectorAll('[data-act="sols"]')];
+  const main = $('ep-main'), key = $('key');
+  const cards = [...paper.querySelectorAll('.ep-qcard')];
+  const sections = [...paper.querySelectorAll('.ep-section')];
+  const links = [...list.querySelectorAll('a[data-id]')];
+  const groups = [...list.querySelectorAll('.ep-list-group')];
+  const sols = [...paper.querySelectorAll('.ep-sol')];
+  const isCard = id => cards.some(c => c.id === id);
+  const VIEW = 'exam-papers-view';
+
+  let view = 'one', topic = '', cur = cards[0].id;
+  try { if (localStorage.getItem(VIEW) === 'all') view = 'all'; } catch { /* private window */ }
+  const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); return id === 'key' || isCard(id) ? id : null; };
+  cur = fromHash() || cur;
+
+  // your results (here and on the practice page): a tick or a cross beside the question
+  const RESULTS = 'exam-papers-results';
+  let record = {};
+  try { record = JSON.parse(localStorage.getItem(RESULTS)) || {}; } catch { record = {}; }
+  links.forEach(a => { const r = record[`${paper.dataset.paper}-${a.dataset.id}`]; if (r === 0 || r === 1) a.dataset.res = r; });
+  function remember(card, right) {
+    record[`${paper.dataset.paper}-${card.id}`] = right ? 1 : 0;
+    try { localStorage.setItem(RESULTS, JSON.stringify(record)); } catch { /* private window */ }
+    const a = links.find(x => x.dataset.id === card.id);
+    if (a) a.dataset.res = right ? 1 : 0;
+  }
+
+  // ---------------------------------------------------------------- trying a question
+  const HELP = {
+    mcq: 'Choose one option, then check your answer.',
+    msq: 'One or more options are correct: choose all of them, then check your answer.',
+    nat: 'Type a number (such as 3, −2, 0.75 or 3/4), then check your answer.',
+  };
+  // "-2", "0.75", "3/4", "−1.5" → number; '' → null; anything else → NaN
+  function parseNum(text) {
+    const t = String(text).trim().replace(/[−–]/g, '-').replace(/\s+/g, '');
+    if (!t) return null;
+    const m = t.match(/^([+-]?(?:\d+\.?\d*|\.\d+))\/(\d+\.?\d*|\.\d+)$/);
+    if (m) { const d = parseFloat(m[2]); return d ? parseFloat(m[1]) / d : NaN; }
+    return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : NaN;
+  }
+  const marksText = n => `${n} mark${n === 1 ? '' : 's'}`;
+  const verdict = (card, kind, html) => {
+    const v = card.querySelector('.ep-verdict');
+    if (kind) v.dataset.kind = kind; else delete v.dataset.kind;
+    v.innerHTML = html;
+  };
+
+  function check(card) {
+    const type = card.dataset.type, marks = Number(card.dataset.marks), ans = card.dataset.answer;
+    let right;
+    if (type === 'nat') {
+      const input = card.querySelector('.ep-nat input'), x = parseNum(input.value);
+      if (x == null) { verdict(card, 'info', 'Type a number first.'); input.focus(); return; }
+      if (Number.isNaN(x)) { verdict(card, 'err', 'This is not a number. Type, for example, 3, −2, 0.75 or 3/4.'); input.focus(); return; }
+      if (ans.includes(':')) { const [lo, hi] = ans.split(':').map(Number); right = x >= lo - 1e-12 && x <= hi + 1e-12; }
+      else { const v = Number(ans); right = Math.abs(x - v) <= 1e-9 * Math.max(1, Math.abs(v)); }
+      input.disabled = true;
+      input.dataset.mark = right ? 'right' : 'wrong';
+    } else {
+      const inputs = [...card.querySelectorAll('.ep-opts input')];
+      const chosen = inputs.filter(i => i.checked).map(i => Number(i.value));
+      if (!chosen.length) { verdict(card, 'info', type === 'mcq' ? 'Choose an option first.' : 'Choose one or more options first.'); return; }
+      const want = ans.split(',').map(Number);
+      right = chosen.length === want.length && chosen.every(k => want.includes(k));
+      inputs.forEach(i => {
+        i.disabled = true;
+        const label = i.closest('.ep-opt');
+        if (i.checked) label.dataset.mark = want.includes(Number(i.value)) ? 'right' : 'wrong';
+      });
+    }
+    if (right) verdict(card, 'ok', `<i class="fas fa-circle-check"></i> Right: +${marksText(marks)}.`);
+    else {
+      const loss = card.dataset.negative ? ` In the exam this costs ${marks === 1 ? '1/3 mark' : `${marks}/3 marks`}.` : '';
+      verdict(card, 'err', `<i class="fas fa-circle-xmark"></i> Not right.${loss} <span class="ep-next">Try again, or open the solution below.</span>`);
+    }
+    card.querySelector('[data-check]').hidden = true;
+    card.querySelector('[data-retry]').hidden = right;
+    remember(card, right);
+  }
+
+  function retry(card) {
+    card.querySelectorAll('.ep-opts input, .ep-nat input').forEach(i => {
+      i.disabled = false;
+      if (i.type === 'text') { i.value = ''; delete i.dataset.mark; } else i.checked = false;
+    });
+    card.querySelectorAll('.ep-opt[data-mark]').forEach(l => { delete l.dataset.mark; });
+    card.querySelector('[data-check]').hidden = false;
+    card.querySelector('[data-retry]').hidden = true;
+    verdict(card, '', HELP[card.dataset.type]);
+    const first = card.querySelector('.ep-opts input, .ep-nat input');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  cards.forEach(card => {
+    card.querySelector('.ep-try').hidden = false;
+    verdict(card, '', HELP[card.dataset.type]);
+  });
+
+  // ---------------------------------------------------------------- MathJax: typeset what is shown, once
+  let queue = Promise.resolve();
+  async function mathjax() {
+    for (let i = 0; i < 150 && !(window.MathJax && window.MathJax.typesetPromise); i++) await new Promise(r => setTimeout(r, 100));
+    const mj = window.MathJax;
+    if (!mj || !mj.typesetPromise) return null;
+    await mj.startup.promise;
+    return mj;
+  }
+  function typesetShown(root = document) {
+    const els = [...root.querySelectorAll('.tl-lead, .ep-q, .ep-opts, .ep-solution')]
+      .filter(e => !e.dataset.mj && !e.closest('[hidden], details:not([open])'));
+    if (!els.length) return;
+    els.forEach(e => { e.dataset.mj = '1'; });
+    queue = queue.then(mathjax).then(mj => mj && mj.typesetPromise(els)).catch(() => { /* leave the TeX as text */ });
+  }
+
+  // ---------------------------------------------------------------- showing
+  const order = () => (topic ? cards.filter(c => c.dataset.topic === topic).map(c => c.id) : [...cards.map(c => c.id), 'key']);
+  const label = id => (id === 'key' ? 'Answer key' : `Q.${id.slice(1)}`);
+  const caret = ' <i class="fas fa-caret-down ep-caret" aria-hidden="true"></i>';
+
+  function render() {
+    paper.dataset.view = view;
+    const one = view === 'one';
+    cards.forEach(c => { c.hidden = one ? c.id !== cur : Boolean(topic) && c.dataset.topic !== topic; });
+    key.hidden = one ? cur !== 'key' : Boolean(topic);
+    sections.forEach(s => { s.hidden = !s.querySelector('.ep-qcard:not([hidden])'); });
+    links.forEach(a => {
+      a.hidden = Boolean(topic) && (a.dataset.id === 'key' || a.dataset.topic !== topic);
+      if (one && a.dataset.id === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
+    groups.forEach(g => { g.hidden = !g.querySelector('a:not([hidden])'); });
+
+    const seq = order(), i = seq.indexOf(cur), n = topic ? seq.length : seq.length - 1;
+    const prev = i > 0 ? seq[i - 1] : null, next = i >= 0 && i < seq.length - 1 ? seq[i + 1] : null;
+    const topicName = topic ? topicMenu.selectedOptions[0].textContent.replace(/\s*\(\d+\)$/, '') : '';
+    where.innerHTML = one
+      ? (cur === 'key' ? '<b>Answer key</b>' : `<b>${label(cur)}</b><span class="ep-count"> · ${i + 1} of ${n}${topic ? ` in ${topicName}` : ''}</span>`) + caret
+      : `Go to a question${caret}`;
+    paper.querySelectorAll('[data-go="prev"]').forEach(b => { b.disabled = !prev; b.dataset.to = prev || ''; });
+    paper.querySelectorAll('[data-go="next"]').forEach(b => { b.disabled = !next; b.dataset.to = next || ''; });
+    pager.hidden = !one;
+    const [pb, nb] = pager.querySelectorAll('button');
+    pb.innerHTML = prev ? `<i class="fas fa-arrow-left"></i> ${label(prev)}` : '<i class="fas fa-arrow-left"></i> Previous';
+    nb.innerHTML = next ? `${label(next)} <i class="fas fa-arrow-right"></i>` : 'Next <i class="fas fa-arrow-right"></i>';
+    pb.hidden = !prev;
+    nb.hidden = !next;
+    viewBtns.forEach(b => { b.innerHTML = one ? '<i class="fas fa-list"></i> All questions on one page' : '<i class="far fa-square"></i> One question at a time'; });
+    solLabels();
+
+    // keep the current question in sight in the list
+    const a = one && links.find(x => x.dataset.id === cur);
+    if (a && list.scrollHeight > list.clientHeight) {
+      const top = a.offsetTop - list.offsetTop;
+      if (top < list.scrollTop || top + a.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top - list.clientHeight / 3;
+    }
+    typesetShown(document);
+  }
+
+  // bring the top of the question into view if it is above the screen (or always, with force)
+  function toTop(force = false) {
+    const y = paper.getBoundingClientRect().top + window.scrollY - 76;
+    if (force || window.scrollY > y + 2) window.scrollTo(0, Math.max(0, y));
+  }
+
+  function solLabels() {
+    const open = sols.every(d => d.open);
+    solBtns.forEach(b => { b.innerHTML = open ? '<i class="fas fa-eye-slash"></i> Hide all solutions' : '<i class="fas fa-eye"></i> Show all solutions'; });
+  }
+
+  function closeList() { side.removeAttribute('data-open'); where.setAttribute('aria-expanded', 'false'); }
+
+  function go(id, { scroll = true } = {}) {
+    if (!id || (id !== 'key' && !isCard(id))) return;
+    if (topic && (id === 'key' || $(id).dataset.topic !== topic)) { topic = ''; topicMenu.value = ''; }
+    cur = id;
+    closeList();
+    render();
+    if (view === 'one') { if (scroll) toTop(); } else if (scroll) $(id).scrollIntoView();
+    history.replaceState(null, '', `#${id}`);
+  }
+
+  // ---------------------------------------------------------------- wiring
+  paper.addEventListener('click', e => {
+    const tryBtn = e.target.closest('[data-check], [data-retry]');
+    if (tryBtn) { const card = tryBtn.closest('.ep-qcard'); if ('check' in tryBtn.dataset) check(card); else retry(card); return; }
+    const step = e.target.closest('[data-go]');
+    if (step && step.dataset.to) { go(step.dataset.to); return; }
+    const a = e.target.closest('a[href^="#"]');
+    if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+      const id = a.getAttribute('href').slice(1);
+      if (id === 'key' || isCard(id)) { e.preventDefault(); go(id); }
+    }
+  });
+  where.addEventListener('click', () => {
+    const open = !side.hasAttribute('data-open');
+    if (open) side.setAttribute('data-open', ''); else side.removeAttribute('data-open');
+    where.setAttribute('aria-expanded', String(open));
+  });
+  topicMenu.addEventListener('change', () => {
+    topic = topicMenu.value;
+    if (topic && (cur === 'key' || $(cur).dataset.topic !== topic)) cur = order()[0];
+    if (!topic && view === 'one') closeList();
+    render();
+    if (view === 'one') toTop();
+    history.replaceState(null, '', `#${cur}`);
+  });
+  viewBtns.forEach(b => b.addEventListener('click', () => {
+    view = view === 'one' ? 'all' : 'one';
+    try { localStorage.setItem(VIEW, view); } catch { /* private window */ }
+    closeList();
+    render();
+    if (view === 'all') $(cur).scrollIntoView(); else toTop();
+  }));
+  solBtns.forEach(b => b.addEventListener('click', () => {
+    const open = !sols.every(d => d.open);
+    sols.forEach(d => { d.open = open; });
+    closeList();
+    render();
+  }));
+  // on a phone the introduction is cut to three lines, with a button for the rest
+  if (about) {
+    about.dataset.clamp = '';
+    if (about.scrollHeight > about.clientHeight + 2) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'ep-more';
+      more.textContent = 'More about this paper';
+      more.addEventListener('click', () => { delete about.dataset.clamp; more.remove(); });
+      about.after(more);
+    } else delete about.dataset.clamp;
+  }
+  paper.addEventListener('toggle', e => {
+    if (!e.target.matches || !e.target.matches('.ep-sol')) return;
+    solLabels();
+    if (e.target.open) typesetShown(e.target);
+  }, true);
+  paper.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.matches('.ep-nat input')) return;
+    e.preventDefault();
+    check(e.target.closest('.ep-qcard'));
+  });
+  window.addEventListener('hashchange', () => { const id = fromHash(); if (id) go(id); });
+  document.addEventListener('keydown', e => {
+    if (view !== 'one' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.target.closest && e.target.closest('input, select, textarea, [contenteditable], mjx-container')) return;
+    const b = paper.querySelector(`.ep-bar [data-go="${e.key === 'ArrowLeft' ? 'prev' : 'next'}"]`);
+    if (b && b.dataset.to) { e.preventDefault(); go(b.dataset.to); }
+  });
+
+  paper.classList.add('ep-js');
+  bar.hidden = false;
+  render();
+  done();
+  // A link to a question: show the top of the paper with the question. Until the page has loaded the
+  // browser keeps jumping to the linked element itself, so put it back each time, unless the reader has
+  // started to scroll.
+  if (fromHash()) {
+    const place = () => { if (view === 'one') toTop(true); else $(cur).scrollIntoView(); };
+    place();
+    if (view === 'one' && document.readyState !== 'complete') {
+      let reader = false;
+      const stop = () => { reader = true; };
+      ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(t => window.addEventListener(t, stop, { once: true, passive: true }));
+      const keep = () => { if (!reader) place(); };
+      window.addEventListener('scroll', keep, { passive: true });
+      window.addEventListener('load', () => { keep(); setTimeout(() => { keep(); window.removeEventListener('scroll', keep); }, 300); }, { once: true });
+    }
+  }
+})();
