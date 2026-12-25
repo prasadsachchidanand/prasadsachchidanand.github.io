@@ -1,0 +1,104 @@
+% exam-papers.sty: the LaTeX side of the past papers in this folder. With it a paper compiles to a PDF
+% with the right options ticked and the solutions (or without them, after \showanswersfalse).
+% The web pages do not use this file: build.mjs (one folder up) reads the .tex files itself.
+%
+% ---------------------------------------------------------------------------------------------- FORMAT
+% One file per paper, named exam-code-year.tex (gate-ma-2026.tex); the name is the paper's address on
+% the site (/miscellaneous/exam-papers/gate-ma-2026/).
+%
+% \paper[exam=GATE, year=2026, code=MA, minutes=180]{GATE 2026: Mathematics (MA)}
+%                                 exam is one of GATE, NET, NBHM, JAM, TIFR (see EXAMS in exam-tex.js)
+% \about{A paragraph about the paper: who set it, marking, where the official key is.}
+% \section{Mathematics}           starts a part of the paper
+%
+% From GATE 2025 back, the General Aptitude questions (Q.1-10) are left out: the paper starts at Q.11,
+% keeping the official numbers, and minutes= is the time for the marks included at the paper's pace
+% (GATE: 180 minutes for 100 marks, so 153 for the 85 marks of Mathematics). Say so in \about.
+%
+% \begin{question}[no=14, topic=alg, marks=1]
+%   The question, with maths in $...$ or \[...\].
+%   \begin{options}               2 to 4 options, in the paper's order (A), (B), ...
+%     \option  a wrong option
+%     \correct the right option   (several \correct make it a multiple-select question, MSQ)
+%   \end{options}
+%   \begin{solution}
+%     The worked solution.
+%   \end{solution}
+% \end{question}
+%
+%   no=      the number in the paper (required)
+%   topic=   calc, la, ra, ca, ode, alg, fa, num, pde, top, lp or ga (required; see \eptopic below)
+%   marks=   1 or 2 (1 if left out)
+%   type=msq only for a multiple-select question with just one \correct option
+%
+% A numerical-answer question (NAT) has \answer{5} or \answer{1.00 to 1.10} in place of the options.
+% Figures go in papers/figures/: \fig[9cm]{file.png}{what the figure shows} on a line of its own,
+% \figinline[1.6cm]{file.png}{what it shows} inside a line (say, as an option).
+% Also: \coin{H} (a letter in a circle) and \blank (the blank to fill in).
+%
+% After editing a paper, run   node build.mjs   in the folder above: it checks every paper (and says
+% which line is wrong) and writes the web pages.
+% ------------------------------------------------------------------------------------------------------
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{exam-papers}[2026/12/25 Past exam papers with solutions]
+
+\RequirePackage[margin=2.2cm]{geometry}
+\RequirePackage{amsmath,amssymb,keyval,enumitem,xcolor,graphicx}
+\RequirePackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\newif\ifshowanswers \showanswerstrue
+\setlength{\parindent}{0pt}
+
+% the topics (keep in step with TOPICS in exam-tex.js)
+\def\ep@topic@calc{Calculus}
+\def\ep@topic@la{Linear Algebra}
+\def\ep@topic@ra{Real Analysis}
+\def\ep@topic@ca{Complex Analysis}
+\def\ep@topic@ode{Ordinary Differential Equations}
+\def\ep@topic@alg{Algebra}
+\def\ep@topic@fa{Functional Analysis}
+\def\ep@topic@num{Numerical Analysis}
+\def\ep@topic@pde{Partial Differential Equations}
+\def\ep@topic@top{Topology}
+\def\ep@topic@lp{Linear Programming}
+\def\ep@topic@ga{General Aptitude}
+\newcommand\eptopic[1]{\ifcsname ep@topic@#1\endcsname\csname ep@topic@#1\endcsname\else #1\fi}
+
+% \paper[...]{title} and \about{...}
+\define@key{paper}{exam}{}
+\define@key{paper}{year}{}
+\define@key{paper}{code}{}
+\define@key{paper}{minutes}{}
+\newcommand\paper[2][]{\setkeys{paper}{#1}{\LARGE\bfseries #2\par}\medskip}
+\newcommand\about[1]{{\small #1\par}\medskip}
+
+% \begin{question}[no=..., topic=..., marks=..., type=...]
+\define@key{question}{no}{\def\ep@no{#1}}
+\define@key{question}{topic}{\def\ep@topic{#1}}
+\define@key{question}{marks}{\def\ep@marks{#1}}
+\define@key{question}{type}{\def\ep@type{#1}}
+\newenvironment{question}[1][]{%
+  \def\ep@no{?}\def\ep@topic{}\def\ep@marks{1}\def\ep@type{}%
+  \setkeys{question}{#1}%
+  \par\bigskip\penalty-100
+  \textbf{Q.\ep@no}\hfill{\small\color{gray}\eptopic{\ep@topic}\quad
+    \ep@marks~mark\ifnum\ep@marks>1 s\fi}\par\nopagebreak\smallskip
+}{\par}
+
+% options: \option for a wrong one, \correct for a right one
+\newenvironment{options}{\begin{enumerate}[label=(\Alph*), nosep, topsep=.4em]}{\end{enumerate}}
+\newcommand\option{\item}
+\newcommand\correct{\item\ifshowanswers\textcolor{green!45!black}{$\checkmark$}\ \fi}
+
+% \answer{5} or \answer{1.00 to 1.10}, for a numerical-answer question
+\newcommand\answer[1]{\ifshowanswers\par\smallskip\textbf{Answer:} #1\par\fi}
+
+\NewDocumentEnvironment{solution}{+b}{%
+  \ifshowanswers\par\smallskip{\small\textbf{Solution.} #1\par}\fi}{}
+
+% figures, a coin, a blank
+\newcommand\fig[3][0.5\linewidth]{\par{\centering\includegraphics[width=#1]{#2}\par}}
+\newcommand\figinline[3][2cm]{\raisebox{-.45\height}{\includegraphics[width=#1]{#2}}}
+\newcommand\coin[1]{\textcircled{\scriptsize #1}}
+\newcommand\blank{\underline{\hspace{2cm}}}
