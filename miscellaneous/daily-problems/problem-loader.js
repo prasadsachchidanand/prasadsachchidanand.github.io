@@ -1009,6 +1009,9 @@ function displayProblem(problem, problemDate, topicName, currentProblems) {
     }
     
     createToggleButtons(problemBox, hasHint, hasSolution && solutionVisible, problemDate);
+    pageProblemDate = problemDate;
+    [problemBox, document.getElementById('hint-box'), document.getElementById('solution-box')]
+        .forEach(markProblemLinks);
     displaySimilarProblems(problem, currentProblems, problemDate, topicName);
     
     const problemIdInput = document.getElementById('problemId');
@@ -1602,4 +1605,167 @@ function createMiniCalendar(currentProblemDate, allDates) {
 }
 
 // Initialize when DOM is loaded
+// ==================== INLINE PREVIEWS OF LINKED PROBLEMS ====================
+// A link from a problem, hint or solution to another daily problem (for example
+// "Recall: Problem 37 (25 November 2026)") opens that problem in a box just below
+// the paragraph instead of leaving the page; a second click closes it. Ctrl/⌘-click,
+// middle-click and the box's "Open the full problem" link still go to the page, and
+// the links stay ordinary links for search engines. Links inside a box work the same.
+// Links to problems that are not yet visible are left alone.
+
+let pageProblemDate = null;
+const openPreviews = new WeakMap();
+
+const PREVIEW_CSS = `
+    a.dp-ref::after { content: "\\25BE"; display: inline-block; margin-left: 0.15em; font-size: 0.75em; transition: transform 0.15s; }
+    a.dp-ref[aria-expanded="true"]::after { transform: rotate(180deg); }
+    .dp-preview { margin: 0.75rem 0; padding: 0.6rem 0.9rem; border-left: 4px solid #6366f1; border-radius: 0.25rem;
+                  background: #eef2ff; text-align: left; font-size: 0.95em; }
+    html.dark .dp-preview { background: rgba(129, 140, 248, 0.10); border-left-color: #818cf8; }
+    .dp-preview-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
+                       font-size: 0.85em; color: #6b7280; }
+    html.dark .dp-preview-head { color: #94a3b8; }
+    .dp-preview-close { border: 0; background: transparent; color: inherit; font-size: 1.4em; line-height: 1; cursor: pointer; padding: 0 0.2rem; }
+    .dp-preview-title { margin: 0.2rem 0 0.4rem; font-weight: 600; }
+    .dp-preview-solution { margin-top: 0.5rem; }
+    .dp-preview-solution > summary { cursor: pointer; font-weight: 600; }
+    .dp-preview-footer { margin-top: 0.5rem; font-size: 0.9em; }
+    .dp-preview mjx-container[display="true"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+`;
+
+// The date of the daily problem a link points to, or null.
+function linkedProblemDate(a) {
+    let url;
+    try { url = new URL(a.getAttribute('href'), window.location.href); } catch (e) { return null; }
+    const ownSite = url.origin === window.location.origin || url.hostname === 'prasadsachchidanand.github.io';
+    if (!ownSite) return null;
+    const folder = url.pathname.match(/\/miscellaneous\/daily-problems\/(\d{4}-\d{2}-\d{2})\/?$/);
+    if (folder) return folder[1];
+    if (/\/miscellaneous\/daily-problems\/problem\/?$/.test(url.pathname)) {
+        const d = url.searchParams.get('date');
+        if (d && /^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+    }
+    return null;
+}
+
+function markProblemLinks(root) {
+    if (!root) return;
+    if (!document.getElementById('dp-preview-style')) {
+        const style = document.createElement('style');
+        style.id = 'dp-preview-style';
+        style.textContent = PREVIEW_CSS;
+        document.head.appendChild(style);
+    }
+    root.querySelectorAll('a[href]').forEach(a => {
+        if (a.classList.contains('dp-ref') || a.closest('.dp-preview-footer')) return;
+        const date = linkedProblemDate(a);
+        if (!date || date === pageProblemDate || !isProblemVisible(date)) return;
+        a.classList.add('dp-ref');
+        a.dataset.problemDate = date;
+        a.setAttribute('aria-expanded', 'false');
+        if (!a.title) a.title = 'Show this problem here (Ctrl/⌘-click opens its page)';
+    });
+}
+
+function closeProblemPreview(a) {
+    const box = openPreviews.get(a);
+    if (box) {
+        if (window.MathJax && MathJax.typesetClear) MathJax.typesetClear([box]);
+        box.remove();
+        openPreviews.delete(a);
+    }
+    a.setAttribute('aria-expanded', 'false');
+}
+
+// Put the box right below the text that holds the link: after its paragraph, at the
+// end of its list item, or otherwise after the run of text around the link (so in
+// the problem box it comes before the tags and buttons, not after them).
+function placeProblemPreview(a, box) {
+    const p = a.closest('p'), li = a.closest('li');
+    if (p && (!li || li.contains(p))) { p.after(box); return; }
+    if (li) { li.appendChild(box); return; }
+    const isInline = el => getComputedStyle(el).display.startsWith('inline');
+    let el = a;
+    while (el.parentElement && isInline(el.parentElement)) el = el.parentElement;
+    let last = el;
+    while (last.nextSibling && (last.nextSibling.nodeType === Node.TEXT_NODE ||
+           (last.nextSibling.nodeType === Node.ELEMENT_NODE && isInline(last.nextSibling)))) {
+        last = last.nextSibling;
+    }
+    last.after(box);
+}
+
+function toggleProblemPreview(a) {
+    const existing = openPreviews.get(a);
+    if (existing && existing.isConnected) { closeProblemPreview(a); return; }
+
+    const date = a.dataset.problemDate;
+    const box = document.createElement('div');
+    box.className = 'dp-preview';
+    box.setAttribute('role', 'region');
+    box.setAttribute('aria-label', `Problem of ${formatShortDate(date)}`);
+    box.textContent = 'Loading…';
+
+    placeProblemPreview(a, box);
+    openPreviews.set(a, box);
+    a.setAttribute('aria-expanded', 'true');
+    fillProblemPreview(box, a, date);
+}
+
+async function fillProblemPreview(box, a, date) {
+    const url = buildDateURL(date);
+    try {
+        const dates = await loadAllProblemDates();
+        const topic = dates[date] || getTopicFromDate(date);
+        const data = await fetchTopicData(topic);
+        const p = (data.problems || []).find(x => x.date === date);
+        if (!p) throw new Error(`No problem on ${date}`);
+        if (!box.isConnected) return;   // closed while loading
+
+        const showSolution = p.solution && p.solution.trim() !== '' && isSolutionVisible(date);
+        box.innerHTML = `
+            <div class="dp-preview-head">
+                <span>${formatShortDate(date)} · ${formatTopicName(topic)}</span>
+                <button type="button" class="dp-preview-close" aria-label="Close">&times;</button>
+            </div>
+            <div class="dp-preview-title">${p.title || ''}</div>
+            <div class="dp-preview-body">${p.problem}</div>
+            ${showSolution ? `<details class="dp-preview-solution"><summary>Show solution</summary><div class="dp-preview-sol">${p.solution}</div></details>` : ''}
+            <div class="dp-preview-footer"><a class="text-blue-500 hover:text-blue-800" href="${url}">Open the full problem →</a></div>`;
+
+        box.querySelector('.dp-preview-close').addEventListener('click', () => closeProblemPreview(a));
+        markProblemLinks(box);
+
+        const typeset = els => {
+            if (window.MathJax && MathJax.typesetPromise) {
+                MathJax.typesetPromise(els).catch(err => console.log('MathJax preview render error:', err));
+            }
+        };
+        typeset([box.querySelector('.dp-preview-title'), box.querySelector('.dp-preview-body')]);
+        const details = box.querySelector('.dp-preview-solution');
+        if (details) {
+            details.addEventListener('toggle', () => {
+                if (details.open && !details.dataset.typeset) {
+                    details.dataset.typeset = '1';
+                    typeset([details.querySelector('.dp-preview-sol')]);
+                }
+            });
+        }
+    } catch (error) {
+        console.error('Could not load the linked problem:', error);
+        if (box.isConnected) {
+            box.innerHTML = `Could not load this problem here. <a class="text-blue-500 hover:text-blue-800" href="${url}">Open it on its own page →</a>`;
+        }
+    }
+}
+
+document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const a = event.target.closest && event.target.closest('a.dp-ref');
+    if (!a) return;
+    event.preventDefault();
+    toggleProblemPreview(a);
+});
+
 document.addEventListener('DOMContentLoaded', loadProblem);
