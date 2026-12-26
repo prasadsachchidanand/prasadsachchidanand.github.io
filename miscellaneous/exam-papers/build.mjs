@@ -121,9 +121,9 @@ const head = ({ title, description, path, up, keywords }) => `<!DOCTYPE html>
       // every formula is fitted to the width it is shown at
       startup: { typeset: false }
     };
-    // the questions stay hidden until paper.js has picked the one to show (at most 3 seconds)
+    // the questions stay hidden until paper.js has picked the one to show; if it cannot load, all are shown
     document.documentElement.classList.add('ep-wait');
-    setTimeout(() => document.documentElement.classList.remove('ep-wait'), 3000);
+    setTimeout(() => document.documentElement.classList.remove('ep-wait'), 10000);
   </script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
 
@@ -204,18 +204,6 @@ function paperPage({ paper: p, sections, questions }) {
           </div>
 
           <div class="ep-paper" id="ep-paper" data-paper="${p.id}">
-            <div class="ep-bar" id="ep-bar" hidden>
-              <div class="ep-nav">
-                <button type="button" class="tl-btn" data-go="prev" aria-label="Previous question"><i class="fas fa-arrow-left"></i></button>
-                <button type="button" class="tl-btn ep-where" id="ep-where" aria-controls="ep-side" aria-expanded="false"></button>
-                <button type="button" class="tl-btn" data-go="next" aria-label="Next question"><i class="fas fa-arrow-right"></i></button>
-              </div>
-              <div class="ep-views">
-                <button type="button" class="tl-btn" data-act="sols"></button>
-                <button type="button" class="tl-btn" data-act="view"></button>
-              </div>
-            </div>
-
             <aside class="ep-side" id="ep-side" aria-label="Questions of the paper">
               <div class="ep-side-top">
                 <label class="tl-label" for="ep-topic">Topic</label>
@@ -240,6 +228,17 @@ ${bySection.map(s => `                <div class="ep-list-group">
             </aside>
 
             <div class="ep-main" id="ep-main">
+              <div class="ep-bar" id="ep-bar" hidden>
+                <div class="ep-nav">
+                  <button type="button" class="tl-btn" data-go="prev" aria-label="Previous question"><i class="fas fa-arrow-left"></i></button>
+                  <button type="button" class="tl-btn ep-where" id="ep-where" aria-controls="ep-side" aria-expanded="false"></button>
+                  <button type="button" class="tl-btn" data-go="next" aria-label="Next question"><i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="ep-views">
+                  <button type="button" class="tl-btn" data-act="sols"></button>
+                  <button type="button" class="tl-btn" data-act="view"></button>
+                </div>
+              </div>
 ${bySection.map(s => `
               <section class="ep-section">
                 ${s.title ? `<h2 class="ep-sec">${s.title}</h2>` : ''}
@@ -257,14 +256,14 @@ ${s.qs.map(q => questionHTML(q, negative)).join('\n')}
                 <button type="button" class="tl-btn" data-go="prev"></button>
                 <button type="button" class="tl-primary" data-go="next"></button>
               </div>
-            </div>
-          </div>
 
-          <p class="tl-note" style="margin-top: 1.5rem;">
+              <p class="tl-note ep-note">
             ${negative ? 'MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more options are correct, and the marks need exactly the correct options; no negative marks. NAT: the answer is a number; no negative marks.' : ''}
             The answers are those of the official answer key. If you find a mistake in a solution, please
             <a class="tl-link" href="/contact/">let me know</a>. More papers: <a class="tl-link" href="../">past exam papers</a>.
-          </p>
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </main>
@@ -272,7 +271,7 @@ ${s.qs.map(q => questionHTML(q, negative)).join('\n')}
     <site-footer></site-footer>
   </div>
 
-  <script src="../paper.js?v=${version('paper.js')}" defer></script>
+  <script src="../paper.js?v=${version('paper.js')}" defer onerror="document.documentElement.classList.remove('ep-wait')"></script>
 </body>
 </html>
 `;
