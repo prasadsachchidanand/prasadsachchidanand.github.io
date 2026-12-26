@@ -48,7 +48,9 @@
       ['Problem sheets', 'miscellaneous/daily-problems/sheets/'],
       ['Book solutions', 'miscellaneous/books/'],
       ['Qualifier exams', 'miscellaneous/qualifier-exams/'],
-      ['Quiz', 'miscellaneous/quiz/rules/'],
+      ['Past exam papers', 'miscellaneous/exam-papers/', [
+        ['GATE 2026', 'miscellaneous/exam-papers/gate-ma-2026/'],
+      ]],
     ] },
     { heading: 'Linear algebra', col: 2, items: [
       ['Practice', 'miscellaneous/linear-algebra-practice/'],
@@ -59,6 +61,7 @@
       ['Citation tools', 'miscellaneous/citation-tools/'],
     ] },
     { heading: 'More', col: 2, items: [
+      ["Master's and PhD", 'miscellaneous/higher-studies/'],
       ['Useful links', 'miscellaneous/useful-links/'],
       ['Conferences', 'miscellaneous/conferences/', [
         ['Symposium 2026', 'miscellaneous/conferences/symposium-2026/', 'new-tab'],
