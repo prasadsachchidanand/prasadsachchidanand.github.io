@@ -41,7 +41,7 @@ html.dark .ep-fig-inline { padding: .2rem; }
 .ep-crumbs { margin: 0 0 1.25rem; font-size: .9rem; color: var(--tl-muted); }
 .ep-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem 1rem; margin: 1.5rem 0 0; }
 .ep-sec { margin: 2.5rem 0 0; font-size: 1.35rem; font-weight: 600; color: var(--tl-ink); }
-.ep-qcard { margin-top: 1rem; padding: 1.25rem; border-radius: .9rem; background: var(--tl-card); scroll-margin-top: 5rem;
+.ep-qcard { margin-top: 1rem; padding: 1.25rem; border-radius: .9rem; background: var(--tl-card); scroll-margin-top: calc(var(--ep-top, 60px) + 4rem);
   box-shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 8px 24px -12px rgba(15, 23, 42, .12); }
 html.dark .ep-qcard { box-shadow: none; border: 1px solid var(--tl-line); }
 .ep-qcard:target { outline: 2px solid var(--tl-accent); outline-offset: 2px; }
@@ -84,7 +84,7 @@ html.dark .ep-qcard { box-shadow: none; border: 1px solid var(--tl-line); }
 :is(.ep-qcard:has(.ep-sol[open]) .ep-opt[data-right="1"], .ep-opts .ep-opt[data-mark="right"]) { border-color: var(--tl-ok); background: var(--tl-ok-soft); }
 :is(.ep-qcard:has(.ep-sol[open]) .ep-opt[data-right="1"], .ep-opt[data-mark="right"]) .ep-letter { color: var(--tl-ok); }
 .ep-opt[data-mark="wrong"] .ep-letter { color: var(--tl-err); }
-.ep-key { margin-top: 2.5rem; scroll-margin-top: 5rem; }
+.ep-key { margin-top: 2.5rem; scroll-margin-top: calc(var(--ep-top, 60px) + 4rem); }
 .ep-keygrid { display: grid; gap: .4rem; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); }
 .ep-keygrid a { display: flex; justify-content: space-between; gap: .5rem; padding: .35rem .6rem; border: 1px solid var(--tl-line);
   border-radius: .45rem; color: var(--tl-text); font-size: .88rem; font-variant-numeric: tabular-nums; text-decoration: none; }
@@ -92,9 +92,12 @@ html.dark .ep-qcard { box-shadow: none; border: 1px solid var(--tl-line); }
 .ep-keygrid b { color: var(--tl-ink); text-align: right; }
 /* one question at a time, with the list of questions beside it (paper.js) */
 html.ep-wait .ep-paper { visibility: hidden; }
-.ep-paper { margin-top: 2rem; }
+.ep-paper { --ep-top: 60px; margin-top: 2rem; }
+.ep-note { margin-top: 1.5rem; }
 .ep-bar, .ep-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
-.ep-bar { margin-bottom: 1rem; }
+/* the bar with the arrows stays under the site's header (--ep-top is the header's height, set by paper.js) */
+.ep-bar { position: sticky; top: var(--ep-top); z-index: 5; margin: 0 0 .5rem; padding: .5rem 0; background: #edf2f7; }
+html.dark .ep-bar { background: #0f172a; }
 .ep-bar[hidden], .ep-pager[hidden], .ep-list a[hidden], .ep-list-group[hidden] { display: none; }
 .ep-nav, .ep-views { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .ep-where b { color: var(--tl-ink); }
@@ -126,20 +129,22 @@ html.dark .ep-side { box-shadow: none; border: 1px solid var(--tl-line); }
 .ep-paper[data-view="one"] .ep-qcard:target { outline: none; }
 .ep-main > .ep-section:first-child .ep-sec { margin-top: 0; }
 @media (min-width: 1024px) {
-  .ep-paper { display: grid; grid-template-columns: 15rem minmax(0, 1fr); grid-template-areas: "side bar" "side main"; column-gap: 1.5rem;
-    align-items: start; }
-  .ep-bar { grid-area: bar; }
-  .ep-main { grid-area: main; min-width: 0; }
-  .ep-side { grid-area: side; position: sticky; top: 5rem; display: flex; flex-direction: column; max-height: calc(100vh - 6rem); }
+  .ep-paper { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: 1.5rem; align-items: start; }
+  /* at least a screen tall, so a short question never leaves the (taller) list without room to stick */
+  .ep-main { min-width: 0; min-height: calc(100vh - var(--ep-top)); }
+  .ep-side { position: sticky; top: calc(var(--ep-top) + .5rem); display: flex; flex-direction: column; margin-top: .5rem;
+    max-height: calc(100vh - var(--ep-top) - 1.5rem); }
   .ep-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .ep-where { border-color: transparent; pointer-events: none; }
   .ep-caret, .ep-paper[data-view="all"] .ep-where { display: none; }
 }
 @media (max-width: 1023.98px) {
   /* the list is a grid of question numbers, opened by the button between the arrows */
-  .ep-paper { display: flex; flex-direction: column; }
+  .ep-paper { --ep-top: 68px; display: flex; flex-direction: column; }
   .ep-js .ep-side { display: none; }
-  .ep-js .ep-side[data-open] { display: block; margin-bottom: 1rem; }
+  /* opened by the button between the arrows, it drops down under the bar (top and height set by paper.js) */
+  .ep-js .ep-side[data-open] { display: block; position: fixed; z-index: 20; left: .75rem; right: .75rem; max-width: 46rem; margin: 0 auto;
+    overflow-y: auto; overscroll-behavior: contain; box-shadow: 0 16px 40px -12px rgba(15, 23, 42, .45); }
   .ep-side-top { max-width: 22rem; }
   .ep-list-group { display: flex; flex-wrap: wrap; gap: .35rem; }
   .ep-list-sec { flex-basis: 100%; margin: 0; }

@@ -1,7 +1,7 @@
 /*
  * The page of a paper (written by build.mjs). Shows one question at a time, with the list of questions
- * beside it (on a phone, behind the button between the arrows), or all the questions on one page; the
- * choice is kept in this browser. The topic menu narrows the list, and Previous and Next go through that
+ * beside it (on a phone, behind the button between the arrows), or all the questions on one page (for
+ * this visit only). The topic menu narrows the list, and Previous and Next go through that
  * topic only. The address ends in #q14 for question 14, so a question can be linked to. The arrow keys
  * go to the previous and next question.
  * MathJax typesets a question when it is first shown and a solution when it is first opened, so that
@@ -26,10 +26,10 @@
   const groups = [...list.querySelectorAll('.ep-list-group')];
   const sols = [...paper.querySelectorAll('.ep-sol')];
   const isCard = id => cards.some(c => c.id === id);
-  const VIEW = 'exam-papers-view';
 
   let view = 'one', topic = '', cur = cards[0].id;
-  try { if (localStorage.getItem(VIEW) === 'all') view = 'all'; } catch { /* private window */ }
+  // the page always opens one question at a time; "all on one page" lasts for this visit only
+  try { localStorage.removeItem('exam-papers-view'); } catch { /* private window */ }
   const fromHash = () => { const id = decodeURIComponent(location.hash.slice(1)); return id === 'key' || isCard(id) ? id : null; };
   cur = fromHash() || cur;
 
@@ -177,9 +177,17 @@
     typesetShown(document);
   }
 
+  // the height of the site's fixed header: the bar sticks under it
+  let headerH = 60;
+  function measureHeader() {
+    const h = document.querySelector('.sl-header');
+    headerH = h && getComputedStyle(h).position === 'fixed' ? h.offsetHeight : 0;
+    paper.style.setProperty('--ep-top', `${headerH}px`);
+  }
+
   // bring the top of the question into view if it is above the screen (or always, with force)
   function toTop(force = false) {
-    const y = paper.getBoundingClientRect().top + window.scrollY - 76;
+    const y = paper.getBoundingClientRect().top + window.scrollY - headerH;
     if (force || window.scrollY > y + 2) window.scrollTo(0, Math.max(0, y));
   }
 
@@ -188,7 +196,22 @@
     solBtns.forEach(b => { b.innerHTML = open ? '<i class="fas fa-eye-slash"></i> Hide all solutions' : '<i class="fas fa-eye"></i> Show all solutions'; });
   }
 
-  function closeList() { side.removeAttribute('data-open'); where.setAttribute('aria-expanded', 'false'); }
+  // on a phone the list drops down under the bar, wherever the bar is on the screen
+  const narrow = window.matchMedia('(max-width: 1023.98px)');
+  function placeList() {
+    if (!side.hasAttribute('data-open') || !narrow.matches) { side.style.top = side.style.maxHeight = ''; return; }
+    const b = bar.getBoundingClientRect().bottom;
+    side.style.top = `${Math.round(b + 4)}px`;
+    side.style.maxHeight = `${Math.round(window.innerHeight - b - 16)}px`;
+  }
+  function openList() {
+    side.setAttribute('data-open', '');
+    where.setAttribute('aria-expanded', 'true');
+    placeList();
+    const a = links.find(x => x.dataset.id === cur);
+    if (a && narrow.matches) side.scrollTop = Math.max(0, a.offsetTop - side.clientHeight / 2);
+  }
+  function closeList() { side.removeAttribute('data-open'); where.setAttribute('aria-expanded', 'false'); placeList(); }
 
   function go(id, { scroll = true } = {}) {
     if (!id || (id !== 'key' && !isCard(id))) return;
@@ -212,11 +235,16 @@
       if (id === 'key' || isCard(id)) { e.preventDefault(); go(id); }
     }
   });
-  where.addEventListener('click', () => {
-    const open = !side.hasAttribute('data-open');
-    if (open) side.setAttribute('data-open', ''); else side.removeAttribute('data-open');
-    where.setAttribute('aria-expanded', String(open));
+  where.addEventListener('click', () => { if (side.hasAttribute('data-open')) closeList(); else openList(); });
+  // a tap outside the open list, or Escape, closes it
+  document.addEventListener('click', e => {
+    if (side.hasAttribute('data-open') && !side.contains(e.target) && !where.contains(e.target)) closeList();
   });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && side.hasAttribute('data-open')) { closeList(); where.focus(); }
+  });
+  window.addEventListener('scroll', placeList, { passive: true });
+  window.addEventListener('resize', () => { measureHeader(); placeList(); });
   topicMenu.addEventListener('change', () => {
     topic = topicMenu.value;
     if (topic && (cur === 'key' || $(cur).dataset.topic !== topic)) cur = order()[0];
@@ -227,7 +255,6 @@
   });
   viewBtns.forEach(b => b.addEventListener('click', () => {
     view = view === 'one' ? 'all' : 'one';
-    try { localStorage.setItem(VIEW, view); } catch { /* private window */ }
     closeList();
     render();
     if (view === 'all') $(cur).scrollIntoView(); else toTop();
@@ -271,6 +298,7 @@
 
   paper.classList.add('ep-js');
   bar.hidden = false;
+  measureHeader();
   render();
   done();
   // A link to a question: show the top of the paper with the question. Until the page has loaded the
