@@ -50,6 +50,7 @@
       ['Qualifier exams', 'miscellaneous/qualifier-exams/'],
       ['Past exam papers', 'miscellaneous/exam-papers/', [
         ['GATE 2026', 'miscellaneous/exam-papers/gate-ma-2026/'],
+        ['IIT JAM 2026', 'miscellaneous/exam-papers/jam-ma-2026/'],
       ]],
     ] },
     { heading: 'Linear algebra', col: 2, items: [

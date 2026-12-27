@@ -30,6 +30,8 @@
 %   topic=   calc, la, ra, ca, ode, alg, fa, num, pde, top, lp or ga (required; see \eptopic below)
 %   marks=   1 or 2 (1 if left out)
 %   type=msq only for a multiple-select question with just one \correct option
+%   mta      the official key gives marks to all (the question was dropped): give the options with
+%            \option only, and say in the solution what went wrong
 %
 % A numerical-answer question (NAT) has \answer{5} or \answer{1.00 to 1.10} in place of the options.
 % Figures go in papers/figures/: \fig[9cm]{file.png}{what the figure shows} on a line of its own,
@@ -78,12 +80,13 @@
 \define@key{question}{topic}{\def\ep@topic{#1}}
 \define@key{question}{marks}{\def\ep@marks{#1}}
 \define@key{question}{type}{\def\ep@type{#1}}
+\define@key{question}{mta}[true]{\def\ep@mta{#1}}
 \newenvironment{question}[1][]{%
-  \def\ep@no{?}\def\ep@topic{}\def\ep@marks{1}\def\ep@type{}%
+  \def\ep@no{?}\def\ep@topic{}\def\ep@marks{1}\def\ep@type{}\def\ep@mta{}%
   \setkeys{question}{#1}%
   \par\bigskip\penalty-100
   \textbf{Q.\ep@no}\hfill{\small\color{gray}\eptopic{\ep@topic}\quad
-    \ep@marks~mark\ifnum\ep@marks>1 s\fi}\par\nopagebreak\smallskip
+    \ep@marks~mark\ifnum\ep@marks>1 s\fi\ifx\ep@mta\empty\else\quad marks to all\fi}\par\nopagebreak\smallskip
 }{\par}
 
 % options: \option for a wrong one, \correct for a right one

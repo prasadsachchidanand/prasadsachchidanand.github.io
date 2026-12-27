@@ -68,6 +68,11 @@
 
   function check(card) {
     const type = card.dataset.type, marks = Number(card.dataset.marks), ans = card.dataset.answer;
+    // the official key gives everyone the marks: there is no answer to check against
+    if (ans === 'mta') {
+      verdict(card, 'info', `<i class="fas fa-circle-info"></i> The official key gives every candidate the marks for this question (marks to all). Open the solution below to see why.`);
+      return;
+    }
     let right;
     if (type === 'nat') {
       const input = card.querySelector('.ep-nat input'), x = parseNum(input.value);

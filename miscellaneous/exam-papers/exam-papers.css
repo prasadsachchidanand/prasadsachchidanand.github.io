@@ -51,6 +51,9 @@ html.dark .ep-qcard { box-shadow: none; border: 1px solid var(--tl-line); }
 .ep-tag { padding: .15rem .6rem; border: 1px solid var(--tl-line); border-radius: 999px; background: var(--tl-soft); color: var(--tl-muted);
   font-size: .78rem; font-weight: 600; }
 .ep-tag-type { border-color: var(--tl-accent); background: var(--tl-accent-soft); color: var(--tl-accent); }
+/* a question the official key gives marks to all */
+.ep-tag-mta { border-color: #b45309; background: #fef3c7; color: #92400e; }
+html.dark .ep-tag-mta { border-color: #f59e0b; background: rgba(245, 158, 11, .14); color: #fcd34d; }
 .ep-q { margin: .9rem 0 .5rem; font-size: 1.04rem; line-height: 1.75; color: var(--tl-ink); overflow-x: auto; }
 .ep-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .ep-opts { display: grid; gap: .4rem; min-width: 0; margin: .6rem 0 0; padding: 0; border: 0; }
@@ -172,6 +175,9 @@ html.dark .ep-side { box-shadow: none; border: 1px solid var(--tl-line); }
 @media (max-width: 560px) {
   .ep-qcard { padding: 1rem; }
   .ep-q { font-size: 1rem; }
-  .ep-opt { padding: .45rem .65rem; }
+  .ep-opt { gap: .45rem; padding: .45rem .55rem; }
+  .ep-letter { min-width: 1.4rem; }
   .ep-plinks { margin-left: 0; }
 }
+/* long formulas in options (integrals with limits) fit a 360px phone */
+@media (max-width: 400px) { .ep-otext mjx-container:not([display="true"]) { font-size: 92% !important; } }

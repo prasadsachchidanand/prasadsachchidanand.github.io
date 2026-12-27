@@ -76,11 +76,15 @@ const used = new Set(papers.flatMap(p => p.questions.map(q => q.topic)));
 const data = {
   note: 'Written by build.mjs from papers/*.tex; edit those and run node build.mjs.',
   topics: TOPICS.filter(t => used.has(t.id)),
-  papers: papers.map(({ paper: p }) => ({
-    id: p.id, exam: p.exam, examName: p.examName, year: p.year, code: p.code, short: shortName(p),
-    title: plain(p.title), minutes: p.minutes, marks: p.marks, count: p.count,
-  })),
-  questions: papers.flatMap(p => p.questions.map(({ line, section, ...q }) => q)),
+  // a question the official key gives marks to all (mta) has no answer to check, so practice leaves it out
+  papers: papers.map(({ paper: p, questions: qs }) => {
+    const kept = qs.filter(q => !q.mta);
+    return {
+      id: p.id, exam: p.exam, examName: p.examName, year: p.year, code: p.code, short: shortName(p),
+      title: plain(p.title), minutes: p.minutes, marks: kept.reduce((t, q) => t + q.marks, 0), count: kept.length,
+    };
+  }),
+  questions: papers.flatMap(p => p.questions.filter(q => !q.mta).map(({ line, section, ...q }) => q)),
 };
 writeFileSync(join(HERE, 'questions.json'), JSON.stringify(data));
 
@@ -140,19 +144,19 @@ function questionHTML(q, negative) {
   const name = `ans-q${q.no}`;
   const body = q.options
     ? `<fieldset class="ep-opts"><legend class="ep-sr">Options</legend>${q.options.map((o, k) => {
-      const right = q.type === 'mcq' ? q.answer === k : q.answer.includes(k);
+      const right = q.mta ? false : q.type === 'mcq' ? q.answer === k : q.answer.includes(k);
       return `<label class="ep-opt" data-right="${right ? 1 : 0}"><input type="${q.type === 'mcq' ? 'radio' : 'checkbox'}" name="${name}" value="${k}"><span class="ep-letter">(${LETTERS[k]})</span><span class="ep-otext">${o}</span></label>`;
     }).join('')}</fieldset>`
     : `<div class="ep-nat"><label class="tl-label" for="nat-q${q.no}">Your answer</label><input type="text" id="nat-q${q.no}" inputmode="decimal" autocomplete="off" spellcheck="false"></div>`;
-  const answer = q.type === 'mcq' ? String(q.answer) : q.type === 'msq' ? q.answer.join(',')
+  const answer = q.mta ? 'mta' : q.type === 'mcq' ? String(q.answer) : q.type === 'msq' ? q.answer.join(',')
     : 'value' in q.answer ? String(q.answer.value) : `${q.answer.min}:${q.answer.max}`;
   return `
 <article class="ep-qcard" id="q${q.no}" data-topic="${q.topic}" data-type="${q.type}" data-marks="${q.marks}" data-answer="${answer}"${negative && q.type === 'mcq' ? ' data-negative="1"' : ''}>
   <div class="ep-qhead">
     <a class="ep-qno" href="#q${q.no}">Q.${q.no}</a>
     <span class="ep-tag ep-tag-type" title="${TYPE_TITLE[q.type]}">${TYPE_NAME[q.type]}</span>
-    <span class="ep-tag">${plural(q.marks, 'mark')}${negative && q.type === 'mcq' ? `, −${q.marks}/3 if wrong` : ''}</span>
-    <span class="ep-tag">${TOPIC_NAME[q.topic]}</span>
+    <span class="ep-tag">${plural(q.marks, 'mark')}${negative && q.type === 'mcq' && !q.mta ? `, −${q.marks}/3 if wrong` : ''}</span>
+    <span class="ep-tag">${TOPIC_NAME[q.topic]}</span>${q.mta ? '\n    <span class="ep-tag ep-tag-mta" title="The official key gives every candidate the marks for this question">Marks to all</span>' : ''}
   </div>
   <div class="ep-q">${q.q}</div>${body}
   <div class="ep-try" hidden>
@@ -162,7 +166,7 @@ function questionHTML(q, negative) {
   </div>
   <details class="ep-sol">
     <summary>Answer and solution</summary>
-    <p class="ep-ans">Answer: <b>${escHTML(answerText(q))}</b></p>
+    <p class="ep-ans">${q.mta ? 'Answer: <b>none</b>; the official key gives <b>marks to all</b>.' : `Answer: <b>${escHTML(answerText(q))}</b>`}</p>
     ${q.solution ? `<div class="ep-solution">${q.solution}</div>` : ''}
   </details>
 </article>`;

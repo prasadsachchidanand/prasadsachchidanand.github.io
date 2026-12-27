@@ -157,7 +157,7 @@ function setMode(mode) {
   document.querySelectorAll('#lp-mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   $('lp-test-opts').hidden = mode !== 'test';
   $('lp-mode-help').innerHTML = mode === 'test'
-    ? 'Answer the questions in any order, then submit to see your marks and the solutions. Marking as in GATE: a wrong MCQ answer costs a third of its marks; MSQ and NAT have no negative marks, and an MSQ needs exactly the correct options.'
+    ? 'Answer the questions in any order, then submit to see your marks and the solutions. Marking as in GATE and JAM: a wrong MCQ answer costs a third of its marks; MSQ and NAT have no negative marks, and an MSQ needs exactly the correct options.'
     : 'Check each answer as you go and read the solution straight away.';
 }
 
@@ -184,7 +184,7 @@ function renderMock() {
   const p = PAPER[$('lp-mock-paper').value];
   if (!p) return;
   $('lp-mock-help').textContent = `${p.count} questions, ${p.marks} marks, ${hours(p.minutes || Math.round(p.marks * MIN_PER_MARK))}, in the order of the paper.`
-    + (p.exam === 'GATE' ? ' Marked as in GATE, with negative marks for wrong MCQ answers.' : '');
+    + (p.exam === 'GATE' || p.exam === 'JAM' ? ` Marked as in ${p.exam}, with negative marks for wrong MCQ answers.` : '');
 }
 
 // Choose n questions: the topics take turns (so a mixed set covers them all); with "fresh",
@@ -430,7 +430,7 @@ function finish(timeUp = false) {
   $('lp-result-note').innerHTML = (timeUp ? '<b>Time is up</b>, so your answers were submitted. ' : '')
     + (s.paper ? `Mock test: ${esc(PAPER[s.paper].title)}. ` : '')
     + (s.mode === 'test'
-      ? (s.negative ? 'Marked as in GATE: a wrong MCQ answer costs a third of its marks; MSQ and NAT have no negative marks.' : 'Marked without negative marks.')
+      ? (s.negative ? 'Marked as in GATE and JAM: a wrong MCQ answer costs a third of its marks; MSQ and NAT have no negative marks.' : 'Marked without negative marks.')
       : 'Practice mode: each question counts its full marks if right, with no negative marks.');
   const stat = (b, t) => `<div class="lp-stat"><b>${b}</b><span>${t}</span></div>`;
   $('lp-score').innerHTML = stat(`${marksText(got)}<small> / ${total}</small>`, 'marks')

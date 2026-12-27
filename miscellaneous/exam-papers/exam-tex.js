@@ -7,6 +7,7 @@
  *   paper:     { id, exam, examName, year, code, title, about, minutes, marks, count }
  *   sections:  [{ title, first }]          first: number of the section's first question
  *   questions: [{ id, paper, no, section, topic, type, marks, q, options, answer, solution }]
+ *              (a question the official key gives marks to all has mta: true and answer: null)
  *              q, options and solution as HTML with the maths in \( \) and \[ \] for MathJax
  *   problems:  [{ where, message, fatal }]  fatal: the question was left out
  */
@@ -246,6 +247,8 @@ function convertText(s, env) {
 export function texToHtml(src, env = {}) {
   const e = { warn: env.warn || (() => {}), figBase: env.figBase || '' };
   const parts = splitMath(src.trim());
+  // MathJax does not know \blank (it would show in red), so inside maths it becomes an underlined space
+  for (const p of parts) if (p.math) p.src = p.src.replace(/\\blank(?![a-zA-Z])\s*/g, '\\underline{\\qquad\\qquad} ');
   const maths = [];
   const joined = parts.map(p => (p.math ? `\u0001${maths.push(p.src) - 1}\u0002` : p.src)).join('');
   if (!balanced(joined)) throw new Error('the braces { } do not balance');
@@ -276,7 +279,9 @@ function readKeys(opts, allowed, warn) {
 const TOPIC_IDS = TOPICS.map(t => t.id);
 
 function parseQuestion(body, opts, env) {
-  const keys = readKeys(opts, ['no', 'topic', 'marks', 'type'], env.warn);
+  const keys = readKeys(opts, ['no', 'topic', 'marks', 'type', 'mta'], env.warn);
+  // mta: the official key gives everyone the marks ("marks to all"); the options are kept, none is \correct
+  const mta = 'mta' in keys && keys.mta !== 'false';
   const no = Number(keys.no);
   if (!Number.isInteger(no) || no < 1) throw new Error('give the question number, as in \\begin{question}[no=7, topic=la, marks=1]');
   if (!keys.topic) throw new Error(`give the topic: topic= one of ${TOPIC_IDS.join(', ')}`);
@@ -318,6 +323,7 @@ function parseQuestion(body, opts, env) {
 
   let answer;
   if (type === 'nat') {
+    if (mta) throw new Error('mta (marks to all) is for a question with options');
     if (options) throw new Error('a numerical (nat) question has no options; give \\answer{...} instead');
     if (answerSrc == null) throw new Error('a numerical (nat) question needs \\answer{...}');
     const num = t => { const x = Number(t.replace(/[−–]/g, '-').replace(/\s+/g, '')); return t.trim() && Number.isFinite(x) ? x : NaN; };
@@ -335,9 +341,14 @@ function parseQuestion(body, opts, env) {
     if (answerSrc != null) throw new Error(`\\answer is only for numerical questions; in an ${type} question mark the right options with \\correct`);
     if (!options) throw new Error('the options are missing: add \\begin{options} ... \\end{options}, or \\answer{...} for a numerical question');
     if (options.length < 2 || options.length > 4) throw new Error(`there are ${options.length} options; give 2 to 4`);
-    if (!correct.length) throw new Error('no option is marked \\correct');
-    if (type === 'mcq' && correct.length > 1) throw new Error('an MCQ has exactly one \\correct option (for more, write type=msq)');
-    answer = type === 'mcq' ? correct[0] : correct;
+    if (mta) {
+      if (correct.length) throw new Error('a question with mta (marks to all) has no \\correct option: write \\option for each');
+      answer = null;
+    } else {
+      if (!correct.length) throw new Error('no option is marked \\correct (if the official key gives marks to all, add mta to the keys)');
+      if (type === 'mcq' && correct.length > 1) throw new Error('an MCQ has exactly one \\correct option (for more, write type=msq)');
+      answer = type === 'mcq' ? correct[0] : correct;
+    }
   }
 
   const marks = keys.marks ? Number(keys.marks) : 1;
@@ -346,7 +357,7 @@ function parseQuestion(body, opts, env) {
   if (!q) throw new Error('the question has no text');
   if (solSrc == null || !solSrc.trim()) env.warn('there is no solution');
 
-  return { no, topic: keys.topic, type, marks, q, ...(options ? { options } : {}), answer, solution: solSrc == null ? '' : texToHtml(solSrc, env) };
+  return { no, topic: keys.topic, type, marks, q, ...(options ? { options } : {}), answer, ...(mta ? { mta: true } : {}), solution: solSrc == null ? '' : texToHtml(solSrc, env) };
 }
 
 function commented(s, idx) {
@@ -448,6 +459,7 @@ export function parsePaper(source, { id, figBase = '' }) {
 
 // the answer as text: (B); (A), (C) and (D); 5; any number from 1.00 to 1.10
 export function answerText(q, letters = ['A', 'B', 'C', 'D']) {
+  if (q.mta) return 'marks to all';
   if (q.type === 'mcq') return `(${letters[q.answer]})`;
   if (q.type === 'msq') {
     const l = q.answer.map(k => `(${letters[k]})`);
