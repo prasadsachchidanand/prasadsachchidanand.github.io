@@ -50,6 +50,7 @@
       ['Qualifier exams', 'miscellaneous/qualifier-exams/'],
       ['Past exam papers', 'miscellaneous/exam-papers/', [
         ['GATE 2026', 'miscellaneous/exam-papers/gate-ma-2026/'],
+        ['GATE 2025', 'miscellaneous/exam-papers/gate-ma-2025/'],
         ['IIT JAM 2026', 'miscellaneous/exam-papers/jam-ma-2026/'],
       ]],
     ] },

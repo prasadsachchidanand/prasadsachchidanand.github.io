@@ -219,6 +219,11 @@ function convertText(s, env) {
           out += e === 'itemize' ? '<ul>' : `<ol${type ? ` type="${type}"` : ''}>`;
           continue;
         }
+        if (e === 'tabular' && name === 'begin') {
+          const spec = arg(g[1]), end = spec ? s.indexOf('\\end{tabular}', spec[1]) : -1;
+          if (end >= 0) { out += tabular(spec[0], s.slice(spec[1], end), env); i = end + '\\end{tabular}'.length; continue; }
+          warn('write \\begin{tabular}{columns} … \\end{tabular}');
+        }
         if (e === 'center' || e === 'quote') { i = g[1]; out += name === 'begin' ? `<div class="ep-${e}">` : '</div>'; continue; }
         if (e) { warn(`the environment ${e} is not converted for the web page`); out += escHTML(s.slice(i, g[1])); i = g[1]; continue; }
       } else if (name === 'item') {
@@ -241,6 +246,49 @@ function convertText(s, env) {
     out += escHTML(c); i++;
   }
   return out.replace(/(<(?:ul|ol)[^>]*>)\s*<\/li>/g, '$1');
+}
+
+// \begin{tabular}{c|cccc|c} … \end{tabular} → an HTML table. Columns l, c, r; | draws a line between
+// columns and \hline one between rows. Cells never wrap: on a narrow screen the table scrolls sideways
+// (a MathJax array would break its cells into pieces instead).
+function tabular(spec, body, env) {
+  const cols = [], bars = new Set();
+  for (const ch of spec.replace(/\s+/g, '')) {
+    if (ch === '|') bars.add(cols.length);
+    else if ('lcr'.includes(ch)) cols.push(ch);
+    else { env.warn(`tabular: only the column types l, c, r and | are converted, not ${ch}`); break; }
+  }
+  const rows = [[]];
+  let cell = '', depth = 0;
+  for (let i = 0; i < body.length; i++) {
+    const c = body[i];
+    if (c === '\\' && body[i + 1] === '\\' && !depth) {
+      rows.at(-1).push(cell); cell = ''; rows.push([]); i++;
+      const k = skipSpace(body, i + 1);
+      if (body[k] === '[') { const o = readOptional(body, k); if (o) i = o[1] - 1; }
+      continue;
+    }
+    if (c === '\\') { cell += c + (body[i + 1] || ''); i++; continue; }
+    if (c === '{') depth++;
+    else if (c === '}') depth--;
+    if (c === '&' && !depth) { rows.at(-1).push(cell); cell = ''; continue; }
+    cell += c;
+  }
+  rows.at(-1).push(cell);
+  const HLINE = /^\s*\\hline(?![a-zA-Z])\s*/, kept = [];
+  let line = false;
+  for (const r of rows) {
+    while (HLINE.test(r[0])) { r[0] = r[0].replace(HLINE, ''); line = true; }
+    if (r.length === 1 && !r[0].trim()) { if (line && kept.length) kept.at(-1).below = true; line = false; continue; }
+    if (r.length > cols.length) env.warn(`tabular: a row has ${r.length} cells but the table has ${cols.length} columns`);
+    kept.push({ cells: r, above: line }); line = false;
+  }
+  const html = kept.map(r => '<tr>' + cols.map((a, k) => {
+    const cls = [a === 'l' ? 'ep-al' : a === 'r' ? 'ep-ar' : '', bars.has(k) ? 'ep-bl' : '',
+      k === cols.length - 1 && bars.has(cols.length) ? 'ep-br' : '', r.above ? 'ep-bt' : '', r.below ? 'ep-bb' : ''].filter(Boolean).join(' ');
+    return `<td${cls ? ` class="${cls}"` : ''}>${convertText((r.cells[k] || '').replace(/\s+/g, ' ').trim(), env)}</td>`;
+  }).join('') + '</tr>').join('');
+  return `<div class="ep-table"><table>${html}</table></div>`;
 }
 
 // LaTeX (text with maths) → HTML. Paragraphs (blank lines) after the first go in <div class="ep-par">.
