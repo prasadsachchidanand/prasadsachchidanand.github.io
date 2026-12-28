@@ -371,12 +371,13 @@ function parseQuestion(body, opts, env) {
 
   let answer;
   if (type === 'nat') {
-    if (mta) throw new Error('mta (marks to all) is for a question with options');
     if (options) throw new Error('a numerical (nat) question has no options; give \\answer{...} instead');
-    if (answerSrc == null) throw new Error('a numerical (nat) question needs \\answer{...}');
+    if (mta && answerSrc != null) throw new Error('a numerical question with mta (marks to all) has no \\answer');
+    if (!mta && answerSrc == null) throw new Error('a numerical (nat) question needs \\answer{...} (if the official key gives marks to all, add mta to the keys)');
     const num = t => { const x = Number(t.replace(/[−–]/g, '-').replace(/\s+/g, '')); return t.trim() && Number.isFinite(x) ? x : NaN; };
-    const range = answerSrc.split(/\s+to\s+/);
-    if (range.length === 2) {
+    const range = mta ? [] : answerSrc.split(/\s+to\s+/);
+    if (mta) answer = null;
+    else if (range.length === 2) {
       const [min, max] = range.map(num);
       if (Number.isNaN(min) || Number.isNaN(max) || min > max) throw new Error(`\\answer{${answerSrc}} is not a range like \\answer{1.00 to 1.10}`);
       answer = min === max ? { value: min } : { min, max, range: range.map(t => t.trim()) };   // range: as written, e.g. 1.00

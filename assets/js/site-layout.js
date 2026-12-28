@@ -38,7 +38,8 @@
   // Dropdown under "Miscellaneous", in groups with a small heading; on wide screens the
   // groups marked col: 2 form a second column. An entry is [label, path] or
   // [label, path, children], where children are [label, path] (add 'new-tab' as a third entry
-  // to open it in a new tab; a path may also be a full https:// address). Children open in a
+  // to open it in a new tab, or { match: 'start of path' } to mark the child as the current page
+  // on every page whose address starts that way; a path may also be a full https:// address). Children open in a
   // small side menu on hover (wide screens) or with the arrow next to the entry (phones).
   // Pages not listed here are still reachable from the Miscellaneous page itself.
   const MISC_MENU = [
@@ -48,10 +49,10 @@
       ['Problem sheets', 'miscellaneous/daily-problems/sheets/'],
       ['Book solutions', 'miscellaneous/books/'],
       ['Qualifier exams', 'miscellaneous/qualifier-exams/'],
+      // one entry per exam (its section of the past-papers page), not per paper, so the menu stays short
       ['Past exam papers', 'miscellaneous/exam-papers/', [
-        ['GATE 2026', 'miscellaneous/exam-papers/gate-ma-2026/'],
-        ['GATE 2025', 'miscellaneous/exam-papers/gate-ma-2025/'],
-        ['IIT JAM 2026', 'miscellaneous/exam-papers/jam-ma-2026/'],
+        ['GATE', 'miscellaneous/exam-papers/#exam-GATE', { match: 'miscellaneous/exam-papers/gate-' }],
+        ['IIT JAM', 'miscellaneous/exam-papers/#exam-JAM', { match: 'miscellaneous/exam-papers/jam-' }],
       ]],
     ] },
     { heading: 'Linear algebra', col: 2, items: [
@@ -316,8 +317,11 @@
   // The menu entry whose path is the longest match for this page gets aria-current.
   function bestOf(items) {
     let best = null;
+    let len = -1;
     items.flatMap(it => [it].concat(it.children || [])).forEach(it => {
-      if (HERE.startsWith(ROOT + it.path) && (!best || it.path.length > best.path.length)) best = it;
+      for (const p of [it.path].concat(it.match || [])) {
+        if (HERE.startsWith(ROOT + p) && p.length > len) { best = it; len = p.length; }
+      }
     });
     return best;
   }
@@ -339,7 +343,7 @@
   function miscHtml() {
     const entry = ([title, path, children]) => ({
       title, path,
-      children: (children || []).map(([t, p, opt]) => ({ title: t, path: p, newTab: opt === 'new-tab' })),
+      children: (children || []).map(([t, p, opt]) => ({ title: t, path: p, newTab: opt === 'new-tab', match: opt && opt.match })),
     });
     const groups = MISC_MENU.map(g => ({ heading: g.heading, col: g.col || 1, items: g.items.map(entry) }));
     const best = bestOf(groups.flatMap(g => g.items));
@@ -593,6 +597,13 @@
       document.addEventListener('click', e => {
         if (!(e.target.closest && e.target.closest('.sl-dd'))) closeAll();
       });
+      // A link to a part of the page already open (GATE, IIT JAM on the past-papers page) only
+      // scrolls, so close the menu by hand
+      this.querySelectorAll('a[href*="#"]').forEach(a => a.addEventListener('click', () => {
+        if (a.href.split('#')[0] !== location.href.split('#')[0]) return;
+        closeAll();
+        if (menu.classList.contains('sl-open')) button.click();
+      }));
     }
   });
 
