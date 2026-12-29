@@ -309,6 +309,8 @@ for (const p of papers) {
 // One card per exam that opens and closes (closed at first; the menu's links #exam-GATE, #exam-JAM open
 // theirs), with a box for each paper: the year, its size, and links to the solutions and the mock test.
 const SUBJECT = { MA: 'Mathematics (MA)' };
+// exams with a mock test of random questions in their pattern (PATTERN in practice/practice.js)
+const RANDOM_MOCK = { GATE: '55 questions, 85 marks', JAM: '60 questions, 100 marks' };
 const groups = [...new Set(papers.map(p => p.paper.exam))];
 const list = groups.map(exam => {
   const ps = papers.filter(p => p.paper.exam === exam).map(p => p.paper);
@@ -323,7 +325,12 @@ const list = groups.map(exam => {
                 <i class="fas fa-chevron-down ep-exam-chev" aria-hidden="true"></i>
               </summary>
               <ul class="ep-years">
-${ps.map(p => `                <li>
+${RANDOM_MOCK[exam] ? `                <li class="ep-year-rand">
+                  <a class="ep-year" href="practice/?random=${exam.toLowerCase()}"><i class="fas fa-shuffle" aria-hidden="true"></i> Random questions</a>
+                  <span class="ep-year-info"><span>${RANDOM_MOCK[exam].replace(', ', '</span><span>')}</span><span>new questions each time</span></span>
+                  <a class="ep-year-mock" href="practice/?random=${exam.toLowerCase()}"><i class="fas fa-stopwatch" aria-hidden="true"></i> Random mock test</a>
+                </li>
+` : ''}${ps.map(p => `                <li>
                   <a class="ep-year" href="${p.id}/" aria-label="${escHTML(plain(p.title))}">${p.year}${same(p) ? ` <small>${escHTML(p.code)}</small>` : ''}</a>
                   <span class="ep-year-info"><span>${p.count} questions</span> <span>${p.marks} marks</span></span>
                   <a class="ep-year-sol" href="${p.id}/"><i class="fas fa-book-open" aria-hidden="true"></i> Solutions</a>

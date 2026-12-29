@@ -5,6 +5,11 @@
  * third of its marks; MSQ and NAT have no negative marks, and an MSQ needs exactly the correct options.
  * The questions come from ../questions.json, which build.mjs writes from the LaTeX papers. Results stay in
  * this browser. Adapted from the linear algebra practice page (../../linear-algebra-practice/).
+ *
+ * A mock test is a whole paper, or a new paper of random questions in the pattern of GATE or JAM (PATTERN).
+ * It starts with the instructions and runs as in the exam hall: the test fills the screen (full screen where
+ * the browser allows it), and leaving it (another tab, window or app, or out of full screen) is counted: two
+ * warnings, and the third time the answers are submitted.
  */
 const $ = id => document.getElementById(id);
 const LETTERS = ['A', 'B', 'C', 'D'];
@@ -16,6 +21,8 @@ const TYPE_HELP = {
 };
 let TOPICS = [], QUESTIONS = [], PAPERS = [], TOPIC = {}, PAPER = {};   // filled from questions.json by load()
 const STORE = 'exam-papers-results';
+const MOCKS = 'exam-papers-mocks';             // the questions of the random mock tests taken in this browser
+const MAX_LEAVES = 3;                          // leaving a mock test: two warnings, then the answers are submitted
 const MIN_PER_MARK = 1.8;                      // GATE: 180 minutes for 100 marks
 
 // ---------------------------------------------------------------- results kept in this browser
@@ -211,8 +218,210 @@ function startMock() {
   const p = PAPER[$('lp-mock-paper').value];
   if (!p) return;
   const qs = QUESTIONS.filter(q => q.paper === p.id).sort((a, b) => a.no - b.no);
-  begin(qs, { mode: 'test', negative: true, timed: true, minutes: p.minutes, paper: p.id });
+  intro(qs, { mode: 'test', negative: true, timed: true, minutes: p.minutes, paper: p.id, exam: true, title: `Mock test: ${p.title}` });
 }
+
+function startRandom(exam = randExam) {
+  const P = PATTERN[exam];
+  intro(randomPaper(exam), { mode: 'test', negative: true, timed: true, minutes: P.minutes, random: exam, exam: true,
+    title: `Mock test with random questions: ${examLabel(exam)} pattern` });
+}
+
+// ---------------------------------------------------------------- mock tests with random questions
+// The pattern of each exam, in the order of the paper: [marks, type, number of questions]. GATE (its
+// Mathematics part: 55 questions, 85 marks): about the average of the papers of 2022 to 2026, the years with
+// MSQ. JAM (60 questions, 100 marks), the same every year: Section A, 30 MCQ (10 of one mark, 20 of two);
+// Section B, 10 MSQ of two marks; Section C, 20 NAT (10 of one mark, 10 of two).
+const PATTERN = {
+  GATE: { minutes: 150, slots: [[1, 'mcq', 13], [1, 'msq', 3], [1, 'nat', 9], [2, 'mcq', 11], [2, 'msq', 10], [2, 'nat', 9]] },
+  JAM: { minutes: 180, slots: [[1, 'mcq', 10], [2, 'mcq', 20], [2, 'msq', 10], [1, 'nat', 10], [2, 'nat', 10]],
+    sections: [['A', 30, 'MCQ'], ['B', 10, 'MSQ'], ['C', 20, 'NAT']] },
+};
+const examPool = exam => QUESTIONS.filter(q => PAPER[q.paper] && PAPER[q.paper].exam === exam && q.topic !== 'ga');
+
+// { GATE: { n: random mock tests taken, used: { question id: the number of the last mock test it was in } } }
+let mocks = {};
+try { mocks = JSON.parse(localStorage.getItem(MOCKS)) || {}; } catch { mocks = {}; }
+
+// Fill the pattern with questions of the exam. Questions never met in a random mock test come first, then
+// those of older ones; the questions of the last two come last. Among those, the topic that is furthest
+// below its share of the past papers comes first, so the paper covers the syllabus as the exam does.
+function randomPaper(exam) {
+  const P = PATTERN[exam], pool = examPool(exam), hist = mocks[exam] || { n: 0, used: {} };
+  const total = P.slots.reduce((t, x) => t + x[2], 0);
+  const share = {}, have = {};
+  pool.forEach(q => { share[q.topic] = (share[q.topic] || 0) + 1; });
+  const tier = q => (!(q.id in hist.used) ? 0 : hist.n - hist.used[q.id] >= 2 ? 1 : 2);
+  const need = q => (have[q.topic] || 0) - (total * share[q.topic]) / pool.length;   // lower: needed more
+  const out = [];
+  P.slots.forEach(([marks, type, n], slot) => {
+    const cands = shuffle(pool.filter(q => q.marks === marks && q.type === type));
+    for (let k = 0; k < n && cands.length; k++) {
+      let best = 0;
+      cands.forEach((q, i) => {
+        const b = cands[best];
+        if (tier(q) < tier(b) || (tier(q) === tier(b) && need(q) < need(b))) best = i;
+      });
+      const [q] = cands.splice(best, 1);
+      have[q.topic] = (have[q.topic] || 0) + 1;
+      out.push({ q, slot });
+    }
+  });
+  // in the order of the paper; within a group, in the order of the syllabus
+  return out.sort((a, b) => a.slot - b.slot || TOPIC[a.q.topic].order - TOPIC[b.q.topic].order).map(x => x.q);
+}
+
+function rememberMock(exam, questions) {
+  const h = mocks[exam] || { n: 0, used: {} };
+  h.n += 1;
+  questions.forEach(q => { h.used[q.id] = h.n; });
+  mocks[exam] = h;
+  try { localStorage.setItem(MOCKS, JSON.stringify(mocks)); } catch { /* private window */ }
+}
+
+let randExam = 'GATE';
+const examLabel = e => (e === 'JAM' ? 'IIT JAM' : e);
+function renderRand() {
+  document.querySelectorAll('#lp-rand-exam button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.exam === randExam)));
+  const P = PATTERN[randExam], n = P.slots.reduce((t, x) => t + x[2], 0), marks = P.slots.reduce((t, x) => t + x[0] * x[2], 0);
+  const years = PAPERS.filter(p => p.exam === randExam).map(p => p.year);
+  const count = (m, t) => P.slots.filter(x => x[0] === m && x[1] === t).reduce((a, x) => a + x[2], 0);
+  const mix = m => ['mcq', 'msq', 'nat'].filter(t => count(m, t)).map(t => `${count(m, t)} ${TYPE_NAME[t]}`).join(', ');
+  $('lp-rand-help').textContent = `${n} questions, ${marks} marks, ${hours(P.minutes)}: ${P.slots.filter(x => x[0] === 1).reduce((a, x) => a + x[2], 0)} of one mark (${mix(1)}) and `
+    + `${P.slots.filter(x => x[0] === 2).reduce((a, x) => a + x[2], 0)} of two marks (${mix(2)}), from the ${examLabel(randExam)} papers of ${Math.min(...years)} to ${Math.max(...years)}`
+    + (randExam === 'GATE' ? ' (the Mathematics part of GATE, without General Aptitude).' : '.');
+}
+
+// ---------------------------------------------------------------- the instructions before a mock test
+let pending = null;   // { questions, opts } of the mock test whose instructions are shown
+
+// "Q.1–25" style ranges of the questions with each number of marks, and the numbers of MCQ, MSQ and NAT
+// (a question of a paper left out, because the official key gives marks to all, does not break a range)
+function paperFacts(questions, o) {
+  const nos = questions.map((q, i) => (o.paper ? q.no : i + 1)), have = new Set(nos);
+  const lo = Math.min(...nos), hi = Math.max(...nos);
+  const gone = [];
+  for (let n = lo; n <= hi; n++) if (!have.has(n)) gone.push(n);
+  const byMarks = {};
+  questions.forEach((q, i) => {
+    const r = (byMarks[q.marks] = byMarks[q.marks] || []), n = nos[i], last = r[r.length - 1];
+    const gap = last ? Array.from({ length: n - last[1] - 1 }, (_, k) => last[1] + 1 + k) : [];
+    if (last && gap.every(x => !have.has(x))) last[1] = n; else r.push([n, n]);
+  });
+  const word = m => (m === 1 ? 'one mark' : m === 2 ? 'two marks' : `${m} marks`);
+  const ranges = Object.keys(byMarks).sort().map(m => `${byMarks[m].map(([a, b]) => (a === b ? `Q.${a}` : `Q.${a}–${b}`)).join(' and ')} carry ${word(Number(m))}`);
+  const types = ['mcq', 'msq', 'nat'].map(t => [t, questions.filter(q => q.type === t).length]).filter(x => x[1]).map(([t, k]) => `${k} ${TYPE_NAME[t]}`);
+  const out = gone.length ? ` ${gone.map(n => `Q.${n}`).join(' and ')} ${gone.length === 1 ? 'is' : 'are'} left out: the official key gives marks to all for ${gone.length === 1 ? 'it' : 'them'}.` : '';
+  return { ranges: ranges.join('; '), types: types.join(', '), out };
+}
+
+function intro(questions, o) {
+  pending = { questions, opts: o };
+  const marks = questions.reduce((t, q) => t + q.marks, 0), f = paperFacts(questions, o);
+  // JAM: its sections, each with the marks of its questions
+  const P = o.random && PATTERN[o.random];
+  let layout = `${f.ranges} (${f.types}).${f.out}`;
+  if (P && P.sections) {
+    const slots = P.slots.map(x => x.slice()), each = m => (m === 1 ? 'one mark each' : m === 2 ? 'two marks each' : `${m} marks each`);
+    let at = 1;
+    layout = P.sections.map(([name, k, what]) => {
+      const parts = [];
+      for (let left = k; left > 0;) {
+        const sl = slots[0], take = Math.min(left, sl[2]);
+        parts.push([at, at + take - 1, sl[0]]);
+        at += take; left -= take; sl[2] -= take;
+        if (!sl[2]) slots.shift();
+      }
+      const q = (a, b) => `Q.${a}–${b}`;
+      return `Section ${name}, ${q(parts[0][0], parts[parts.length - 1][1])}: ${what}`
+        + (parts.length === 1 ? `, ${each(parts[0][2])}` : ` (${parts.map(([a, b, m]) => `${q(a, b)} ${each(m)}`).join(', ')})`);
+    }).join('. ') + '.';
+  }
+  const key = (k, t) => `<span><i class="lp-key" data-state="${k}"></i>${t}</span>`;
+  $('lp-intro-h').textContent = o.title;
+  $('lp-intro-body').innerHTML = `<ul class="lp-rules">
+    <li><b>${plural(questions.length, 'question')}, ${marks} marks, ${hours(o.minutes)}.</b> ${layout}
+      ${o.random ? ` The questions are from the ${examLabel(o.random)} papers of past years.` : ''}</li>
+    <li><b>Marking, as in GATE and JAM.</b> MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more
+      options are correct, and the marks need exactly the correct options. NAT: type a number. MSQ and NAT have no negative marks.</li>
+    <li><b>Answer in any order</b> and change your answers until you submit. The palette shows each question:
+      <span class="lp-legend">${key('new', 'not visited')}${key('seen', 'not answered')}${key('answered', 'answered')}${key('review', 'marked for review')}</span></li>
+    <li><b>As in the exam hall,</b> the test fills the screen (full screen where your browser allows it). Do not switch to another tab,
+      window or app, and do not leave full screen (for example with Esc): each time counts as leaving the test. You get two warnings;
+      the third time, your answers are submitted. The timer keeps running.</li>
+    <li>When the time is up, your answers are submitted. Then you see your marks, topic by topic, and the solution of every question.</li>
+  </ul>`;
+  $('lp-intro-ok').checked = false;
+  $('lp-begin').disabled = true;
+  $('lp-setup').hidden = true;
+  $('lp-result').hidden = true;
+  $('lp-quiz').hidden = true;
+  $('lp-intro').hidden = false;
+  $('lp-intro').scrollIntoView({ block: 'start' });
+}
+
+function beginExam() {
+  if (!pending) return;
+  const { questions, opts } = pending;
+  pending = null;
+  if (opts.random && !opts.again) rememberMock(opts.random, questions);
+  $('lp-intro').hidden = true;
+  enterExam();
+  begin(questions, opts);
+}
+
+// ---------------------------------------------------------------- the exam hall: full screen, and leaving it
+let away = false, grace = 0;
+const examLive = () => Boolean(session && session.exam && !session.done);
+const fullscreenEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+
+function askFullscreen() {
+  const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  grace = Date.now() + 1500;   // the switch to full screen may blur the window for a moment
+  if (!req) return;
+  try { const r = req.call(el, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch { /* not allowed here */ }
+}
+
+function enterExam() {
+  away = false;
+  document.documentElement.classList.add('lp-exam-on');
+  askFullscreen();
+}
+
+function exitExam() {
+  document.documentElement.classList.remove('lp-exam-on');
+  $('lp-away').hidden = true;
+  $('lp-quiz').removeAttribute('data-pal');
+  if (fullscreenEl()) {
+    const x = document.exitFullscreen || document.webkitExitFullscreen;
+    try { const r = x.call(document); if (r && r.catch) r.catch(() => {}); } catch { /* already out */ }
+  }
+}
+
+function leftTest() {
+  if (!examLive() || away || Date.now() < grace) return;
+  away = true;
+  session.leaves += 1;
+}
+
+function backToTest() {
+  if (!away) return;
+  away = false;
+  if (!examLive()) return;
+  if (session.leaves >= MAX_LEAVES) { finish('left'); return; }
+  const more = MAX_LEAVES - session.leaves;
+  $('lp-away-text').textContent = `You switched to another tab, window or app, or left full screen. This is warning ${session.leaves} of ${MAX_LEAVES - 1}: `
+    + `if you leave the test ${more === 1 ? 'once more' : `${more} more times`}, your answers are submitted. The timer has not stopped.`;
+  $('lp-away').hidden = false;
+  $('lp-away-back').focus();
+}
+
+document.addEventListener('visibilitychange', () => (document.hidden ? leftTest() : backToTest()));
+window.addEventListener('blur', leftTest);
+window.addEventListener('focus', backToTest);
+const fullscreenChanged = () => { if (!fullscreenEl() && examLive() && document.hasFocus()) { leftTest(); backToTest(); } };
+document.addEventListener('fullscreenchange', fullscreenChanged);
+document.addEventListener('webkitfullscreenchange', fullscreenChanged);
 
 // ---------------------------------------------------------------- a session
 let session = null;
@@ -222,7 +431,7 @@ function begin(questions, o) {
   if (session && session.timer) clearInterval(session.timer);
   const test = o.mode === 'test';
   session = {
-    mode: o.mode, opts: o, negative: test && o.negative, paper: o.paper || null,
+    mode: o.mode, opts: o, negative: test && o.negative, paper: o.paper || null, exam: Boolean(o.exam), leaves: 0,
     items: questions.map(q => ({ q, resp: q.type === 'msq' ? [] : q.type === 'nat' ? '' : null, review: false, seen: false, checked: false })),
     cur: 0, started: Date.now(), deadline: null, timer: null,
   };
@@ -232,12 +441,9 @@ function begin(questions, o) {
   $('lp-result').hidden = true;
   $('lp-quiz').hidden = false;
   $('lp-confirm').hidden = true;
-  $('lp-quiz-title').textContent = session.paper ? `Mock test: ${PAPER[session.paper].title}` : test ? 'Quiz' : 'Practice';
+  $('lp-quiz-title').textContent = o.title || (test ? 'Quiz' : 'Practice');
   $('lp-finish').innerHTML = test ? '<i class="fas fa-flag-checkered"></i> Submit' : '<i class="fas fa-flag-checkered"></i> Finish';
-  $('lp-legend').innerHTML = (test
-    ? [['answered', 'Answered'], ['seen', 'Not answered'], ['new', 'Not visited'], ['review', 'Marked for review']]
-    : [['right', 'Right'], ['wrong', 'Wrong'], ['answered', 'Answered, not checked'], ['seen', 'Not answered']])
-    .map(([k, t]) => `<span><i class="lp-key" data-state="${k}"></i>${t}</span>`).join('');
+  $('lp-quit').textContent = o.exam ? 'Leave the mock test (it will not be marked)' : 'Stop and choose other questions';
   $('lp-timer').hidden = !session.deadline;
   if (session.deadline) { tick(); session.timer = setInterval(tick, 1000); }
   window.addEventListener('beforeunload', guard);
@@ -250,7 +456,7 @@ function tick() {
   const el = $('lp-timer');
   el.textContent = `Time left ${clock(left)}`;
   el.dataset.low = left < 5 * 60000 ? '1' : '';
-  if (left <= 0) finish(true);
+  if (left <= 0) finish('time');
 }
 
 function stateOf(it) {
@@ -278,6 +484,12 @@ function renderPalette() {
     if (checked.length) text += ` · ${right} of ${checked.length} checked ${checked.length === 1 ? 'is' : 'are'} right`;
   }
   $('lp-progress').innerHTML = text;
+  // the legend, with how many questions are in each state
+  const k = st => s.items.filter(it => stateOf(it) === st).length;
+  $('lp-legend').innerHTML = (s.mode === 'test'
+    ? [['answered', 'Answered', k('answered')], ['seen', 'Not answered', k('seen')], ['new', 'Not visited', k('new')], ['review', 'Marked for review', s.items.filter(it => it.review).length]]
+    : [['right', 'Right'], ['wrong', 'Wrong'], ['answered', 'Answered, not checked'], ['seen', 'Not answered']])
+    .map(([st, t, c]) => `<span><i class="lp-key" data-state="${st}"></i>${t}${c == null ? '' : ` (${c})`}</span>`).join('');
 }
 
 function optionMark(q, k, chosen) {
@@ -322,8 +534,8 @@ function show(i) {
     <div class="lp-meta">
       <span class="lp-tag lp-tag-type" title="${esc(TYPE_HELP[q.type])}">${TYPE_NAME[q.type]}</span>
       <span class="lp-tag">${plural(q.marks, 'mark')}${s.negative && q.type === 'mcq' ? `, −${q.marks}/3 if wrong` : ''}</span>
-      <span class="lp-tag">${esc(TOPIC[q.topic].name)}</span>
-      ${s.paper ? '' : sourceHTML(q)}
+      ${s.exam ? '' : `<span class="lp-tag">${esc(TOPIC[q.topic].name)}</span>`}
+      ${s.paper || s.exam ? '' : sourceHTML(q)}
     </div>
     <div class="lp-q" data-id="${q.id}">${q.q}</div>
     <p class="lp-help">${TYPE_HELP[q.type]}</p>
@@ -353,6 +565,9 @@ function go(i) {
   if (i < 0 || i >= session.items.length) return;
   $('lp-confirm').hidden = true;
   show(i);
+  $('lp-quiz').removeAttribute('data-pal');
+  $('lp-pal-btn').setAttribute('aria-expanded', 'false');
+  if (session.exam) { $('lp-main').scrollTop = 0; return; }
   const top = $('lp-quiz').getBoundingClientRect().top;
   if (top < 0) $('lp-quiz').scrollIntoView({ block: 'start' });
 }
@@ -411,12 +626,14 @@ function ask(action) {
 }
 
 // ---------------------------------------------------------------- the result
-function finish(timeUp = false) {
+// why: 'time' (the time is up), 'left' (left a mock test too often), or nothing (submitted)
+function finish(why) {
   const s = session;
   if (!s || s.done) return;
   s.done = true;
   if (s.timer) clearInterval(s.timer);
   window.removeEventListener('beforeunload', guard);
+  if (s.exam) exitExam();
   const rows = s.items.map(it => { const r = grade(it); return { it, r, thirds: thirdsFor(it.q, r, s.negative) }; });
   rows.forEach(({ it, r }) => { if (r !== 'blank') record[it.q.id] = r === 'right' ? 1 : 0; });
   saveRecord();
@@ -427,8 +644,11 @@ function finish(timeUp = false) {
   const elapsed = Math.min(Date.now(), s.deadline || Infinity) - s.started;
   $('lp-quiz').hidden = true;
   $('lp-result').hidden = false;
-  $('lp-result-note').innerHTML = (timeUp ? '<b>Time is up</b>, so your answers were submitted. ' : '')
-    + (s.paper ? `Mock test: ${esc(PAPER[s.paper].title)}. ` : '')
+  $('lp-result-note').innerHTML = (why === 'time' ? '<b>Time is up</b>, so your answers were submitted. ' : '')
+    + (why === 'left' ? `<b>You left the test ${MAX_LEAVES} times</b>, so your answers were submitted. ` : '')
+    + (s.exam ? `${esc(s.opts.title)}. ` : '')
+    + (s.exam && s.leaves && why !== 'left' ? `You left the test ${s.leaves === 1 ? 'once' : `${s.leaves} times`}. ` : '')
+    + (s.opts.random ? 'Each question links to its paper. ' : '')
     + (s.mode === 'test'
       ? (s.negative ? 'Marked as in GATE and JAM: a wrong MCQ answer costs a third of its marks; MSQ and NAT have no negative marks.' : 'Marked without negative marks.')
       : 'Practice mode: each question counts its full marks if right, with no negative marks.');
@@ -456,6 +676,7 @@ function finish(timeUp = false) {
   $('lp-missed').hidden = !missed.length;
   $('lp-missed').innerHTML = `<i class="fas fa-rotate-right"></i> Practise the ${plural(missed.length, 'question')} I missed`;
   s.missed = missed;
+  $('lp-another').hidden = !s.opts.random;
 
   // every question with your answer and the solution
   $('lp-review').innerHTML = rows.map(({ it, r, thirds }, i) => {
@@ -486,7 +707,10 @@ function finish(timeUp = false) {
 function backToSetup() {
   if (session && session.timer) clearInterval(session.timer);
   window.removeEventListener('beforeunload', guard);
+  if (session && session.exam) { session.done = true; exitExam(); }
   session = null;
+  pending = null;
+  $('lp-intro').hidden = true;
   $('lp-quiz').hidden = true;
   $('lp-result').hidden = true;
   $('lp-setup').hidden = false;
@@ -517,7 +741,14 @@ function init() {
   renderPapers();
   renderTopics();
   updateStatus();
-  if (p.get('full') === '1' && ps.length) {
+  const r = (p.get('random') || '').toUpperCase();
+  if (PATTERN[r]) randExam = r;
+  renderRand();
+  if (PATTERN[r]) {
+    $('lp-rand-card').dataset.focus = '1';
+    $('lp-rand-card').scrollIntoView({ block: 'center' });
+    $('lp-rand').focus({ preventScroll: true });
+  } else if (p.get('full') === '1' && ps.length) {
     $('lp-mock-card').dataset.focus = '1';
     $('lp-mock-card').scrollIntoView({ block: 'center' });
     $('lp-mock').focus({ preventScroll: true });
@@ -557,6 +788,17 @@ function init() {
   $('lp-start').addEventListener('click', () => startFromSetup(readSetup()));
   $('lp-mock-paper').addEventListener('change', renderMock);
   $('lp-mock').addEventListener('click', startMock);
+  $('lp-rand-exam').addEventListener('click', e => { const b = e.target.closest('button[data-exam]'); if (b) { randExam = b.dataset.exam; renderRand(); } });
+  $('lp-rand').addEventListener('click', () => startRandom());
+  $('lp-intro-ok').addEventListener('change', e => { $('lp-begin').disabled = !e.target.checked; });
+  $('lp-begin').addEventListener('click', beginExam);
+  $('lp-intro-back').addEventListener('click', backToSetup);
+  $('lp-away-back').addEventListener('click', () => { $('lp-away').hidden = true; if (examLive() && !fullscreenEl()) askFullscreen(); });
+  $('lp-pal-btn').addEventListener('click', () => {
+    const open = $('lp-quiz').dataset.pal !== 'open';
+    if (open) $('lp-quiz').dataset.pal = 'open'; else $('lp-quiz').removeAttribute('data-pal');
+    $('lp-pal-btn').setAttribute('aria-expanded', String(open));
+  });
 
   $('lp-palette').addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (b) go(Number(b.dataset.i)); });
   $('lp-card').addEventListener('change', e => { if (e.target.name === 'lp-opt') readResponse(); });
@@ -581,13 +823,18 @@ function init() {
     renderButtons();
   });
   $('lp-finish').addEventListener('click', () => ask('finish'));
-  $('lp-done').addEventListener('click', () => finish(false));
-  $('lp-confirm-yes').addEventListener('click', () => ($('lp-confirm').dataset.action === 'quit' ? backToSetup() : finish(false)));
+  $('lp-done').addEventListener('click', () => finish());
+  $('lp-confirm-yes').addEventListener('click', () => ($('lp-confirm').dataset.action === 'quit' ? backToSetup() : finish()));
   $('lp-confirm-no').addEventListener('click', () => { $('lp-confirm').hidden = true; });
   $('lp-quit').addEventListener('click', () => (session.items.some(answered) ? ask('quit') : backToSetup()));
 
-  $('lp-missed').addEventListener('click', () => begin(shuffle(session.missed.slice()).sort((a, b) => a.marks - b.marks), { ...session.opts, mode: 'practice', paper: null }));
-  $('lp-again').addEventListener('click', () => begin(session.items.map(it => it.q), session.opts));
+  $('lp-missed').addEventListener('click', () => begin(shuffle(session.missed.slice()).sort((a, b) => a.marks - b.marks),
+    { ...session.opts, mode: 'practice', paper: null, exam: false, random: null, title: '' }));
+  $('lp-again').addEventListener('click', () => {
+    const qs = session.items.map(it => it.q);
+    if (session.exam) intro(qs, { ...session.opts, again: true }); else begin(qs, session.opts);
+  });
+  $('lp-another').addEventListener('click', () => startRandom(session.opts.random));
   $('lp-new').addEventListener('click', backToSetup);
   $('lp-review').addEventListener('toggle', e => {
     const sol = e.target.open && e.target.querySelector && e.target.querySelector('.lp-solution');

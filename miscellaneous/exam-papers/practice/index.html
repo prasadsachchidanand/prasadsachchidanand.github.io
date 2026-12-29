@@ -165,6 +165,60 @@
     #lp-mock-card { scroll-margin-top: 5rem; }
     #lp-mock-card[data-focus] { outline: 2px solid var(--tl-accent); outline-offset: 3px; }
     .lp-quiz-title { margin: 0 0 .6rem; font-size: 1.05rem; font-weight: 600; color: var(--tl-ink); }
+
+    /* a mock test with random questions; the instructions before a mock test */
+    #lp-rand-card, #lp-intro { scroll-margin-top: 5rem; }
+    #lp-rand-card[data-focus] { outline: 2px solid var(--tl-accent); outline-offset: 3px; }
+    .lp-rand-lead { margin: 0 0 1rem; line-height: 1.6; }
+    .lp-rules { margin: 0; padding-left: 1.2rem; line-height: 1.65; }
+    .lp-rules li + li { margin-top: .55rem; }
+    .lp-rules b { color: var(--tl-ink); }
+    .lp-rules .lp-legend { margin: .35rem 0 0; }
+    .lp-intro-ok { margin-top: 1.25rem; font-weight: 600; color: var(--tl-ink); }
+    .lp-pal-btn { display: none !important; }
+
+    /* a mock test as in the exam hall: the test takes the whole screen (full screen where the browser allows it),
+       with a bar on top, the question on the left and the palette on the right (on a phone, behind "Questions") */
+    html.lp-exam-on, html.lp-exam-on body { overflow: hidden; }
+    html.lp-exam-on #lp-quiz { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; margin: 0 !important; padding: 0;
+      border-radius: 0; box-shadow: none; background: var(--tl-card); }
+    html.lp-exam-on .lp-top { flex: none; padding: .55rem clamp(.75rem, 2.5vw, 1.5rem); background: #312e81; color: #e0e7ff; }
+    html.lp-exam-on .lp-quiz-title { margin: 0 0 .2rem; font-size: .95rem; color: #fff; }
+    html.lp-exam-on .lp-bar p, html.lp-exam-on .lp-bar b { color: #e0e7ff; font-size: .88rem; }
+    html.lp-exam-on .lp-timer { padding: .3rem .75rem; border-radius: .5rem; background: rgba(255, 255, 255, .14); color: #fff; font-size: 1.05rem; }
+    html.lp-exam-on .lp-timer[data-low="1"] { background: #b91c1c; color: #fff; }
+    html.lp-exam-on .lp-top .tl-btn { border-color: rgba(255, 255, 255, .4); background: transparent; color: #fff; }
+    html.lp-exam-on .lp-top #lp-finish { border-color: #fff; background: #fff; color: #312e81; font-weight: 700; }
+    html.lp-exam-on .lp-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 19rem; }
+    html.lp-exam-on .lp-main { grid-column: 1; grid-row: 1; overflow-y: auto; padding: 1.25rem clamp(.9rem, 3vw, 2.5rem) 0; }
+    html.lp-exam-on .lp-side { grid-column: 2; grid-row: 1; overflow-y: auto; padding: 1rem; border-left: 1px solid var(--tl-line); background: var(--tl-soft); }
+    html.lp-exam-on .lp-palette { margin-top: 0; }
+    html.lp-exam-on .lp-legend { flex-direction: column; gap: .4rem; margin-top: 1rem; font-size: .82rem; }
+    html.lp-exam-on #lp-card { margin-top: 0; padding-top: 0; border-top: 0; }
+    html.lp-exam-on .lp-actions { position: sticky; bottom: 0; z-index: 1; margin-top: 1.4rem; padding: .75rem 0; border-top: 1px solid var(--tl-line); background: var(--tl-card); }
+    html.lp-exam-on .lp-quitline { margin: .5rem 0 1.25rem; }
+    @media (max-width: 899px) {
+      html.lp-exam-on .lp-pal-btn { display: inline-flex !important; }
+      html.lp-exam-on .lp-body { grid-template-columns: minmax(0, 1fr); }
+      html.lp-exam-on .lp-side { position: absolute; top: 0; right: 0; bottom: 0; z-index: 2; width: min(20rem, 88vw); border-left: 1px solid var(--tl-line);
+        box-shadow: -8px 0 24px rgba(15, 23, 42, .18); transform: translateX(105%); visibility: hidden; transition: transform .2s, visibility .2s; }
+      html.lp-exam-on #lp-quiz[data-pal="open"] .lp-side { transform: none; visibility: visible; }
+      html.lp-exam-on .lp-bar { gap: .35rem .75rem; }
+    }
+    @media (max-width: 480px) {
+      html.lp-exam-on .lp-quiz-title { font-size: .85rem; }
+      html.lp-exam-on .lp-bar-right { gap: .4rem; width: 100%; }
+      html.lp-exam-on .lp-timer { margin-right: auto; padding: .25rem .6rem; font-size: 1rem; }
+      html.lp-exam-on .lp-pal-btn span { display: none; }
+      html.lp-exam-on .lp-top .tl-btn { padding: .35rem .65rem; }
+    }
+    /* "you left the test" */
+    .lp-away { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: 1rem;
+      background: rgba(15, 23, 42, .78); }
+    .lp-away[hidden] { display: none; }
+    .lp-away-box { max-width: 30rem; padding: 1.5rem; border-radius: .9rem; background: var(--tl-card); border-top: 5px solid var(--tl-err); }
+    .lp-away-box h2 { margin: 0 0 .6rem; font-size: 1.2rem; font-weight: 700; color: var(--tl-err); }
+    .lp-away-box p { margin: 0 0 1.1rem; line-height: 1.6; color: var(--tl-ink); }
   </style>
 
   <!-- MathJax 4: configure before loading -->
@@ -196,7 +250,8 @@
           <p class="tl-lead">
             Questions from past papers, topic by topic: multiple choice (MCQ), multiple select (MSQ) and numerical
             answer (NAT) questions, each with the official answer and a worked solution. Choose the papers, the topics
-            and how many questions you want, or take a whole paper as a timed mock test.
+            and how many questions you want, or take a timed mock test: random questions in the pattern of GATE or JAM,
+            or a whole past paper.
           </p>
 
           <div id="lp-setup">
@@ -262,6 +317,25 @@
               </div>
             </section>
 
+            <!-- a mock test of random questions in the pattern of the exam -->
+            <section class="tl-card" id="lp-rand-card" aria-labelledby="lp-rand-h">
+              <h2 class="tl-h2" id="lp-rand-h">Mock test with random questions</h2>
+              <p class="lp-rand-lead">A new paper each time, as in the exam: questions drawn at random from all the past
+                papers of the exam, with as many one- and two-mark MCQ, MSQ and NAT questions as the exam has, spread over
+                the syllabus. The questions of your last mock tests come last, so each new one is mostly different.</p>
+              <div class="lp-mockrow">
+                <div class="tl-field">
+                  <span class="tl-label" id="lp-rand-l">Exam</span>
+                  <div class="tl-seg" id="lp-rand-exam" role="group" aria-labelledby="lp-rand-l">
+                    <button type="button" data-exam="GATE" aria-pressed="true">GATE</button>
+                    <button type="button" data-exam="JAM" aria-pressed="false">IIT JAM</button>
+                  </div>
+                </div>
+                <button type="button" class="tl-primary" id="lp-rand"><i class="fas fa-shuffle"></i> Start a random mock test</button>
+              </div>
+              <p class="lp-mode-help" id="lp-rand-help"></p>
+            </section>
+
             <!-- or a whole paper -->
             <section class="tl-card" id="lp-mock-card" aria-labelledby="lp-mock-h">
               <h2 class="tl-h2" id="lp-mock-h">Or take a whole paper as a mock test</h2>
@@ -276,18 +350,37 @@
             </section>
           </div>
 
+          <!-- before a mock test: the instructions -->
+          <section class="tl-card lp-intro" id="lp-intro" style="margin-top: 2rem;" aria-labelledby="lp-intro-h" hidden>
+            <h2 class="tl-h2" id="lp-intro-h"></h2>
+            <p class="tl-muted" style="margin: 0 0 .8rem;">Read the instructions, as in the exam hall.</p>
+            <div id="lp-intro-body"></div>
+            <label class="tl-check lp-intro-ok"><input type="checkbox" id="lp-intro-ok"> I have read the instructions and I am ready to begin.</label>
+            <div class="lp-go">
+              <button type="button" class="tl-primary" id="lp-begin" disabled><i class="fas fa-expand"></i> Begin the test</button>
+              <button type="button" class="tl-btn" id="lp-intro-back"><i class="fas fa-arrow-left"></i> Back</button>
+            </div>
+          </section>
+
           <!-- 2. the questions, one at a time -->
           <section class="tl-card" id="lp-quiz" style="margin-top: 2rem;" aria-label="Questions" hidden>
-            <p class="lp-quiz-title" id="lp-quiz-title"></p>
-            <div class="lp-bar">
-              <p id="lp-progress"></p>
-              <div class="lp-bar-right">
-                <span class="lp-timer" id="lp-timer" role="timer" hidden></span>
-                <button type="button" class="tl-btn" id="lp-finish"></button>
+            <div class="lp-top">
+              <p class="lp-quiz-title" id="lp-quiz-title"></p>
+              <div class="lp-bar">
+                <p id="lp-progress"></p>
+                <div class="lp-bar-right">
+                  <span class="lp-timer" id="lp-timer" role="timer" hidden></span>
+                  <button type="button" class="tl-btn lp-pal-btn" id="lp-pal-btn" aria-controls="lp-side" aria-expanded="false" aria-label="Questions"><i class="fas fa-table-cells"></i><span> Questions</span></button>
+                  <button type="button" class="tl-btn" id="lp-finish"></button>
+                </div>
               </div>
             </div>
-            <nav class="lp-palette" id="lp-palette" aria-label="Go to a question"></nav>
-            <p class="lp-legend" id="lp-legend"></p>
+            <div class="lp-body">
+            <aside class="lp-side" id="lp-side" aria-label="Questions">
+              <nav class="lp-palette" id="lp-palette" aria-label="Go to a question"></nav>
+              <p class="lp-legend" id="lp-legend"></p>
+            </aside>
+            <div class="lp-main" id="lp-main">
             <div id="lp-card"></div>
             <div class="lp-confirm" id="lp-confirm" hidden>
               <p id="lp-confirm-text"></p>
@@ -309,7 +402,18 @@
               </div>
             </div>
             <p class="lp-quitline"><button type="button" class="lp-linkbtn" id="lp-quit">Stop and choose other questions</button></p>
+            </div>
+            </div>
           </section>
+
+          <!-- a mock test: shown when the reader leaves the test (another tab or app, or out of full screen) -->
+          <div class="lp-away" id="lp-away" role="alertdialog" aria-modal="true" aria-labelledby="lp-away-h" aria-describedby="lp-away-text" hidden>
+            <div class="lp-away-box">
+              <h2 id="lp-away-h"><i class="fas fa-triangle-exclamation"></i> You left the test</h2>
+              <p id="lp-away-text"></p>
+              <button type="button" class="tl-primary" id="lp-away-back"><i class="fas fa-expand"></i> Return to the test</button>
+            </div>
+          </div>
 
           <!-- 3. the result -->
           <section id="lp-result" aria-labelledby="lp-result-h" hidden>
@@ -321,6 +425,7 @@
               <p class="lp-advice" id="lp-advice"></p>
               <div class="lp-go">
                 <button type="button" class="tl-primary" id="lp-missed"></button>
+                <button type="button" class="tl-btn" id="lp-another" hidden><i class="fas fa-shuffle"></i> A new random mock test</button>
                 <button type="button" class="tl-btn" id="lp-again"><i class="fas fa-repeat"></i> Try these questions again</button>
                 <button type="button" class="tl-btn" id="lp-new"><i class="fas fa-list-check"></i> Choose new questions</button>
               </div>

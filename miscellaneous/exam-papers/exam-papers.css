@@ -68,6 +68,15 @@ html.dark .ep-exam[data-exam="JAM"] { --ep-c: #2dd4bf; --ep-soft: #042f2e; }
 .ep-year-sol { color: var(--ep-c); background: var(--ep-soft); }
 .ep-year-mock { border: 1px solid var(--tl-line); color: var(--tl-text); }
 .ep-year-sol:hover, .ep-year-mock:hover { outline: 1px solid var(--ep-c); }
+/* the mock test of random questions: a strip above the years */
+.ep-years .ep-year-rand { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; gap: .3rem 1rem;
+  border-style: dashed; border-top: 3px solid var(--ep-c); background: var(--ep-soft); }
+.ep-year-rand .ep-year { display: flex; align-items: center; gap: .45rem; font-size: 1.3rem; }
+.ep-year-rand .ep-year i { font-size: 1rem; color: var(--ep-c); }
+.ep-year-rand .ep-year-info { flex: 1 1 12rem; margin: 0; }
+.ep-year-rand .ep-year-info span { display: inline; }
+.ep-year-rand .ep-year-info span + span::before { content: " · "; }
+.ep-year-rand .ep-year-mock { border-color: var(--ep-c); background: var(--tl-card); color: var(--ep-c); }
 @media (max-width: 480px) {
   .ep-exam-meta { order: 3; flex-basis: 100%; margin-left: 0; }
   .ep-exam-chev { margin-left: auto; }

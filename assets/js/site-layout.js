@@ -432,7 +432,8 @@
   };
   const FOOTER_EXPLORE = [
     ['Research', 'research/'], ['Teaching', 'teaching/'], ['CV', 'resume/'],
-    ['Publications', 'publications/'], ['Daily problems', 'miscellaneous/daily-problems/'], ['Contact', 'contact/'],
+    ['Publications', 'publications/'], ['Daily problems', 'miscellaneous/daily-problems/'],
+    ['Past exam papers', 'miscellaneous/exam-papers/'], ['Contact', 'contact/'],
   ];
   const FOOTER_PROFILES = [
     ['Google Scholar', 'https://scholar.google.com/citations?user=i_GAF6kAAAAJ&hl=en'],
