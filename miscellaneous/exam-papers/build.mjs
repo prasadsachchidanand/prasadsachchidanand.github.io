@@ -67,8 +67,10 @@ if (CHECK_ONLY) process.exit(0);
 // newest first within each exam, the exams in the order of EXAMS
 const EXAM_ORDER = Object.keys(EXAMS);
 const rank = e => (EXAM_ORDER.includes(e) ? EXAM_ORDER.indexOf(e) : EXAM_ORDER.length);
-papers.sort((a, b) => rank(a.paper.exam) - rank(b.paper.exam) || b.paper.year - a.paper.year || a.paper.code.localeCompare(b.paper.code));
-const shortName = p => `${p.examName} ${p.year}${p.code ? ` ${p.code}` : ''}`;
+// within an exam: the past papers, newest first, then the practice papers written for the site (mock=1, 2, ...)
+papers.sort((a, b) => rank(a.paper.exam) - rank(b.paper.exam) || Boolean(a.paper.mock) - Boolean(b.paper.mock)
+  || a.paper.mock - b.paper.mock || b.paper.year - a.paper.year || a.paper.code.localeCompare(b.paper.code));
+const shortName = p => (p.mock ? `${p.examName} Mock ${p.mock}` : `${p.examName} ${p.year}${p.code ? ` ${p.code}` : ''}`);
 
 // ---------------------------------------------------------------- questions.json, for the practice page
 const used = new Set(papers.flatMap(p => p.questions.map(q => q.topic)));
@@ -79,7 +81,7 @@ const data = {
   papers: papers.map(({ paper: p, questions: qs }) => {
     const kept = qs.filter(q => !q.mta);
     return {
-      id: p.id, exam: p.exam, examName: p.examName, year: p.year, code: p.code, short: shortName(p),
+      id: p.id, exam: p.exam, examName: p.examName, year: p.year, mock: p.mock, code: p.code, short: shortName(p),
       title: plain(p.title), minutes: p.minutes, marks: kept.reduce((t, q) => t + q.marks, 0), count: kept.length,
     };
   }),
@@ -181,11 +183,15 @@ function paperPage({ paper: p, sections, questions }) {
     return { ...s, qs: questions.filter(q => q.no >= s.first && q.no < last) };
   });
   if (!bySection.length) bySection.push({ title: '', qs: questions });
-  const keywords = [name, `${p.examName} ${p.year} solutions`, `${p.examName} ${p.year} answer key`, `${p.examName} mathematics previous year questions`,
+  const keywords = [name, ...(p.mock
+    ? [`${p.examName} mathematics mock test`, `${p.examName} MA practice paper`, `${p.examName} mathematics practice questions with solutions`]
+    : [`${p.examName} ${p.year} solutions`, `${p.examName} ${p.year} answer key`, `${p.examName} mathematics previous year questions`]),
     ...topics.filter(t => t.id !== 'ga').map(t => `${p.examName} ${t.name.toLowerCase()}`)].join(', ');
   return head({
     title: `${title}: Questions, Answers and Solutions`,
-    description: `All ${p.count} questions of ${title} with the official answers and a worked solution to each, sorted by topic. Practise them topic by topic or take the paper as a timed mock test.`,
+    description: p.mock
+      ? `${title}: a practice paper in the ${p.examName} pattern with ${p.count} new questions, each with its answer and a worked solution. Take it as a timed mock test or read it question by question.`
+      : `All ${p.count} questions of ${title} with the official answers and a worked solution to each, sorted by topic. Practise them topic by topic or take the paper as a timed mock test.`,
     path, up: '../../../', keywords,
   }) + `
 <body style="background: #edf2f7;">
@@ -203,8 +209,8 @@ function paperPage({ paper: p, sections, questions }) {
           <p class="tl-lead ep-about" id="ep-about">${p.about}</p>
           <div class="ep-go">
             <a class="tl-primary" href="../practice/?paper=${p.id}&amp;full=1"><i class="fas fa-stopwatch"></i> Mock test</a>
-            <a class="tl-btn" href="../practice/?paper=${p.id}"><i class="fas fa-list-check"></i> Practise by topic</a>
-          </div>
+${p.mock ? '' : `            <a class="tl-btn" href="../practice/?paper=${p.id}"><i class="fas fa-list-check"></i> Practise by topic</a>
+`}          </div>
 
           <div class="ep-paper" id="ep-paper" data-paper="${p.id}">
             <aside class="ep-side" id="ep-side" aria-label="Questions of the paper">
@@ -280,7 +286,7 @@ ${s.qs.map(q => questionHTML(q, negative)).join('\n')}
 
               <p class="tl-note ep-note">
             ${negative ? 'MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more options are correct, and the marks need exactly the correct options; no negative marks. NAT: the answer is a number; no negative marks.' : ''}
-            The answers are those of the official answer key. If you find a mistake in a solution, please write a comment under the question or
+            ${p.mock ? 'The questions, answers and solutions of this practice paper are written for this site; it is not an official paper.' : 'The answers are those of the official answer key.'} If you find a mistake in a solution, please write a comment under the question or
             <a class="tl-link" href="/contact/">let me know</a>. More papers: <a class="tl-link" href="../">past exam papers</a>.
               </p>
             </div>
@@ -311,30 +317,36 @@ const SUBJECT = { MA: 'Mathematics (MA)' };
 // exams with a mock test of random questions in their pattern (PATTERN in practice/practice.js)
 const RANDOM_MOCK = { GATE: '55 questions, 85 marks', JAM: '60 questions, 100 marks' };
 const groups = [...new Set(papers.map(p => p.paper.exam))];
+const tile = (p, label) => `                <li${p.mock ? ' class="ep-year-mockp"' : ''}>
+                  <a class="ep-year" href="${p.id}/" aria-label="${escHTML(plain(p.title))}">${label}</a>
+                  <span class="ep-year-info"><span>${p.count} questions</span> <span>${p.marks} marks</span></span>
+                  <a class="ep-year-sol" href="${p.id}/"><i class="fas fa-book-open" aria-hidden="true"></i> Solutions</a>
+                  <a class="ep-year-mock" href="practice/?paper=${p.id}&amp;full=1"><i class="fas fa-stopwatch" aria-hidden="true"></i> Mock test</a>
+                </li>`;
 const list = groups.map(exam => {
-  const ps = papers.filter(p => p.paper.exam === exam).map(p => p.paper);
+  const all = papers.filter(p => p.paper.exam === exam).map(p => p.paper);
+  const ps = all.filter(p => !p.mock), mocks = all.filter(p => p.mock);   // past papers; practice papers written for the site
   const years = ps.map(p => p.year);
-  const codes = [...new Set(ps.map(p => p.code))];
+  const codes = [...new Set(all.map(p => p.code))];
   const same = p => ps.filter(x => x.year === p.year).length > 1;   // two papers in a year (e.g. NET June, December)
+  const meta = [ps.length ? `${plural(ps.length, 'paper')} · ${Math.min(...years)}–${Math.max(...years)}` : '', mocks.length ? plural(mocks.length, 'practice paper') : '']
+    .filter(Boolean).join(' · ');
   return `
             <details class="ep-exam" id="exam-${exam}" data-exam="${exam}">
               <summary>
                 <h2 class="ep-exam-name">${escHTML(EXAMS[exam] || exam)} <small>${codes.map(c => SUBJECT[c] || c).join(', ')}</small></h2>
-                <span class="ep-exam-meta">${plural(ps.length, 'paper')} · ${Math.min(...years)}–${Math.max(...years)}</span>
+                <span class="ep-exam-meta">${meta}</span>
                 <i class="fas fa-chevron-down ep-exam-chev" aria-hidden="true"></i>
               </summary>
               <ul class="ep-years">
 ${RANDOM_MOCK[exam] ? `                <li class="ep-year-rand">
                   <a class="ep-year" href="practice/?random=${exam.toLowerCase()}"><i class="fas fa-shuffle" aria-hidden="true"></i> Random questions</a>
-                  <span class="ep-year-info"><span>${RANDOM_MOCK[exam].replace(', ', '</span><span>')}</span><span>new questions each time</span></span>
+                  <span class="ep-year-info"><span>${RANDOM_MOCK[exam].replace(', ', '</span><span>')}</span></span>
                   <a class="ep-year-mock" href="practice/?random=${exam.toLowerCase()}"><i class="fas fa-stopwatch" aria-hidden="true"></i> Random mock test</a>
                 </li>
-` : ''}${ps.map(p => `                <li>
-                  <a class="ep-year" href="${p.id}/" aria-label="${escHTML(plain(p.title))}">${p.year}${same(p) ? ` <small>${escHTML(p.code)}</small>` : ''}</a>
-                  <span class="ep-year-info"><span>${p.count} questions</span> <span>${p.marks} marks</span></span>
-                  <a class="ep-year-sol" href="${p.id}/"><i class="fas fa-book-open" aria-hidden="true"></i> Solutions</a>
-                  <a class="ep-year-mock" href="practice/?paper=${p.id}&amp;full=1"><i class="fas fa-stopwatch" aria-hidden="true"></i> Mock test</a>
-                </li>`).join('\n')}
+` : ''}${ps.map(p => tile(p, `${p.year}${same(p) ? ` <small>${escHTML(p.code)}</small>` : ''}`)).join('\n')}${mocks.length ? `
+                <li class="ep-years-head"><b>Practice papers</b></li>
+${mocks.map(p => tile(p, `Mock ${p.mock}`)).join('\n')}` : ''}
               </ul>
             </details>`;
 }).join('\n');

@@ -120,11 +120,13 @@ function typeset(el) {
 // ---------------------------------------------------------------- setup
 const setup = { papers: new Set(), topics: new Set(), types: new Set(['mcq', 'msq', 'nat']), mode: 'practice' };
 const inPapers = q => setup.papers.has(q.paper);
+// the practice papers written for the site (mock=N) are only for mock tests, so practice and quizzes leave them out
+let PRACTICE_PAPERS = [], PRACTICE_QS = [];   // set by load()
 
 function renderPapers() {
-  const exams = [...new Set(PAPERS.map(p => p.exam))];
+  const exams = [...new Set(PRACTICE_PAPERS.map(p => p.exam))];
   $('lp-papers').innerHTML = exams.map(e => {
-    const ps = PAPERS.filter(p => p.exam === e);
+    const ps = PRACTICE_PAPERS.filter(p => p.exam === e);
     return `<div class="lp-exam"><span class="lp-exam-name">${esc(ps[0].examName)}</span><div class="tl-chips">${ps.map(p =>
       `<button type="button" class="tl-chip" data-paper="${p.id}" aria-pressed="${setup.papers.has(p.id)}" title="${esc(p.title)}">${esc(p.year + (p.code ? ` ${p.code}` : ''))}<small>${p.count}</small></button>`).join('')}</div></div>`;
   }).join('');
@@ -147,15 +149,15 @@ function renderTopics() {
 }
 
 function renderRecord(asking = false) {
-  const tried = QUESTIONS.filter(x => x.id in record).length;
-  const right = QUESTIONS.filter(x => record[x.id] === 1).length;
+  const tried = PRACTICE_QS.filter(x => x.id in record).length;
+  const right = PRACTICE_QS.filter(x => record[x.id] === 1).length;
   const el = $('lp-record');
   if (!tried) {
-    el.textContent = `${plural(QUESTIONS.length, 'question')} from ${plural(PAPERS.length, 'paper')}. Your results are kept in this browser, so the bars show which topics need more work.`;
+    el.textContent = `${plural(PRACTICE_QS.length, 'question')} from ${plural(PRACTICE_PAPERS.length, 'paper')}. Your results are kept in this browser, so the bars show which topics need more work.`;
   } else if (asking) {
     el.innerHTML = `Forget all your results on this page? <button type="button" class="tl-btn" data-forget="yes">Yes, forget them</button> <button type="button" class="tl-btn" data-forget="no">Keep them</button>`;
   } else {
-    el.innerHTML = `You have got <b>${right}</b> of the ${QUESTIONS.length} questions right so far (your latest attempt at each, kept in this browser). <button type="button" class="lp-linkbtn" data-forget="ask">Forget my results</button>`;
+    el.innerHTML = `You have got <b>${right}</b> of the ${PRACTICE_QS.length} questions right so far (your latest attempt at each, kept in this browser). <button type="button" class="lp-linkbtn" data-forget="ask">Forget my results</button>`;
   }
 }
 
@@ -237,7 +239,8 @@ const PATTERN = {
   JAM: { minutes: 180, slots: [[1, 'mcq', 10], [2, 'mcq', 20], [2, 'msq', 10], [1, 'nat', 10], [2, 'nat', 10]],
     sections: [['A', 30, 'MCQ'], ['B', 10, 'MSQ'], ['C', 20, 'NAT']] },
 };
-const examPool = exam => QUESTIONS.filter(q => PAPER[q.paper] && PAPER[q.paper].exam === exam && q.topic !== 'ga');
+// only the past papers (not the practice papers written for the site), without General Aptitude
+const examPool = exam => QUESTIONS.filter(q => PAPER[q.paper] && PAPER[q.paper].exam === exam && !PAPER[q.paper].mock && q.topic !== 'ga');
 
 // { GATE: { n: random mock tests taken, used: { question id: the number of the last mock test it was in } } }
 let mocks = {};
@@ -284,7 +287,7 @@ const examLabel = e => (e === 'JAM' ? 'IIT JAM' : e);
 function renderRand() {
   document.querySelectorAll('#lp-rand-exam button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.exam === randExam)));
   const P = PATTERN[randExam], n = P.slots.reduce((t, x) => t + x[2], 0), marks = P.slots.reduce((t, x) => t + x[0] * x[2], 0);
-  const years = PAPERS.filter(p => p.exam === randExam).map(p => p.year);
+  const years = PAPERS.filter(p => p.exam === randExam && !p.mock).map(p => p.year);
   const count = (m, t) => P.slots.filter(x => x[0] === m && x[1] === t).reduce((a, x) => a + x[2], 0);
   const mix = m => ['mcq', 'msq', 'nat'].filter(t => count(m, t)).map(t => `${count(m, t)} ${TYPE_NAME[t]}`).join(', ');
   $('lp-rand-help').textContent = `${n} questions, ${marks} marks, ${hours(P.minutes)}: ${P.slots.filter(x => x[0] === 1).reduce((a, x) => a + x[2], 0)} of one mark (${mix(1)}) and `
@@ -721,13 +724,14 @@ function backToSetup() {
 
 // ---------------------------------------------------------------- wiring
 function init() {
-  setup.papers = new Set(PAPERS.map(p => p.id));
+  setup.papers = new Set(PRACTICE_PAPERS.map(p => p.id));
   setup.topics = new Set(TOPICS.filter(t => t.id !== 'ga').map(t => t.id));   // General Aptitude only when asked for
   // a link may preselect: ?paper=gate-ma-2026&topics=la,ra&types=mcq,nat&n=10&mode=test, or ?paper=gate-ma-2026&full=1
   const p = new URLSearchParams(location.search);
   const listed = (key, valid) => (p.get(key) || '').split(',').filter(v => valid.includes(v));
   const ps = listed('paper', PAPERS.map(x => x.id));
-  if (ps.length) setup.papers = new Set(ps);
+  const pps = ps.filter(id => PRACTICE_PAPERS.some(x => x.id === id));
+  if (pps.length) setup.papers = new Set(pps);
   const t = listed('topics', TOPICS.map(x => x.id));
   if (t.length) setup.topics = new Set(t);
   const ty = listed('types', ['mcq', 'msq', 'nat']);
@@ -856,6 +860,8 @@ async function load() {
   QUESTIONS = data.questions.map(q => (q.type === 'msq' ? { ...q, answer: q.answer.slice().sort((a, b) => a - b) } : q));
   PAPERS = data.papers;
   PAPER = Object.fromEntries(PAPERS.map(p => [p.id, p]));
+  PRACTICE_PAPERS = PAPERS.filter(p => !p.mock);
+  PRACTICE_QS = QUESTIONS.filter(q => !PAPER[q.paper].mock);
   TOPICS = data.topics.filter(t => QUESTIONS.some(q => q.topic === t.id));
   TOPIC = Object.fromEntries(TOPICS.map((t, i) => [t.id, { ...t, order: i }]));
   return true;

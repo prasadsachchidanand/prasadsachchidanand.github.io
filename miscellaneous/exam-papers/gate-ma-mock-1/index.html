@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CVGSV7Y2CE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-CVGSV7Y2CE');
+  </script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GATE Mock Paper 1: Mathematics (MA): Questions, Answers and Solutions - Sachchidanand Prasad</title>
+  <link rel="canonical" href="https://prasadsachchidanand.github.io/miscellaneous/exam-papers/gate-ma-mock-1/" />
+  <meta name="description" content="GATE Mock Paper 1: Mathematics (MA): a practice paper in the GATE pattern with 55 new questions, each with its answer and a worked solution. Take it as a timed mock test or read it question by question.">
+  <meta name="keywords" content="GATE Mock 1, GATE mathematics mock test, GATE MA practice paper, GATE mathematics practice questions with solutions, GATE calculus, GATE linear algebra, GATE real analysis, GATE complex analysis, GATE ordinary differential equations, GATE algebra, GATE functional analysis, GATE numerical analysis, GATE partial differential equations, GATE topology, GATE linear programming">
+  <link rel="icon" type="image/png" href="../../../assets/img/favicon.png" />
+  <link rel="stylesheet" href="../../../assets/style.css">
+  <link rel="stylesheet" href="../../../assets/tools.css">
+  <link rel="stylesheet" href="../../../miscellaneous/exam-papers/exam-papers.css?v=53cc16c7">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- MathJax 4: configure before loading -->
+  <script>
+    MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+      // MathJax 4: long displayed formulas are broken into lines on narrow screens
+      output: { displayOverflow: 'linebreak', linebreaks: { inline: true } },
+      // paper.js typesets each question when it is shown, and each solution when it is opened, so that
+      // every formula is fitted to the width it is shown at
+      startup: { typeset: false }
+    };
+    // the questions stay hidden until paper.js has picked the one to show; if it cannot load, all are shown
+    document.documentElement.classList.add('ep-wait');
+    setTimeout(() => document.documentElement.classList.remove('ep-wait'), 10000);
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+
+  <!-- Shared header and footer (edit assets/js/site-layout.js) -->
+  <script src="../../../assets/js/site-layout.js?v=2"></script>
+</head>
+
+<body style="background: #edf2f7;">
+  <div class="flex flex-col h-screen">
+    <site-header><nav class="sl-static"><a href="/">Home</a> <a href="/research/">Research</a> <a href="/teaching/">Teaching</a> <a href="/resume/">CV</a> <a href="/publications/">Publications</a> <a href="/miscellaneous/">Miscellaneous</a> <a href="/contact/">Contact</a></nav></site-header>
+
+    <main class="tl text-gray-600 body-font">
+      <div class="container px-5 py-24 mx-auto">
+        <div class="tl-wrap">
+          <p class="ep-crumbs"><a class="tl-link" href="../">Past exam papers</a> <span aria-hidden="true">›</span> GATE Mock 1</p>
+          <div class="flex flex-col items-center text-center justify-center">
+            <h1 class="text-gray-900 text-3xl title-font font-medium">GATE Mock Paper 1: Mathematics (MA)</h1>
+            <div class="w-24 h-1 bg-indigo-500 rounded mt-2 mb-4" aria-hidden="true"></div>
+          </div>
+          <p class="tl-lead ep-about" id="ep-about">A practice paper in the pattern of the Mathematics part of GATE MA, with new questions written for this site; it is not an official paper. It has 55 questions for 85 marks, to be done in two and a half hours, the pace of the exam. Q.1–25 carry one mark and Q.26–55 two marks. As in GATE, a wrong answer to a multiple choice question (MCQ) costs a third of its marks; multiple select (MSQ) and numerical answer (NAT) questions have no negative marks, and an MSQ gets its marks only when exactly the correct options are chosen. The questions cover the GATE syllabus in about the proportions of recent papers. Every answer has been checked, and the computations also by computer; if you find a mistake, please write a comment under the question.</p>
+          <div class="ep-go">
+            <a class="tl-primary" href="../practice/?paper=gate-ma-mock-1&amp;full=1"><i class="fas fa-stopwatch"></i> Mock test</a>
+          </div>
+
+          <div class="ep-paper" id="ep-paper" data-paper="gate-ma-mock-1">
+            <aside class="ep-side" id="ep-side" aria-label="Questions of the paper">
+              <div class="ep-side-top">
+                <label class="tl-label" for="ep-topic">Topic</label>
+                <select id="ep-topic">
+                  <option value="">All topics (55)</option>
+                  <option value="calc">Calculus (6)</option>
+                  <option value="la">Linear Algebra (6)</option>
+                  <option value="ra">Real Analysis (6)</option>
+                  <option value="ca">Complex Analysis (5)</option>
+                  <option value="ode">Ordinary Differential Equations (5)</option>
+                  <option value="alg">Algebra (6)</option>
+                  <option value="fa">Functional Analysis (5)</option>
+                  <option value="num">Numerical Analysis (5)</option>
+                  <option value="pde">Partial Differential Equations (4)</option>
+                  <option value="top">Topology (4)</option>
+                  <option value="lp">Linear Programming (3)</option>
+                </select>
+              </div>
+              <nav class="ep-list" id="ep-list" aria-label="Go to a question">
+                <div class="ep-list-group">
+                  <p class="ep-list-sec">Questions of one mark</p>
+                  <a href="#q1" data-id="q1" data-topic="la" title="Q.1: Linear Algebra, MCQ"><b>Q.1</b><span>Linear Algebra</span></a>
+                  <a href="#q2" data-id="q2" data-topic="calc" title="Q.2: Calculus, MCQ"><b>Q.2</b><span>Calculus</span></a>
+                  <a href="#q3" data-id="q3" data-topic="ra" title="Q.3: Real Analysis, MCQ"><b>Q.3</b><span>Real Analysis</span></a>
+                  <a href="#q4" data-id="q4" data-topic="ra" title="Q.4: Real Analysis, MCQ"><b>Q.4</b><span>Real Analysis</span></a>
+                  <a href="#q5" data-id="q5" data-topic="ca" title="Q.5: Complex Analysis, MCQ"><b>Q.5</b><span>Complex Analysis</span></a>
+                  <a href="#q6" data-id="q6" data-topic="ode" title="Q.6: Ordinary Differential Equations, MCQ"><b>Q.6</b><span>ODE</span></a>
+                  <a href="#q7" data-id="q7" data-topic="alg" title="Q.7: Algebra, MCQ"><b>Q.7</b><span>Algebra</span></a>
+                  <a href="#q8" data-id="q8" data-topic="alg" title="Q.8: Algebra, MCQ"><b>Q.8</b><span>Algebra</span></a>
+                  <a href="#q9" data-id="q9" data-topic="fa" title="Q.9: Functional Analysis, MCQ"><b>Q.9</b><span>Functional Analysis</span></a>
+                  <a href="#q10" data-id="q10" data-topic="num" title="Q.10: Numerical Analysis, MCQ"><b>Q.10</b><span>Numerical Analysis</span></a>
+                  <a href="#q11" data-id="q11" data-topic="pde" title="Q.11: Partial Differential Equations, MCQ"><b>Q.11</b><span>PDE</span></a>
+                  <a href="#q12" data-id="q12" data-topic="top" title="Q.12: Topology, MCQ"><b>Q.12</b><span>Topology</span></a>
+                  <a href="#q13" data-id="q13" data-topic="lp" title="Q.13: Linear Programming, MCQ"><b>Q.13</b><span>Linear Programming</span></a>
+                  <a href="#q14" data-id="q14" data-topic="la" title="Q.14: Linear Algebra, MSQ"><b>Q.14</b><span>Linear Algebra</span></a>
+                  <a href="#q15" data-id="q15" data-topic="ra" title="Q.15: Real Analysis, MSQ"><b>Q.15</b><span>Real Analysis</span></a>
+                  <a href="#q16" data-id="q16" data-topic="top" title="Q.16: Topology, MSQ"><b>Q.16</b><span>Topology</span></a>
+                  <a href="#q17" data-id="q17" data-topic="la" title="Q.17: Linear Algebra, NAT"><b>Q.17</b><span>Linear Algebra</span></a>
+                  <a href="#q18" data-id="q18" data-topic="calc" title="Q.18: Calculus, NAT"><b>Q.18</b><span>Calculus</span></a>
+                  <a href="#q19" data-id="q19" data-topic="calc" title="Q.19: Calculus, NAT"><b>Q.19</b><span>Calculus</span></a>
+                  <a href="#q20" data-id="q20" data-topic="ca" title="Q.20: Complex Analysis, NAT"><b>Q.20</b><span>Complex Analysis</span></a>
+                  <a href="#q21" data-id="q21" data-topic="ode" title="Q.21: Ordinary Differential Equations, NAT"><b>Q.21</b><span>ODE</span></a>
+                  <a href="#q22" data-id="q22" data-topic="alg" title="Q.22: Algebra, NAT"><b>Q.22</b><span>Algebra</span></a>
+                  <a href="#q23" data-id="q23" data-topic="fa" title="Q.23: Functional Analysis, NAT"><b>Q.23</b><span>Functional Analysis</span></a>
+                  <a href="#q24" data-id="q24" data-topic="num" title="Q.24: Numerical Analysis, NAT"><b>Q.24</b><span>Numerical Analysis</span></a>
+                  <a href="#q25" data-id="q25" data-topic="pde" title="Q.25: Partial Differential Equations, NAT"><b>Q.25</b><span>PDE</span></a>
+                </div>
+                <div class="ep-list-group">
+                  <p class="ep-list-sec">Questions of two marks</p>
+                  <a href="#q26" data-id="q26" data-topic="la" title="Q.26: Linear Algebra, MCQ"><b>Q.26</b><span>Linear Algebra</span></a>
+                  <a href="#q27" data-id="q27" data-topic="calc" title="Q.27: Calculus, MCQ"><b>Q.27</b><span>Calculus</span></a>
+                  <a href="#q28" data-id="q28" data-topic="ra" title="Q.28: Real Analysis, MCQ"><b>Q.28</b><span>Real Analysis</span></a>
+                  <a href="#q29" data-id="q29" data-topic="ca" title="Q.29: Complex Analysis, MCQ"><b>Q.29</b><span>Complex Analysis</span></a>
+                  <a href="#q30" data-id="q30" data-topic="ode" title="Q.30: Ordinary Differential Equations, MCQ"><b>Q.30</b><span>ODE</span></a>
+                  <a href="#q31" data-id="q31" data-topic="alg" title="Q.31: Algebra, MCQ"><b>Q.31</b><span>Algebra</span></a>
+                  <a href="#q32" data-id="q32" data-topic="fa" title="Q.32: Functional Analysis, MCQ"><b>Q.32</b><span>Functional Analysis</span></a>
+                  <a href="#q33" data-id="q33" data-topic="num" title="Q.33: Numerical Analysis, MCQ"><b>Q.33</b><span>Numerical Analysis</span></a>
+                  <a href="#q34" data-id="q34" data-topic="pde" title="Q.34: Partial Differential Equations, MCQ"><b>Q.34</b><span>PDE</span></a>
+                  <a href="#q35" data-id="q35" data-topic="top" title="Q.35: Topology, MCQ"><b>Q.35</b><span>Topology</span></a>
+                  <a href="#q36" data-id="q36" data-topic="lp" title="Q.36: Linear Programming, MCQ"><b>Q.36</b><span>Linear Programming</span></a>
+                  <a href="#q37" data-id="q37" data-topic="la" title="Q.37: Linear Algebra, MSQ"><b>Q.37</b><span>Linear Algebra</span></a>
+                  <a href="#q38" data-id="q38" data-topic="ra" title="Q.38: Real Analysis, MSQ"><b>Q.38</b><span>Real Analysis</span></a>
+                  <a href="#q39" data-id="q39" data-topic="ca" title="Q.39: Complex Analysis, MSQ"><b>Q.39</b><span>Complex Analysis</span></a>
+                  <a href="#q40" data-id="q40" data-topic="alg" title="Q.40: Algebra, MSQ"><b>Q.40</b><span>Algebra</span></a>
+                  <a href="#q41" data-id="q41" data-topic="fa" title="Q.41: Functional Analysis, MSQ"><b>Q.41</b><span>Functional Analysis</span></a>
+                  <a href="#q42" data-id="q42" data-topic="top" title="Q.42: Topology, MSQ"><b>Q.42</b><span>Topology</span></a>
+                  <a href="#q43" data-id="q43" data-topic="calc" title="Q.43: Calculus, MSQ"><b>Q.43</b><span>Calculus</span></a>
+                  <a href="#q44" data-id="q44" data-topic="ode" title="Q.44: Ordinary Differential Equations, MSQ"><b>Q.44</b><span>ODE</span></a>
+                  <a href="#q45" data-id="q45" data-topic="num" title="Q.45: Numerical Analysis, MSQ"><b>Q.45</b><span>Numerical Analysis</span></a>
+                  <a href="#q46" data-id="q46" data-topic="lp" title="Q.46: Linear Programming, MSQ"><b>Q.46</b><span>Linear Programming</span></a>
+                  <a href="#q47" data-id="q47" data-topic="la" title="Q.47: Linear Algebra, NAT"><b>Q.47</b><span>Linear Algebra</span></a>
+                  <a href="#q48" data-id="q48" data-topic="calc" title="Q.48: Calculus, NAT"><b>Q.48</b><span>Calculus</span></a>
+                  <a href="#q49" data-id="q49" data-topic="ra" title="Q.49: Real Analysis, NAT"><b>Q.49</b><span>Real Analysis</span></a>
+                  <a href="#q50" data-id="q50" data-topic="ca" title="Q.50: Complex Analysis, NAT"><b>Q.50</b><span>Complex Analysis</span></a>
+                  <a href="#q51" data-id="q51" data-topic="ode" title="Q.51: Ordinary Differential Equations, NAT"><b>Q.51</b><span>ODE</span></a>
+                  <a href="#q52" data-id="q52" data-topic="alg" title="Q.52: Algebra, NAT"><b>Q.52</b><span>Algebra</span></a>
+                  <a href="#q53" data-id="q53" data-topic="fa" title="Q.53: Functional Analysis, NAT"><b>Q.53</b><span>Functional Analysis</span></a>
+                  <a href="#q54" data-id="q54" data-topic="num" title="Q.54: Numerical Analysis, NAT"><b>Q.54</b><span>Numerical Analysis</span></a>
+                  <a href="#q55" data-id="q55" data-topic="pde" title="Q.55: Partial Differential Equations, NAT"><b>Q.55</b><span>PDE</span></a>
+                </div>
+                <div class="ep-list-group">
+                  <a href="#key" data-id="key" class="ep-list-key"><b>Answer key</b></a>
+                </div>
+              </nav>
+              <div class="ep-views ep-side-views">
+                <button type="button" class="tl-btn" data-act="sols"></button>
+                <button type="button" class="tl-btn" data-act="view"></button>
+              </div>
+            </aside>
+
+            <div class="ep-main" id="ep-main">
+              <div class="ep-bar" id="ep-bar" hidden>
+                <div class="ep-nav">
+                  <button type="button" class="tl-btn" data-go="prev" aria-label="Previous question"><i class="fas fa-arrow-left"></i></button>
+                  <button type="button" class="tl-btn ep-where" id="ep-where" aria-controls="ep-side" aria-expanded="false"></button>
+                  <button type="button" class="tl-btn" data-go="next" aria-label="Next question"><i class="fas fa-arrow-right"></i></button>
+                </div>
+                <div class="ep-views">
+                  <button type="button" class="tl-btn" data-act="sols"></button>
+                  <button type="button" class="tl-btn" data-act="view"></button>
+                </div>
+              </div>
+
+              <section class="ep-section">
+                <h2 class="ep-sec">Questions of one mark</h2>
+
+<article class="ep-qcard" id="q1" data-topic="la" data-type="mcq" data-marks="1" data-answer="2" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q1">Q.1</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Linear Algebra</span>
+  </div>
+  <div class="ep-q">Let \(A\) be a \(3 \times 3\) real matrix such that \(A^2 = A\) and \(\operatorname{trace}(A) = 2\). Then the rank of \(A\) is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q1" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(0\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q1" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(1\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q1" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(2\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q1" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(3\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(C)</b></p>
+    <div class="ep-solution"><strong>Idea.</strong> A matrix with \(A^2 = A\) (a projection) is diagonalizable with eigenvalues \(0\) and \(1\) only, so its rank is the number of eigenvalues equal to \(1\), which is its trace.<div class="ep-par"><strong>Eigenvalues.</strong> If \(Av = \lambda v\) with \(v \ne 0\), then \(\lambda v = Av = A^2 v = \lambda^2 v\), so \(\lambda^2 = \lambda\) and \(\lambda \in \{0, 1\}\).</div><div class="ep-par"><strong>Diagonalizable.</strong> The polynomial \(x^2 - x = x(x - 1)\) kills \(A\) and has distinct roots, so the minimal polynomial of \(A\) has distinct roots and \(A\) is diagonalizable: \(A\) is similar to \(\operatorname{diag}(1, \dots, 1, 0, \dots, 0)\).</div><div class="ep-par"><strong>Count.</strong> The trace is the number of \(1\)s on that diagonal, and so is the rank. Hence \(\operatorname{rank}(A) = \operatorname{trace}(A) = 2\). (For example, \(A = \operatorname{diag}(1, 1, 0)\).)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q2" data-topic="calc" data-type="mcq" data-marks="1" data-answer="3" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q2">Q.2</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Calculus</span>
+  </div>
+  <div class="ep-q">The value of \[ \lim_{x \to 0} \frac{\tan x - \sin x}{x^3} \] is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q2" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(0\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q2" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\frac16\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q2" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(1\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q2" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\frac12\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(D)</b></p>
+    <div class="ep-solution"><strong>Factor.</strong> \(\tan x - \sin x = \sin x \left( \frac{1}{\cos x} - 1 \right) = \frac{\sin x \, (1 - \cos x)}{\cos x}\).<div class="ep-par"><strong>Limits of the pieces.</strong> As \(x \to 0\), \[ \frac{\tan x - \sin x}{x^3} = \frac{\sin x}{x} \cdot \frac{1 - \cos x}{x^2} \cdot \frac{1}{\cos x}
+   \to 1 \cdot \frac12 \cdot 1 = \frac12, \] using \(\frac{\sin x}{x} \to 1\) and \(1 - \cos x = 2\sin^2 \frac{x}{2}\), so that \(\frac{1 - \cos x}{x^2} \to \frac12\).</div><div class="ep-par"><strong>Check with series.</strong> \(\tan x = x + \frac{x^3}{3} + O(x^5)\) and \(\sin x = x - \frac{x^3}{6} + O(x^5)\), so \(\tan x - \sin x = \frac{x^3}{2} + O(x^5)\), again giving \(\frac12\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q3" data-topic="ra" data-type="mcq" data-marks="1" data-answer="1" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q3">Q.3</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Real Analysis</span>
+  </div>
+  <div class="ep-q">Which one of the following series is convergent?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q3" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\displaystyle\sum_{n=2}^{\infty} \frac{1}{n \log n}\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q3" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\displaystyle\sum_{n=2}^{\infty} \frac{1}{n (\log n)^2}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q3" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\displaystyle\sum_{n=1}^{\infty} \frac{1}{n^{1 + \frac1n}}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q3" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\displaystyle\sum_{n=1}^{\infty} \sin \frac1n\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(B)</b></p>
+    <div class="ep-solution"><strong>(A) and (B): the integral test.</strong> The functions \(\frac{1}{x \log x}\) and \(\frac{1}{x (\log x)^2}\) are positive and decreasing on \([2, \infty)\). With \(u = \log x\), \[ \int_2^{\infty} \frac{dx}{x \log x} = \int_{\log 2}^{\infty} \frac{du}{u} = \infty, \qquad
+   \int_2^{\infty} \frac{dx}{x (\log x)^2} = \int_{\log 2}^{\infty} \frac{du}{u^2} = \frac{1}{\log 2} &lt; \infty. \] So (A) diverges and (B) converges.<div class="ep-par"><strong>(C) diverges.</strong> \(n^{1/n} \to 1\), so \(\frac{1}{n^{1 + 1/n}} = \frac{1}{n \cdot n^{1/n}}\) and \(\frac{1/(n \cdot n^{1/n})}{1/n} = \frac{1}{n^{1/n}} \to 1\). By the limit comparison test it behaves like \(\sum \frac1n\), which diverges.</div><div class="ep-par"><strong>(D) diverges.</strong> \(\frac{\sin(1/n)}{1/n} \to 1\), so by limit comparison with \(\sum \frac1n\) it diverges.</div><div class="ep-par">Only (B) converges.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q4" data-topic="ra" data-type="mcq" data-marks="1" data-answer="2" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q4">Q.4</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Real Analysis</span>
+  </div>
+  <div class="ep-q">Let \(f : \mathbb{R} \to \mathbb{R}\) be given by \(f(x) = x^2 \sin \frac1x\) for \(x \ne 0\) and \(f(0) = 0\). Which one of the following is TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q4" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(f\) is not differentiable at \(0\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q4" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(f\) is differentiable on \(\mathbb{R}\) and \(f'\) is continuous on \(\mathbb{R}\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q4" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(f\) is differentiable on \(\mathbb{R}\), but \(f'\) is not continuous at \(0\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q4" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(f'\) is unbounded on \((-1, 1)\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(C)</b></p>
+    <div class="ep-solution"><strong>At \(0\).</strong> \(\left| \frac{f(h) - f(0)}{h} \right| = \left| h \sin \frac1h \right| \le |h| \to 0\), so \(f'(0) = 0\) and (A) is false.<div class="ep-par"><strong>Away from \(0\).</strong> By the product and chain rules, for \(x \ne 0\), \[ f'(x) = 2x \sin \frac1x - \cos \frac1x. \]</div><div class="ep-par"><strong>\(f'\) at \(0\).</strong> As \(x \to 0\), \(2x \sin \frac1x \to 0\) while \(\cos \frac1x\) takes every value in \([-1, 1]\) on every interval around \(0\) (for instance \(\cos \frac1x = 1\) at \(x = \frac{1}{2k\pi}\) and \(= -1\) at \(x = \frac{1}{(2k+1)\pi}\)). So \(\lim_{x \to 0} f'(x)\) does not exist, and \(f'\) is not continuous at \(0\): (C) is true and (B) is false.</div><div class="ep-par"><strong>(D) is false:</strong> for \(0 &lt; |x| &lt; 1\), \(|f'(x)| \le 2|x| + 1 &lt; 3\), and \(f'(0) = 0\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q5" data-topic="ca" data-type="mcq" data-marks="1" data-answer="0" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q5">Q.5</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Complex Analysis</span>
+  </div>
+  <div class="ep-q">Let \(C\) be the circle \(|z| = 2\), oriented counterclockwise. Then \[ \oint_C \frac{z^2 + 1}{z (z - 1)} \, dz \] equals</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="radio" name="ans-q5" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(2\pi i\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q5" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(0\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q5" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(4\pi i\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q5" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(-2\pi i\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A)</b></p>
+    <div class="ep-solution"><strong>Poles inside \(C\).</strong> The integrand \(f(z) = \frac{z^2 + 1}{z(z - 1)}\) has simple poles at \(z = 0\) and \(z = 1\), both inside \(|z| = 2\).<div class="ep-par"><strong>Residues.</strong> At a simple pole, \(\operatorname{Res}_{z = a} f = \lim_{z \to a} (z - a) f(z)\): \[ \operatorname{Res}_{z=0} f = \frac{0 + 1}{0 - 1} = -1, \qquad \operatorname{Res}_{z=1} f = \frac{1 + 1}{1} = 2. \]</div><div class="ep-par"><strong>Residue theorem.</strong> \(\displaystyle\oint_C f(z)\,dz = 2\pi i \,(-1 + 2) = 2\pi i\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q6" data-topic="ode" data-type="mcq" data-marks="1" data-answer="3" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q6">Q.6</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Ordinary Differential Equations</span>
+  </div>
+  <div class="ep-q">The general solution of the differential equation \[ (2xy + y^2)\, dx + (x^2 + 2xy)\, dy = 0 \] is (\(c\) is an arbitrary constant)</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q6" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(x^2 y^2 = c\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q6" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(x^2 + 2xy + y^2 = c\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q6" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(x^2 y - x y^2 = c\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q6" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(x^2 y + x y^2 = c\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(D)</b></p>
+    <div class="ep-solution"><strong>Exactness.</strong> With \(M = 2xy + y^2\) and \(N = x^2 + 2xy\), \(\frac{\partial M}{\partial y} = 2x + 2y = \frac{\partial N}{\partial x}\), so the equation is exact: it is \(dF = 0\) for some \(F(x, y)\) with \(F_x = M\) and \(F_y = N\).<div class="ep-par"><strong>Find \(F\).</strong> Integrating \(M\) in \(x\): \(F = x^2 y + x y^2 + g(y)\). Then \(F_y = x^2 + 2xy + g'(y)\) must equal \(N = x^2 + 2xy\), so \(g' = 0\).</div><div class="ep-par"><strong>Solution.</strong> \(F(x, y) = x^2 y + x y^2 = c\), that is, \(xy(x + y) = c\).</div><div class="ep-par"><strong>The other options.</strong> Differentiating them gives other equations: for example \(d(x^2 y - x y^2) =
+(2xy - y^2)\,dx + (x^2 - 2xy)\,dy\), and \(d(x^2y^2) = 2xy^2\,dx + 2x^2 y\,dy\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q7" data-topic="alg" data-type="mcq" data-marks="1" data-answer="2" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q7">Q.7</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Algebra</span>
+  </div>
+  <div class="ep-q">The number of elements of order \(2\) in the group \(\mathbb{Z}_4 \times \mathbb{Z}_2\) is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q7" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(1\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q7" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(2\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q7" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(3\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q7" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(4\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(C)</b></p>
+    <div class="ep-solution"><strong>Condition.</strong> An element \((a, b)\) has order \(2\) when it is not the identity and \(2(a, b) = (2a, 2b) = (0, 0)\).<div class="ep-par"><strong>Count.</strong> In \(\mathbb{Z}_4\), \(2a = 0\) for \(a \in \{0, 2\}\); in \(\mathbb{Z}_2\), \(2b = 0\) for both \(b \in \{0, 1\}\). That gives \(2 \times 2 = 4\) elements with \(2(a, b) = 0\), one of which is the identity. So there are \(3\) elements of order \(2\): \((2, 0)\), \((0, 1)\) and \((2, 1)\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q8" data-topic="alg" data-type="mcq" data-marks="1" data-answer="1" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q8">Q.8</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Algebra</span>
+  </div>
+  <div class="ep-q">Which one of the following rings is a field?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q8" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\mathbb{Z}[x]/(x^2 + 1)\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q8" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\mathbb{Z}_3[x]/(x^2 + 1)\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q8" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\mathbb{Z}_5[x]/(x^2 + 1)\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q8" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\mathbb{Q}[x]/(x^2 - 4)\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(B)</b></p>
+    <div class="ep-solution"><strong>The tool.</strong> For a field \(F\) and a polynomial \(p\) of degree \(2\) or \(3\), \(F[x]/(p)\) is a field exactly when \(p\) is irreducible over \(F\), that is, when \(p\) has no root in \(F\).<div class="ep-par"><strong>(B) is a field.</strong> Over \(\mathbb{Z}_3\): \(0^2 + 1 = 1\), \(1^2 + 1 = 2\), \(2^2 + 1 = 5 = 2\); no root, so \(x^2 + 1\) is irreducible and \(\mathbb{Z}_3[x]/(x^2 + 1)\) is a field (with \(9\) elements).</div><div class="ep-par"><strong>(C) is not.</strong> Over \(\mathbb{Z}_5\), \(2^2 + 1 = 5 = 0\), so \(x^2 + 1 = (x - 2)(x + 2)\) and the quotient has zero divisors.</div><div class="ep-par"><strong>(D) is not.</strong> \(x^2 - 4 = (x - 2)(x + 2)\) over \(\mathbb{Q}\).</div><div class="ep-par"><strong>(A) is not.</strong> \(\mathbb{Z}[x]/(x^2 + 1) \cong \mathbb{Z}[i]\), the Gaussian integers, in which \(2\) has no inverse.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q9" data-topic="fa" data-type="mcq" data-marks="1" data-answer="3" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q9">Q.9</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Functional Analysis</span>
+  </div>
+  <div class="ep-q">Let \(T : \ell^2 \to \ell^2\) be the left shift, \(T(x_1, x_2, x_3, \dots) = (x_2, x_3, x_4, \dots)\). Which one of the following is TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q9" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(T\) is injective</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q9" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(T\) is an isometry</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q9" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\|T\| = 2\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q9" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(T\) is surjective</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(D)</b></p>
+    <div class="ep-solution"><strong>Surjective.</strong> Given \(y = (y_1, y_2, \dots) \in \ell^2\), the sequence \(x = (0, y_1, y_2, \dots)\) is in \(\ell^2\) and \(Tx = y\). So (D) is true.<div class="ep-par"><strong>Not injective.</strong> \(T(1, 0, 0, \dots) = 0\), so (A) is false; and this also shows that \(T\) is not an isometry (an isometry is injective), so (B) is false.</div><div class="ep-par"><strong>Norm.</strong> \(\|Tx\|^2 = \sum_{n \ge 2} |x_n|^2 \le \|x\|^2\), with equality when \(x_1 = 0\); so \(\|T\| = 1\) and (C) is false.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q10" data-topic="num" data-type="mcq" data-marks="1" data-answer="0" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q10">Q.10</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Numerical Analysis</span>
+  </div>
+  <div class="ep-q">The Newton–Raphson method is applied to \(f(x) = x^2 - 2\) with the starting point \(x_0 = 1\). The iterate \(x_2\) is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="radio" name="ans-q10" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\frac{17}{12}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q10" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\frac32\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q10" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\frac75\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q10" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\frac{577}{408}\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A)</b></p>
+    <div class="ep-solution"><strong>The iteration.</strong> \(x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)} = x_n - \frac{x_n^2 - 2}{2x_n} = \frac{x_n}{2} + \frac{1}{x_n}\).<div class="ep-par"><strong>Two steps.</strong> \(x_1 = \frac12 + 1 = \frac32\), and \(x_2 = \frac34 + \frac23 = \frac{17}{12}\) (\(\approx 1.41667\), close to \(\sqrt2 \approx 1.41421\)).</div><div class="ep-par">(Option (D), \(\frac{577}{408}\), is the next iterate \(x_3\); option (B) is \(x_1\).)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q11" data-topic="pde" data-type="mcq" data-marks="1" data-answer="1" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q11">Q.11</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Partial Differential Equations</span>
+  </div>
+  <div class="ep-q">The partial differential equation \[ x\, u_{xx} + u_{yy} = 0 \] is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q11" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">hyperbolic in \(x &gt; 0\) and elliptic in \(x &lt; 0\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q11" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">elliptic in \(x &gt; 0\) and hyperbolic in \(x &lt; 0\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q11" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">elliptic in the whole plane</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q11" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">parabolic in the whole plane</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(B)</b></p>
+    <div class="ep-solution"><strong>The discriminant.</strong> For \(A u_{xx} + B u_{xy} + C u_{yy} + \dots = 0\) the type is fixed by the sign of \(B^2 - 4AC\): negative means elliptic, zero parabolic, positive hyperbolic.<div class="ep-par"><strong>Here</strong> \(A = x\), \(B = 0\), \(C = 1\), so \(B^2 - 4AC = -4x\).</div><div class="ep-par"><strong>Type.</strong> For \(x &gt; 0\) it is negative: elliptic. For \(x &lt; 0\) it is positive: hyperbolic. (On the line \(x = 0\) it is parabolic.) So (B).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q12" data-topic="top" data-type="mcq" data-marks="1" data-answer="2" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q12">Q.12</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Topology</span>
+  </div>
+  <div class="ep-q">Which one of the following subsets of \(\mathbb{R}\), with the usual topology, is compact?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q12" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\mathbb{Q} \cap [0, 1]\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q12" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\left\{ \frac1n : n \in \mathbb{N} \right\}\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q12" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\{0\} \cup \left\{ \frac1n : n \in \mathbb{N} \right\}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q12" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\mathbb{Z} \cap [0, \infty)\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(C)</b></p>
+    <div class="ep-solution"><strong>Heine–Borel.</strong> A subset of \(\mathbb{R}\) is compact exactly when it is closed and bounded.<div class="ep-par"><strong>(C) is compact.</strong> It is bounded, and closed: its only limit point is \(0\), which belongs to it.</div><div class="ep-par"><strong>The others are not.</strong> (A) is bounded but not closed: \(\frac{1}{\sqrt2}\) is a limit of rationals in \([0, 1]\) and is not rational. (B) is bounded but not closed: \(\frac1n \to 0\), and \(0\) is missing. (D) is not bounded.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q13" data-topic="lp" data-type="mcq" data-marks="1" data-answer="0" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q13">Q.13</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">1 mark, −1/3 if wrong</span>
+    <span class="ep-tag">Linear Programming</span>
+  </div>
+  <div class="ep-q">The maximum value of \(z = 3x + 2y\) subject to \[ x + y \le 4, \qquad x + 3y \le 6, \qquad x \ge 0, \quad y \ge 0 \] is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="radio" name="ans-q13" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(12\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q13" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(11\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q13" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(13\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q13" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(4\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A)</b></p>
+    <div class="ep-solution"><strong>Corner points.</strong> A linear objective on a bounded polygon attains its maximum at a vertex. The vertices are \((0, 0)\); \((4, 0)\), where \(x + y = 4\) meets \(y = 0\) (and \(x + 3y = 4 \le 6\)); \((0, 2)\), where \(x + 3y = 6\) meets \(x = 0\) (and \(x + y = 2 \le 4\)); and \((3, 1)\), where \(x + y = 4\) and \(x + 3y = 6\) meet.<div class="ep-par"><strong>Values.</strong> \(z(0, 0) = 0\), \(z(4, 0) = 12\), \(z(0, 2) = 4\), \(z(3, 1) = 11\).</div><div class="ep-par">The maximum is \(12\), at \((4, 0)\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q14" data-topic="la" data-type="msq" data-marks="1" data-answer="0,2,3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q14">Q.14</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Linear Algebra</span>
+  </div>
+  <div class="ep-q">Let \(n \ge 2\) and let \(A\) be an \(n \times n\) real matrix with \(A^T = -A\). Which of the following is/are TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q14" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(x^T A x = 0\) for every \(x \in \mathbb{R}^n\)</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q14" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(A\) is invertible when \(n\) is even</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q14" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">every eigenvalue of \(A\) (in \(\mathbb{C}\)) is \(0\) or purely imaginary</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q14" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\det(A) = 0\) when \(n\) is odd</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A), (C) and (D)</b></p>
+    <div class="ep-solution"><strong>(A) true.</strong> \(x^T A x\) is a number, so it equals its transpose: \(x^T A x = (x^T A x)^T = x^T A^T x = -x^T A x\), hence \(x^T A x = 0\).<div class="ep-par"><strong>(C) true.</strong> Let \(Av = \lambda v\) with \(v \in \mathbb{C}^n\), \(v \ne 0\), and write \(v^*\) for the conjugate transpose. Since \(A\) is real, \(A^* = A^T = -A\). Then \(\lambda\, v^* v = v^* A v\) and \(\overline{\lambda}\, v^* v = (Av)^* v = v^* A^* v = -v^* A v = -\lambda\, v^* v\). As \(v^*v &gt; 0\), \(\overline{\lambda} = -\lambda\): \(\lambda\) is \(0\) or purely imaginary.</div><div class="ep-par"><strong>(D) true.</strong> \(\det(A) = \det(A^T) = \det(-A) = (-1)^n \det(A)\); for odd \(n\) this gives \(\det(A) = -\det(A)\), so \(\det(A) = 0\).</div><div class="ep-par"><strong>(B) false.</strong> The zero matrix is skew-symmetric and not invertible, for every \(n\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q15" data-topic="ra" data-type="msq" data-marks="1" data-answer="0,2">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q15">Q.15</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Real Analysis</span>
+  </div>
+  <div class="ep-q">Which of the following sequences \((a_n)\) is/are convergent?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q15" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(a_n = n^{1/n}\)</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q15" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(a_n = \left(1 + \frac1n\right)^{n^2}\)</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q15" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(a_n = \frac{\sin n}{n}\)</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q15" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(a_n = (-1)^n \frac{n}{n + 1}\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A) and (C)</b></p>
+    <div class="ep-solution"><strong>(A) converges to \(1\).</strong> \(\log a_n = \frac{\log n}{n} \to 0\), so \(a_n \to e^0 = 1\).<div class="ep-par"><strong>(B) diverges.</strong> \(\left(1 + \frac1n\right)^{n^2} = \left[\left(1 + \frac1n\right)^n\right]^n\), and \(\left(1 + \frac1n\right)^n \ge 2\) for every \(n \ge 1\) (binomial theorem), so \(a_n \ge 2^n \to \infty\).</div><div class="ep-par"><strong>(C) converges to \(0\).</strong> \(\left|\frac{\sin n}{n}\right| \le \frac1n \to 0\).</div><div class="ep-par"><strong>(D) diverges.</strong> \(\frac{n}{n+1} \to 1\), so \(a_{2m} \to 1\) and \(a_{2m+1} \to -1\): two different subsequential limits.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q16" data-topic="top" data-type="msq" data-marks="1" data-answer="1,2,3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q16">Q.16</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Topology</span>
+  </div>
+  <div class="ep-q">Let \(X = \mathbb{R}\) with the cofinite topology (the open sets are \(\emptyset\) and the complements of finite sets). Which of the following is/are TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q16" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(X\) is Hausdorff</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q16" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(X\) is compact</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q16" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(X\) is connected</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q16" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">every one-point set \(\{a\}\) is closed in \(X\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(B), (C) and (D)</b></p>
+    <div class="ep-solution"><strong>(D) true.</strong> \(\{a\}\) is finite, so its complement is open.<div class="ep-par"><strong>(B) true.</strong> Let \(\{U_i\}\) be an open cover. Pick one non-empty \(U_{i_0}\); its complement is a finite set \(\{a_1, \dots, a_k\}\), and each \(a_j\) lies in some \(U_{i_j}\). Then \(U_{i_0}, U_{i_1}, \dots, U_{i_k}\) is a finite subcover.</div><div class="ep-par"><strong>(C) true.</strong> Any two non-empty open sets meet: their complements are finite, so they leave out only finitely many points of the infinite set \(\mathbb{R}\). Hence \(X\) is not the union of two disjoint non-empty open sets.</div><div class="ep-par"><strong>(A) false.</strong> By the same fact, two points never have disjoint open neighbourhoods.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q17" data-topic="la" data-type="nat" data-marks="1" data-answer="-9">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q17">Q.17</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Linear Algebra</span>
+  </div>
+  <div class="ep-q">Let \[ A = \begin{pmatrix} 2 &amp; 1 &amp; 0 \\ 1 &amp; 2 &amp; 0 \\ 0 &amp; 0 &amp; 3 \end{pmatrix}. \] Then \(\det\left(A^2 - 2A\right) = \) <span class="ep-blank" role="img" aria-label="blank"></span>.</div><div class="ep-nat"><label class="tl-label" for="nat-q17">Your answer</label><input type="text" id="nat-q17" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>−9</b></p>
+    <div class="ep-solution"><strong>Eigenvalues of \(A\).</strong> The block \(\begin{pmatrix} 2 &amp; 1 \\ 1 &amp; 2 \end{pmatrix}\) has eigenvalues \(2 \pm 1\), that is \(1\) and \(3\), and the last diagonal entry gives \(3\). So the eigenvalues of \(A\) are \(1, 3, 3\).<div class="ep-par"><strong>Eigenvalues of \(p(A)\).</strong> For the polynomial \(p(x) = x^2 - 2x\), the eigenvalues of \(p(A)\) are \(p(1) = -1\), \(p(3) = 3\), \(p(3) = 3\).</div><div class="ep-par"><strong>Determinant.</strong> The determinant is their product: \((-1) \cdot 3 \cdot 3 = -9\).</div><div class="ep-par">(Directly: \(A^2 - 2A = A(A - 2I)\), with \(\det A = 3 \cdot 3 = 9\) and \(\det(A - 2I) = (0 \cdot 0 - 1) \cdot 1 = -1\).)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q18" data-topic="calc" data-type="nat" data-marks="1" data-answer="0.85:0.87">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q18">Q.18</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Calculus</span>
+  </div>
+  <div class="ep-q">The value of \[ \int_0^1 \int_x^1 e^{y^2} \, dy \, dx \] is <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q18">Your answer</label><input type="text" id="nat-q18" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 0.85 to 0.87</b></p>
+    <div class="ep-solution"><strong>Change the order.</strong> \(e^{y^2}\) has no elementary antiderivative in \(y\), so integrate in \(x\) first. The region is \(0 \le x \le y \le 1\); for fixed \(y \in [0, 1]\), \(x\) runs from \(0\) to \(y\): \[ \int_0^1 \int_x^1 e^{y^2} \, dy \, dx = \int_0^1 \int_0^y e^{y^2} \, dx \, dy = \int_0^1 y\, e^{y^2} \, dy. \]<div class="ep-par"><strong>Integrate.</strong> With \(u = y^2\), \(\int_0^1 y e^{y^2} dy = \frac12 \int_0^1 e^u du = \frac{e - 1}{2} \approx 0.859\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q19" data-topic="calc" data-type="nat" data-marks="1" data-answer="2">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q19">Q.19</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Calculus</span>
+  </div>
+  <div class="ep-q">The maximum value of \(f(x, y) = xy\) on the ellipse \(x^2 + 4y^2 = 8\) is <span class="ep-blank" role="img" aria-label="blank"></span>.</div><div class="ep-nat"><label class="tl-label" for="nat-q19">Your answer</label><input type="text" id="nat-q19" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>2</b></p>
+    <div class="ep-solution"><strong>AM–GM.</strong> For real \(x, y\), \((x - 2y)^2 \ge 0\) gives \(x^2 + 4y^2 \ge 4xy\). On the ellipse this says \(8 \ge 4xy\), so \(xy \le 2\).<div class="ep-par"><strong>Attained.</strong> Equality needs \(x = 2y\); then \(4y^2 + 4y^2 = 8\), so \(y = \pm 1\), \(x = \pm 2\), and \(xy = 2\) at \((2, 1)\) and \((-2, -1)\).</div><div class="ep-par"><strong>(With Lagrange multipliers:</strong> \(y = 2\lambda x\) and \(x = 8\lambda y\) give \(x^2 = 4y^2\), so \(x^2 = 4\), \(y^2 = 1\), and the largest value of \(xy\) is \(2\).)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q20" data-topic="ca" data-type="nat" data-marks="1" data-answer="2.7:2.73">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q20">Q.20</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Complex Analysis</span>
+  </div>
+  <div class="ep-q">The radius of convergence of the power series \[ \sum_{n=1}^{\infty} \frac{n!}{n^n} \, z^n \] is <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q20">Your answer</label><input type="text" id="nat-q20" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 2.70 to 2.73</b></p>
+    <div class="ep-solution"><strong>Ratio test.</strong> With \(a_n = \frac{n!}{n^n}\), the radius is \(R = \lim \left|\frac{a_n}{a_{n+1}}\right|\) when the limit exists: \[ \frac{a_n}{a_{n+1}} = \frac{n!}{n^n} \cdot \frac{(n+1)^{n+1}}{(n+1)!} = \frac{(n+1)^n}{n^n} = \left(1 + \frac1n\right)^n \to e. \]<div class="ep-par">So \(R = e \approx 2.718\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q21" data-topic="ode" data-type="nat" data-marks="1" data-answer="4.25">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q21">Q.21</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Ordinary Differential Equations</span>
+  </div>
+  <div class="ep-q">Let \(y(x)\), \(x &gt; 0\), be the solution of \[ x\, y' + 2y = 4x^2, \qquad y(1) = 2. \] Then \(y(2) = \) <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q21">Your answer</label><input type="text" id="nat-q21" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>4.25</b></p>
+    <div class="ep-solution"><strong>Integrating factor.</strong> Multiplying by \(x\) turns the left side into a derivative: \(x^2 y' + 2xy = (x^2 y)'\), so the equation becomes \((x^2 y)' = 4x^3\).<div class="ep-par"><strong>Integrate.</strong> \(x^2 y = x^4 + C\). The condition \(y(1) = 2\) gives \(2 = 1 + C\), so \(C = 1\) and \[ y(x) = x^2 + \frac{1}{x^2}. \]</div><div class="ep-par"><strong>Value.</strong> \(y(2) = 4 + \frac14 = 4.25\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q22" data-topic="alg" data-type="nat" data-marks="1" data-answer="6">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q22">Q.22</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Algebra</span>
+  </div>
+  <div class="ep-q">The number of group homomorphisms from \(\mathbb{Z}_{12}\) to \(\mathbb{Z}_{18}\) is <span class="ep-blank" role="img" aria-label="blank"></span>.</div><div class="ep-nat"><label class="tl-label" for="nat-q22">Your answer</label><input type="text" id="nat-q22" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>6</b></p>
+    <div class="ep-solution"><strong>A homomorphism is fixed by the image of \(1\).</strong> Since \(\mathbb{Z}_{12}\) is cyclic, \(\varphi\) is determined by \(a = \varphi(1) \in \mathbb{Z}_{18}\), and any \(a\) with \(12a = 0\) in \(\mathbb{Z}_{18}\) gives a well-defined homomorphism \(\varphi(k) = ka\).<div class="ep-par"><strong>Count.</strong> \(12a \equiv 0 \pmod{18}\) means \(18 \mid 12a\), that is, \(3 \mid 2a\), that is, \(3 \mid a\): \(a \in \{0, 3, 6, 9, 12, 15\}\). That is \(6\) homomorphisms, which is \(\gcd(12, 18)\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q23" data-topic="fa" data-type="nat" data-marks="1" data-answer="3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q23">Q.23</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Functional Analysis</span>
+  </div>
+  <div class="ep-q">Let \(C[0, 1]\) carry the norm \(\|f\|_\infty = \max_{0 \le x \le 1} |f(x)|\), and define the linear functional \[ \varphi(f) = \int_0^1 f(x) \, dx - 2 f(0). \] Then \(\|\varphi\| = \) <span class="ep-blank" role="img" aria-label="blank"></span>.</div><div class="ep-nat"><label class="tl-label" for="nat-q23">Your answer</label><input type="text" id="nat-q23" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>3</b></p>
+    <div class="ep-solution"><strong>Upper bound.</strong> \(|\varphi(f)| \le \int_0^1 |f| \, dx + 2|f(0)| \le \|f\|_\infty + 2\|f\|_\infty = 3\|f\|_\infty\), so \(\|\varphi\| \le 3\).<div class="ep-par"><strong>The bound is reached in the limit.</strong> For \(0 &lt; \delta &lt; 1\) let \(f_\delta\) be \(-1\) at \(0\), rise linearly to \(1\) at \(x = \delta\), and stay \(1\) on \([\delta, 1]\). Then \(\|f_\delta\|_\infty = 1\) and \[ \varphi(f_\delta) = \int_0^1 f_\delta \, dx + 2 = (1 - \delta) + 0 \cdot \delta + 2 = 3 - \delta, \] since on \([0, \delta]\) the integral of the linear part is \(0\). Letting \(\delta \to 0\), \(\|\varphi\| \ge 3\).</div><div class="ep-par">So \(\|\varphi\| = 3\). (No single \(f\) attains it: that would need \(f = 1\) almost everywhere and \(f(0) = -1\), against continuity.)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q24" data-topic="num" data-type="nat" data-marks="1" data-answer="0.31:0.32">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q24">Q.24</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Numerical Analysis</span>
+  </div>
+  <div class="ep-q">The value of \(\displaystyle\int_0^1 x^3 \, dx\) obtained by the composite trapezoidal rule with step size \(h = 0.5\) is <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q24">Your answer</label><input type="text" id="nat-q24" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 0.31 to 0.32</b></p>
+    <div class="ep-solution"><strong>The rule.</strong> With nodes \(x_0 = 0\), \(x_1 = 0.5\), \(x_2 = 1\), \[ T = \frac{h}{2}\left[f(x_0) + 2f(x_1) + f(x_2)\right] = \frac{0.5}{2}\left[0 + 2(0.125) + 1\right] = 0.25 \times 1.25 = 0.3125. \]<div class="ep-par"><strong>Check.</strong> The exact value is \(\frac14\). The trapezoidal rule overestimates the integral of a convex function, as here (\(f'' = 6x \ge 0\)).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q25" data-topic="pde" data-type="nat" data-marks="1" data-answer="2">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q25">Q.25</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">1 mark</span>
+    <span class="ep-tag">Partial Differential Equations</span>
+  </div>
+  <div class="ep-q">Let \(u(x, t)\) be the solution of \[ u_t + 2u_x = 0, \qquad u(x, 0) = x^2 + 1, \qquad x \in \mathbb{R},\ t &gt; 0. \] Then \(u(3, 1) = \) <span class="ep-blank" role="img" aria-label="blank"></span>.</div><div class="ep-nat"><label class="tl-label" for="nat-q25">Your answer</label><input type="text" id="nat-q25" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>2</b></p>
+    <div class="ep-solution"><strong>Characteristics.</strong> Along the lines \(x - 2t = \text{const}\), \(\frac{d}{dt} u(x_0 + 2t, t) = 2u_x + u_t = 0\), so \(u\) is constant on them. Hence \(u(x, t) = u(x - 2t, 0) = (x - 2t)^2 + 1\).<div class="ep-par"><strong>Check.</strong> \(u_t = -4(x - 2t)\) and \(u_x = 2(x - 2t)\), so \(u_t + 2u_x = 0\).</div><div class="ep-par"><strong>Value.</strong> \(u(3, 1) = (3 - 2)^2 + 1 = 2\).</div></div>
+  </details>
+</article>
+              </section>
+
+              <section class="ep-section">
+                <h2 class="ep-sec">Questions of two marks</h2>
+
+<article class="ep-qcard" id="q26" data-topic="la" data-type="mcq" data-marks="2" data-answer="3" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q26">Q.26</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Linear Algebra</span>
+  </div>
+  <div class="ep-q">Let \(A\) be a \(4 \times 4\) complex matrix with characteristic polynomial \((x - 1)^2 (x - 2)^2\) and minimal polynomial \((x - 1)(x - 2)^2\). Which one of the following is TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q26" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(A\) is diagonalizable</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q26" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\dim \ker(A - 2I) = 2\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q26" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\operatorname{rank}(A - I) = 3\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q26" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">the Jordan form of \(A\) has exactly \(3\) Jordan blocks</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(D)</b></p>
+    <div class="ep-solution"><strong>Reading the Jordan form.</strong> For each eigenvalue, the multiplicity in the characteristic polynomial is the total size of its Jordan blocks, and the exponent in the minimal polynomial is the size of its largest block.<div class="ep-par"><strong>Eigenvalue \(1\):</strong> total size \(2\), largest block \(1\): two blocks of size \(1\).</div><div class="ep-par"><strong>Eigenvalue \(2\):</strong> total size \(2\), largest block \(2\): one block of size \(2\).</div><div class="ep-par">So the Jordan form is \(J = \operatorname{diag}\left(1,\ 1,\ \begin{pmatrix} 2 &amp; 1 \\ 0 &amp; 2 \end{pmatrix}\right)\), with \(3\) blocks: (D) is true.</div><div class="ep-par"><strong>The other options.</strong> (A): a block of size \(2\) means \(A\) is not diagonalizable (equivalently, the minimal polynomial has a repeated root). (B): \(\dim \ker(A - 2I)\) is the number of blocks for \(2\), which is \(1\). (C): \(\dim \ker(A - I) = 2\) (two blocks for \(1\)), so \(\operatorname{rank}(A - I) = 4 - 2 = 2\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q27" data-topic="calc" data-type="mcq" data-marks="2" data-answer="1" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q27">Q.27</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Calculus</span>
+  </div>
+  <div class="ep-q">The volume of the solid bounded by the paraboloids \(z = x^2 + y^2\) and \(z = 4 - 3(x^2 + y^2)\) is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q27" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\pi\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q27" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(2\pi\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q27" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(4\pi\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q27" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\frac{8\pi}{3}\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(B)</b></p>
+    <div class="ep-solution"><strong>Where they meet.</strong> \(x^2 + y^2 = 4 - 3(x^2 + y^2)\) gives \(x^2 + y^2 = 1\). Inside this circle the second surface is on top (\(4 - 3r^2 \ge r^2\) for \(r \le 1\)).<div class="ep-par"><strong>Polar coordinates.</strong> With \(r^2 = x^2 + y^2\), the height is \((4 - 3r^2) - r^2 = 4 - 4r^2\), and \[ V = \int_0^{2\pi} \int_0^1 (4 - 4r^2)\, r \, dr \, d\theta = 2\pi \left[ 2r^2 - r^4 \right]_0^1 = 2\pi (2 - 1) = 2\pi. \]</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q28" data-topic="ra" data-type="mcq" data-marks="2" data-answer="2" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q28">Q.28</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Real Analysis</span>
+  </div>
+  <div class="ep-q">For \(n \in \mathbb{N}\) let \(f_n(x) = \dfrac{nx}{1 + n^2 x^2}\) on \([0, 1]\). Which one of the following is TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q28" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(f_n \to 0\) uniformly on \([0, 1]\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q28" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\((f_n)\) does not converge pointwise on \([0, 1]\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q28" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(f_n \to 0\) pointwise but not uniformly on \([0, 1]\), and \(\displaystyle\int_0^1 f_n(x)\,dx \to 0\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q28" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\displaystyle\int_0^1 f_n(x)\,dx \to \frac12\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(C)</b></p>
+    <div class="ep-solution"><strong>Pointwise limit.</strong> \(f_n(0) = 0\), and for \(x &gt; 0\), \(f_n(x) \le \frac{nx}{n^2 x^2} = \frac{1}{nx} \to 0\). So \(f_n \to 0\) pointwise, and (B) is false.<div class="ep-par"><strong>Not uniform.</strong> At \(x = \frac1n\), \(f_n\!\left(\frac1n\right) = \frac{1}{1 + 1} = \frac12\). So \(\sup_{[0,1]} |f_n - 0| \ge \frac12\) for every \(n\), and the convergence is not uniform: (A) is false.</div><div class="ep-par"><strong>The integrals.</strong> With \(u = 1 + n^2 x^2\), \[ \int_0^1 \frac{nx}{1 + n^2 x^2} \, dx = \frac{1}{2n} \log(1 + n^2) \to 0, \] since \(\log(1 + n^2) \le \log(2n^2) = \log 2 + 2\log n\) grows more slowly than \(n\). So (C) is true and (D) is false.</div><div class="ep-par">(The integrals tend to \(0\) although the convergence is not uniform: uniform convergence is sufficient, not necessary, for passing the limit under the integral.)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q29" data-topic="ca" data-type="mcq" data-marks="2" data-answer="0" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q29">Q.29</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Complex Analysis</span>
+  </div>
+  <div class="ep-q">The value of \[ \int_0^{2\pi} \frac{d\theta}{5 + 4\cos\theta} \] is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="radio" name="ans-q29" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\frac{2\pi}{3}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q29" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\frac{\pi}{3}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q29" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\frac{2\pi}{9}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q29" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\pi\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A)</b></p>
+    <div class="ep-solution"><strong>To a contour integral.</strong> Put \(z = e^{i\theta}\) on \(|z| = 1\): \(\cos\theta = \frac12\left(z + \frac1z\right)\) and \(d\theta = \frac{dz}{iz}\). Then \[ \int_0^{2\pi} \frac{d\theta}{5 + 4\cos\theta} = \oint_{|z|=1} \frac{1}{5 + 2z + \frac{2}{z}} \cdot \frac{dz}{iz}
+   = \frac{1}{i} \oint_{|z|=1} \frac{dz}{2z^2 + 5z + 2}. \]<div class="ep-par"><strong>Poles.</strong> \(2z^2 + 5z + 2 = (2z + 1)(z + 2)\) vanishes at \(z = -\frac12\) (inside the unit circle) and \(z = -2\) (outside).</div><div class="ep-par"><strong>Residue.</strong> At \(z = -\frac12\): \(\frac{1}{2(z + 2)}\Big|_{z = -1/2} = \frac{1}{2 \cdot \frac32} = \frac13\).</div><div class="ep-par"><strong>Value.</strong> \(\frac1i \cdot 2\pi i \cdot \frac13 = \frac{2\pi}{3}\). (This agrees with the formula \(\int_0^{2\pi} \frac{d\theta}{a + b\cos\theta} = \frac{2\pi}{\sqrt{a^2 - b^2}}\) for \(a &gt; |b|\): here \(\frac{2\pi}{\sqrt{25 - 16}} = \frac{2\pi}{3}\).)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q30" data-topic="ode" data-type="mcq" data-marks="2" data-answer="3" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q30">Q.30</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Ordinary Differential Equations</span>
+  </div>
+  <div class="ep-q">The function \(y_1(x) = x\) is a solution of \[ x^2 y'' - x(x + 2)\, y' + (x + 2)\, y = 0, \qquad x &gt; 0. \] A second solution, linearly independent of \(y_1\), is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q30" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(e^x\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q30" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(x^2 e^x\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q30" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(x \log x\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q30" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(x e^x\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(D)</b></p>
+    <div class="ep-solution"><strong>Reduction of order.</strong> In standard form \(y'' + P y' + Q y = 0\) we have \(P(x) = -\frac{x + 2}{x} = -1 - \frac2x\). A second solution is \[ y_2 = y_1 \int \frac{e^{-\int P\,dx}}{y_1^2} \, dx. \]<div class="ep-par"><strong>Compute.</strong> \(-\int P\,dx = x + 2\log x\), so \(e^{-\int P dx} = x^2 e^x\), and \[ y_2 = x \int \frac{x^2 e^x}{x^2} \, dx = x e^x. \]</div><div class="ep-par"><strong>Check.</strong> For \(y = xe^x\): \(y' = (x + 1)e^x\), \(y'' = (x + 2)e^x\), and \(x^2(x + 2)e^x - x(x + 2)(x + 1)e^x + (x + 2)xe^x = x(x + 2)e^x\,[x - (x + 1) + 1] = 0\). Since \(\frac{xe^x}{x} = e^x\) is not constant, \(y_2\) is independent of \(y_1\).</div><div class="ep-par"><strong>The other options fail:</strong> for \(y = e^x\) the left side is \(x^2 e^x - x(x + 2)e^x + (x + 2)e^x = (2 - x)e^x \ne 0\); similar computations rule out \(x^2 e^x\) and \(x \log x\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q31" data-topic="alg" data-type="mcq" data-marks="2" data-answer="1" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q31">Q.31</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Algebra</span>
+  </div>
+  <div class="ep-q">Let \(G\) be a group of order \(30\). Then the number of Sylow \(5\)-subgroups of \(G\) is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q31" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(6\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q31" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(1\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q31" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(1\) or \(6\), depending on \(G\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q31" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(3\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(B)</b></p>
+    <div class="ep-solution"><strong>Sylow's theorems.</strong> \(n_5 \equiv 1 \pmod 5\) and \(n_5 \mid 6\), so \(n_5 \in \{1, 6\}\); likewise \(n_3 \equiv 1 \pmod 3\) and \(n_3 \mid 10\), so \(n_3 \in \{1, 10\}\). (So (D) is impossible.)<div class="ep-par"><strong>Not both large.</strong> Distinct subgroups of prime order meet only in the identity. If \(n_5 = 6\) and \(n_3 = 10\), there would be \(6 \cdot 4 = 24\) elements of order \(5\) and \(10 \cdot 2 = 20\) of order \(3\), more than \(30\). So \(P_5\) or \(P_3\) (a Sylow subgroup) is normal.</div><div class="ep-par"><strong>Either way \(P_5\) is normal.</strong> If \(P_5 \trianglelefteq G\) we are done. If \(P_3 \trianglelefteq G\), then \(H = P_3 P_5\) is a subgroup of order \(15\); a group of order \(15\) is cyclic (its Sylow subgroups are both normal, since \(n_5 \mid 3\) and \(n_3 \mid 5\) force \(n_5 = n_3 = 1\)). \(H\) has index \(2\), so it is normal in \(G\), and \(P_5\) is the only subgroup of order \(5\) of the cyclic group \(H\), hence characteristic in \(H\) and therefore normal in \(G\).</div><div class="ep-par">So \(n_5 = 1\) for every group of order \(30\): (B). Option (C) would need some group with \(n_5 = 6\), and there is none.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q32" data-topic="fa" data-type="mcq" data-marks="2" data-answer="2" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q32">Q.32</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Functional Analysis</span>
+  </div>
+  <div class="ep-q">Let \(C[0, 1]\) carry the norm \(\|f\|_\infty = \max_{0 \le x \le 1} |f(x)|\), and let \(T : C[0, 1] \to C[0, 1]\) be \[ (Tf)(x) = \int_0^x f(t) \, dt. \] Which one of the following is TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q32" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\|T\| = \frac12\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q32" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(T\) is surjective</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q32" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\|T\| = 1\) and \(T\) is a compact operator</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q32" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(T\) has a non-zero eigenvalue</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(C)</b></p>
+    <div class="ep-solution"><strong>Norm.</strong> \(|(Tf)(x)| \le \int_0^x |f| \le x\|f\|_\infty \le \|f\|_\infty\), so \(\|T\| \le 1\); for \(f \equiv 1\), \(Tf(x) = x\) has norm \(1\). So \(\|T\| = 1\) and (A) is false.<div class="ep-par"><strong>Compact.</strong> If \(\|f\|_\infty \le 1\), then \(|Tf(x)| \le 1\) and \(|Tf(x) - Tf(y)| \le |x - y|\). The image of the unit ball is bounded and equicontinuous, so by the Arzelà–Ascoli theorem it is relatively compact: \(T\) is compact. So (C) is true.</div><div class="ep-par"><strong>Not surjective.</strong> Every \(Tf\) vanishes at \(0\) (and is \(C^1\)), so the constant \(1\) is not in the range: (B) is false.</div><div class="ep-par"><strong>No non-zero eigenvalue.</strong> If \(Tf = \lambda f\) with \(\lambda \ne 0\), then \(f = \frac1\lambda Tf\) is \(C^1\) with \(f' = \frac{1}{\lambda} f\) and \(f(0) = \frac1\lambda (Tf)(0) = 0\); the only solution is \(f = 0\). So (D) is false.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q33" data-topic="num" data-type="mcq" data-marks="2" data-answer="0" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q33">Q.33</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Numerical Analysis</span>
+  </div>
+  <div class="ep-q">Let \(S\) be the approximation to \(\displaystyle\int_0^2 x^4 \, dx\) given by Simpson's \(\frac13\) rule with two subintervals (\(h = 1\)). Then \(S - \displaystyle\int_0^2 x^4 \, dx\) equals</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="radio" name="ans-q33" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\frac{4}{15}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q33" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\frac{2}{15}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q33" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(0\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q33" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(-\frac{4}{15}\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A)</b></p>
+    <div class="ep-solution"><strong>Simpson's rule.</strong> With nodes \(0, 1, 2\) and \(h = 1\): \(S = \frac{h}{3}\left[f(0) + 4f(1) + f(2)\right] = \frac13\left[0 + 4 + 16\right] = \frac{20}{3}\).<div class="ep-par"><strong>Exact value.</strong> \(\int_0^2 x^4\,dx = \frac{32}{5}\).</div><div class="ep-par"><strong>Difference.</strong> \(S - \frac{32}{5} = \frac{100 - 96}{15} = \frac{4}{15}\).</div><div class="ep-par"><strong>Check with the error formula.</strong> Simpson's rule is exact for cubics, and its error is \(\int_a^b f - S = -\frac{h^5}{90} f^{(4)}(\xi)\). For \(f = x^4\), \(f^{(4)} = 24\), so \(S - \int f = \frac{24}{90} = \frac{4}{15}\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q34" data-topic="pde" data-type="mcq" data-marks="2" data-answer="3" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q34">Q.34</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Partial Differential Equations</span>
+  </div>
+  <div class="ep-q">Let \(u(x, t)\) be the solution of \[ u_t = u_{xx}, \quad 0 &lt; x &lt; \pi,\ t &gt; 0; \qquad u(0, t) = u(\pi, t) = 0; \qquad u(x, 0) = \sin x + 3 \sin 2x. \] Then \(u\left(\frac{\pi}{4}, 1\right)\) equals</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q34" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\frac{1}{\sqrt2}\, e^{-1} + 3e^{-2}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q34" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(e^{-1} + 3e^{-4}\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q34" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\frac{1}{\sqrt2}\left(e^{-1} + 3e^{-4}\right)\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q34" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\frac{1}{\sqrt2}\, e^{-1} + 3e^{-4}\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(D)</b></p>
+    <div class="ep-solution"><strong>Separation of variables.</strong> The solutions \(e^{-n^2 t}\sin nx\) satisfy the equation and the boundary conditions, so \[ u(x, t) = \sum_{n \ge 1} b_n e^{-n^2 t} \sin nx, \] with \(b_n\) the sine coefficients of \(u(x, 0)\). Here \(b_1 = 1\), \(b_2 = 3\) and all others vanish: \[ u(x, t) = e^{-t}\sin x + 3e^{-4t}\sin 2x. \]<div class="ep-par"><strong>Value.</strong> At \(x = \frac\pi4\), \(t = 1\): \(\sin\frac\pi4 = \frac{1}{\sqrt2}\) and \(\sin\frac\pi2 = 1\), so \(u = \frac{1}{\sqrt2}e^{-1} + 3e^{-4}\).</div><div class="ep-par">(The mode \(\sin 2x\) decays like \(e^{-4t}\), not \(e^{-2t}\): that is the slip in (A).)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q35" data-topic="top" data-type="mcq" data-marks="2" data-answer="1" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q35">Q.35</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Topology</span>
+  </div>
+  <div class="ep-q">Let \(A = \left\{ \left(x, \sin\frac1x\right) : 0 &lt; x \le 1 \right\} \subset \mathbb{R}^2\) and let \(X = \overline{A}\) be its closure in \(\mathbb{R}^2\). Which one of the following is TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q35" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(X\) is not connected</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q35" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(X\) is connected but not path-connected</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q35" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(X\) is path-connected</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q35" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(X\) is not compact</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(B)</b></p>
+    <div class="ep-solution"><strong>The closure.</strong> \(X = A \cup \left(\{0\} \times [-1, 1]\right)\): every point \((0, c)\) with \(|c| \le 1\) is a limit of points of \(A\) (take \(x_k \to 0\) with \(\sin\frac{1}{x_k} = c\)), and no other new points appear.<div class="ep-par"><strong>Connected.</strong> \(A\) is the image of the interval \((0, 1]\) under a continuous map, so it is connected; the closure of a connected set is connected. So (A) is false.</div><div class="ep-par"><strong>Compact.</strong> \(X\) is closed and bounded in \(\mathbb{R}^2\), so it is compact: (D) is false.</div><div class="ep-par"><strong>Not path-connected.</strong> Suppose \(\gamma : [0, 1] \to X\) is a path from \((0, 0)\) to a point of \(A\). Let \(s = \sup\{t : \gamma(t) \in \{0\} \times [-1, 1]\}\); then \(\gamma(s)\) is on the segment and \(\gamma(t) \in A\) for \(t &gt; s\). As \(t \downarrow s\), the first coordinate of \(\gamma(t)\) tends to \(0\) through positive values, so \(\gamma(t)\) passes through points where \(\sin\frac1x = 1\) and points where it is \(-1\), arbitrarily close to \(s\). Then the second coordinate of \(\gamma\) has no limit at \(s\), contradicting continuity. So (C) is false and (B) is true. (This is the topologist's sine curve.)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q36" data-topic="lp" data-type="mcq" data-marks="2" data-answer="2" data-negative="1">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q36">Q.36</a>
+    <span class="ep-tag ep-tag-type" title="Multiple choice: one option is correct">MCQ</span>
+    <span class="ep-tag">2 marks, −2/3 if wrong</span>
+    <span class="ep-tag">Linear Programming</span>
+  </div>
+  <div class="ep-q">Consider the linear programming problem \[ \text{maximize } 5x_1 + 4x_2 \quad \text{subject to} \quad 6x_1 + 4x_2 \le 24, \quad x_1 + 2x_2 \le 6, \quad x_1, x_2 \ge 0. \] An optimal solution \((y_1, y_2)\) of its dual problem is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q36" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\left(\frac12, \frac34\right)\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q36" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\left(\frac56, 0\right)\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q36" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\left(\frac34, \frac12\right)\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q36" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\((0, 2)\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(C)</b></p>
+    <div class="ep-solution"><strong>The dual.</strong> minimize \(24y_1 + 6y_2\) subject to \(6y_1 + y_2 \ge 5\), \(4y_1 + 2y_2 \ge 4\), \(y_1, y_2 \ge 0\).<div class="ep-par"><strong>The primal optimum.</strong> The vertices of the primal region are \((0, 0)\), \((4, 0)\), \((0, 3)\) and the meeting point of the two lines: \(6x_1 + 4x_2 = 24\) and \(x_1 + 2x_2 = 6\) give \(x_1 = 3\), \(x_2 = \frac32\). The objective there is \(15 + 6 = 21\), larger than \(20\) at \((4, 0)\) and \(12\) at \((0, 3)\). So the optimum is \(21\) at \(\left(3, \frac32\right)\).</div><div class="ep-par"><strong>Complementary slackness.</strong> Both \(x_1, x_2 &gt; 0\), so both dual constraints hold with equality: \(6y_1 + y_2 = 5\) and \(4y_1 + 2y_2 = 4\). Hence \(y_1 = \frac34\), \(y_2 = \frac12\), with dual objective \(24 \cdot \frac34 + 6 \cdot \frac12 = 21\), equal to the primal optimum, as duality requires.</div><div class="ep-par"><strong>The other options are infeasible:</strong> \(\left(\frac12, \frac34\right)\) gives \(6y_1 + y_2 = 3.75 &lt; 5\); \(\left(\frac56, 0\right)\) gives \(4y_1 + 2y_2 = \frac{10}{3} &lt; 4\); \((0, 2)\) gives \(6y_1 + y_2 = 2 &lt; 5\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q37" data-topic="la" data-type="msq" data-marks="2" data-answer="1,2,3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q37">Q.37</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Linear Algebra</span>
+  </div>
+  <div class="ep-q">Let \(V\) be the real vector space of polynomials of degree at most \(3\), and let \(T : V \to V\) be \(T(p) = p''\) (the second derivative). Which of the following is/are TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q37" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(T\) is diagonalizable</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q37" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(T\) is nilpotent</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q37" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">the minimal polynomial of \(T\) is \(x^2\)</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q37" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\operatorname{rank}(T) = 2\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(B), (C) and (D)</b></p>
+    <div class="ep-solution"><strong>The action.</strong> On the basis \(1, x, x^2, x^3\): \(T(1) = T(x) = 0\), \(T(x^2) = 2\), \(T(x^3) = 6x\).<div class="ep-par"><strong>(D) true.</strong> The image is spanned by \(2\) and \(6x\): it is the space of polynomials of degree at most \(1\), of dimension \(2\).</div><div class="ep-par"><strong>(B) true.</strong> \(T^2(p) = p'''' = 0\) for every \(p\) of degree at most \(3\).</div><div class="ep-par"><strong>(C) true.</strong> \(T^2 = 0\) but \(T \ne 0\) (since \(T(x^2) = 2\)), so the minimal polynomial is \(x^2\).</div><div class="ep-par"><strong>(A) false.</strong> The only eigenvalue of a nilpotent map is \(0\), so a diagonalizable nilpotent map is \(0\); \(T \ne 0\). (Equivalently, the minimal polynomial \(x^2\) has a repeated root.)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q38" data-topic="ra" data-type="msq" data-marks="2" data-answer="1,3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q38">Q.38</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Real Analysis</span>
+  </div>
+  <div class="ep-q">Which of the following functions is/are uniformly continuous on the given domain?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q38" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(f(x) = x^2\) on \(\mathbb{R}\)</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q38" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(f(x) = \sqrt{x}\) on \([0, \infty)\)</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q38" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(f(x) = \sin\left(x^2\right)\) on \(\mathbb{R}\)</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q38" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(f(x) = x \sin\frac1x\) on \((0, 1)\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(B) and (D)</b></p>
+    <div class="ep-solution"><strong>(B) yes.</strong> For \(x, y \ge 0\), \(|\sqrt{x} - \sqrt{y}| \le \sqrt{|x - y|}\) (square both sides: with \(x \ge y\), \(x - 2\sqrt{xy} + y \le x - y\) because \(\sqrt{xy} \ge y\)). So \(\delta = \varepsilon^2\) works everywhere.<div class="ep-par"><strong>(D) yes.</strong> \(x\sin\frac1x \to 0\) as \(x \to 0^+\) and tends to \(\sin 1\) as \(x \to 1^-\), so \(f\) extends to a continuous function on \([0, 1]\), which is uniformly continuous because \([0, 1]\) is compact; so is its restriction to \((0, 1)\).</div><div class="ep-par"><strong>(A) no.</strong> With \(x = n + \frac1n\) and \(y = n\): \(|x - y| = \frac1n \to 0\) but \(x^2 - y^2 = 2 + \frac{1}{n^2} &gt; 2\).</div><div class="ep-par"><strong>(C) no.</strong> With \(x_n = \sqrt{(n + \frac12)\pi}\) and \(y_n = \sqrt{n\pi}\): \(|\sin x_n^2 - \sin y_n^2| = 1\), while \(x_n - y_n = \frac{\pi/2}{x_n + y_n} \to 0\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q39" data-topic="ca" data-type="msq" data-marks="2" data-answer="0,2,3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q39">Q.39</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Complex Analysis</span>
+  </div>
+  <div class="ep-q">Which of the following statements is/are TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q39" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">if \(f\) is entire and \(f\left(\frac1n\right) = 0\) for every \(n \in \mathbb{N}\), then \(f\) is identically zero</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q39" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">there is a non-constant entire function \(f\) with \(f(z + 1) = f(z)\) and \(f(z + i) = f(z)\) for every \(z \in \mathbb{C}\)</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q39" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">if \(f\) is entire and \(\operatorname{Re} f(z) \le 0\) for every \(z\), then \(f\) is constant</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q39" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">if \(f\) is entire and \(|f(z)| \le 1 + |z|^{1/2}\) for every \(z\), then \(f\) is constant</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A), (C) and (D)</b></p>
+    <div class="ep-solution"><strong>(A) true.</strong> The zeros \(\frac1n\) accumulate at \(0\), a point of the connected domain \(\mathbb{C}\); by the identity theorem \(f \equiv 0\).<div class="ep-par"><strong>(B) false.</strong> Such an \(f\) is determined by its values on the closed square \([0, 1] \times [0, 1]\), which is compact, so \(f\) is bounded; by Liouville's theorem it is constant.</div><div class="ep-par"><strong>(C) true.</strong> \(g = e^{f}\) is entire with \(|g| = e^{\operatorname{Re} f} \le 1\), so \(g\) is constant by Liouville; then \(g' = f' e^f = 0\) gives \(f' = 0\), so \(f\) is constant.</div><div class="ep-par"><strong>(D) true.</strong> By Cauchy's estimate on \(|z| = R\), \(|f'(0)| \le \frac{1 + R^{1/2}}{R} \to 0\) as \(R \to \infty\), and the same argument at any centre \(a\) (where \(|f| \le 1 + (|a| + R)^{1/2}\) on \(|z - a| = R\)) gives \(f'(a) = 0\). So \(f' \equiv 0\) and \(f\) is constant.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q40" data-topic="alg" data-type="msq" data-marks="2" data-answer="0,2">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q40">Q.40</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Algebra</span>
+  </div>
+  <div class="ep-q">Which of the following rings is/are principal ideal domains?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q40" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\mathbb{Z}[i]\)</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q40" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\mathbb{Z}[x]\)</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q40" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\mathbb{Q}[x]\)</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q40" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(\mathbb{Z}\left[\sqrt{-5}\right]\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A) and (C)</b></p>
+    <div class="ep-solution"><strong>(A) yes.</strong> \(\mathbb{Z}[i]\) is Euclidean for the norm \(N(a + bi) = a^2 + b^2\): dividing \(\alpha\) by \(\beta \ne 0\), round the real and imaginary parts of \(\alpha/\beta\) to the nearest integers to get \(q\), and then \(N(\alpha - q\beta) \le \frac12 N(\beta)\). So it is a PID.<div class="ep-par"><strong>(B) no.</strong> The ideal \((2, x)\) of \(\mathbb{Z}[x]\) is not principal: a generator would divide \(2\), so it would be \(\pm1\) or \(\pm2\); \(\pm1\) is not in \((2, x)\) (every element has even constant term), and \(\pm 2\) does not divide \(x\).</div><div class="ep-par"><strong>(C) yes.</strong> \(\mathbb{Q}[x]\) is a polynomial ring over a field, a Euclidean domain (division with remainder by degree), hence a PID.</div><div class="ep-par"><strong>(D) no.</strong> In \(\mathbb{Z}[\sqrt{-5}]\), \(6 = 2 \cdot 3 = (1 + \sqrt{-5})(1 - \sqrt{-5})\) are two factorizations into irreducibles (checked with the norm \(a^2 + 5b^2\), which takes no value \(2\) or \(3\)). So it is not a UFD, and hence not a PID.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q41" data-topic="fa" data-type="msq" data-marks="2" data-answer="0,1,3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q41">Q.41</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Functional Analysis</span>
+  </div>
+  <div class="ep-q">Let \(H\) be an infinite-dimensional separable Hilbert space with an orthonormal basis \(\{e_n\}_{n \ge 1}\). Which of the following is/are TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q41" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(e_n \to 0\) weakly, that is, \(\langle e_n, x \rangle \to 0\) for every \(x \in H\)</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q41" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\sum_{n=1}^{\infty} |\langle x, e_n \rangle|^2 = \|x\|^2\) for every \(x \in H\)</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q41" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(e_n \to 0\) in norm</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q41" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">every bounded sequence in \(H\) has a weakly convergent subsequence</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A), (B) and (D)</b></p>
+    <div class="ep-solution"><strong>(A) true.</strong> By Bessel's (or Parseval's) inequality \(\sum |\langle x, e_n \rangle|^2 \le \|x\|^2 &lt; \infty\), so the terms tend to \(0\): \(\langle e_n, x \rangle \to 0\).<div class="ep-par"><strong>(B) true.</strong> This is Parseval's identity, which holds because \(\{e_n\}\) is an orthonormal basis (complete).</div><div class="ep-par"><strong>(C) false.</strong> \(\|e_n\| = 1\) for every \(n\). (Also \(\|e_n - e_m\| = \sqrt2\) for \(n \ne m\), so no subsequence converges in norm.)</div><div class="ep-par"><strong>(D) true.</strong> A Hilbert space is reflexive, and in a reflexive space bounded sequences have weakly convergent subsequences. (For separable \(H\) this can also be shown with a diagonal argument on the coordinates \(\langle x_k, e_n \rangle\).)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q42" data-topic="top" data-type="msq" data-marks="2" data-answer="0,1,2">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q42">Q.42</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Topology</span>
+  </div>
+  <div class="ep-q">Let \(f : X \to Y\) be a continuous surjective map between topological spaces. Which of the following is/are TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q42" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">if \(X\) is compact, then \(Y\) is compact</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q42" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">if \(X\) is connected, then \(Y\) is connected</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q42" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">if \(X\) has a countable dense subset, then so does \(Y\)</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q42" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">if \(X\) is Hausdorff, then \(Y\) is Hausdorff</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A), (B) and (C)</b></p>
+    <div class="ep-solution"><strong>(A) true.</strong> An open cover \(\{V_i\}\) of \(Y\) gives the open cover \(\{f^{-1}(V_i)\}\) of \(X\); a finite subcover of it maps onto a finite subcover of \(Y\) (surjectivity gives \(f(f^{-1}(V_i)) = V_i\)).<div class="ep-par"><strong>(B) true.</strong> If \(Y = U \cup V\) with \(U, V\) disjoint, open and non-empty, then \(X = f^{-1}(U) \cup f^{-1}(V)\) splits \(X\) the same way (the preimages are non-empty because \(f\) is onto).</div><div class="ep-par"><strong>(C) true.</strong> If \(D\) is countable and dense in \(X\), then \(f(D)\) is countable, and \(Y = f(X) = f(\overline{D}) \subseteq \overline{f(D)}\) by continuity; so \(f(D)\) is dense in \(Y\).</div><div class="ep-par"><strong>(D) false.</strong> The identity map from \(\mathbb{R}\) with the usual topology onto \(\mathbb{R}\) with the cofinite topology is continuous (cofinite open sets are open in the usual topology) and onto, but the cofinite topology is not Hausdorff.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q43" data-topic="calc" data-type="msq" data-marks="2" data-answer="0,1,3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q43">Q.43</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Calculus</span>
+  </div>
+  <div class="ep-q">Let \(f(x, y) = x^3 - 3x + y^2\) on \(\mathbb{R}^2\). Which of the following is/are TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q43" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(f\) has exactly two critical points</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q43" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(f\) has a local minimum at \((1, 0)\)</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q43" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(f\) has a global minimum on \(\mathbb{R}^2\)</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q43" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\((-1, 0)\) is a saddle point of \(f\)</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A), (B) and (D)</b></p>
+    <div class="ep-solution"><strong>Critical points.</strong> \(f_x = 3x^2 - 3 = 0\) and \(f_y = 2y = 0\) give \((1, 0)\) and \((-1, 0)\): exactly two, so (A) is true.<div class="ep-par"><strong>Second derivative test.</strong> \(f_{xx} = 6x\), \(f_{yy} = 2\), \(f_{xy} = 0\), so the Hessian determinant is \(D = 12x\). <ul><li> At \((1, 0)\): \(D = 12 &gt; 0\) and \(f_{xx} = 6 &gt; 0\): a local minimum. (B) is true. </li><li> At \((-1, 0)\): \(D = -12 &lt; 0\): a saddle point. (D) is true. </li></ul></div><div class="ep-par"><strong>(C) false.</strong> \(f(x, 0) = x^3 - 3x \to -\infty\) as \(x \to -\infty\), so \(f\) is unbounded below.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q44" data-topic="ode" data-type="msq" data-marks="2" data-answer="2,3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q44">Q.44</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Ordinary Differential Equations</span>
+  </div>
+  <div class="ep-q">Consider the system \(X' = AX\) with \[ A = \begin{pmatrix} 0 &amp; 1 \\ -2 &amp; -3 \end{pmatrix}, \qquad X(t) \in \mathbb{R}^2. \] Which of the following is/are TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q44" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">the origin is a saddle point</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q44" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">the system has a non-zero periodic solution</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q44" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(X(t) = \begin{pmatrix} e^{-t} \\ -e^{-t} \end{pmatrix}\) is a solution</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q44" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">the origin is asymptotically stable</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(C) and (D)</b></p>
+    <div class="ep-solution"><strong>Eigenvalues.</strong> \(\det(A - \lambda I) = \lambda^2 + 3\lambda + 2 = (\lambda + 1)(\lambda + 2)\), so the eigenvalues are \(-1\) and \(-2\).<div class="ep-par"><strong>(D) true, (A) false.</strong> Both eigenvalues are real and negative: the origin is a stable node, and every solution tends to \(0\). A saddle needs eigenvalues of opposite signs.</div><div class="ep-par"><strong>(C) true.</strong> An eigenvector for \(-1\) solves \((A + I)v = 0\): \(v_1 + v_2 = 0\), so \(v = (1, -1)^T\), and \(e^{-t}v\) is a solution. Directly: \(X' = (-e^{-t}, e^{-t})^T\) and \(AX = (-e^{-t},\ -2e^{-t} + 3e^{-t})^T = (-e^{-t}, e^{-t})^T\).</div><div class="ep-par"><strong>(B) false.</strong> Every solution is \(c_1 e^{-t}v_1 + c_2 e^{-2t}v_2\), which tends to \(0\); a non-zero periodic solution would not.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q45" data-topic="num" data-type="msq" data-marks="2" data-answer="1,2,3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q45">Q.45</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Numerical Analysis</span>
+  </div>
+  <div class="ep-q">Consider the linear system \(Ax = b\) with \[ A = \begin{pmatrix} 4 &amp; 1 \\ 2 &amp; 5 \end{pmatrix}. \] Which of the following is/are TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q45" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">the spectral radius of the Gauss–Seidel iteration matrix is larger than that of the Jacobi iteration matrix</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q45" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">the Jacobi method converges for every initial guess</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q45" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">the spectral radius of the Jacobi iteration matrix is \(\frac{1}{\sqrt{10}}\)</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q45" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">the Gauss–Seidel method converges for every initial guess</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(B), (C) and (D)</b></p>
+    <div class="ep-solution"><strong>(B) and (D) true.</strong> \(A\) is strictly diagonally dominant by rows (\(4 &gt; 1\), \(5 &gt; 2\)), and for such matrices both the Jacobi and the Gauss–Seidel methods converge from every initial guess.<div class="ep-par"><strong>(C) true.</strong> The Jacobi matrix is \(J = -D^{-1}(L + U) = \begin{pmatrix} 0 &amp; -\frac14 \\ -\frac25 &amp; 0 \end{pmatrix}\), with \(\lambda^2 = \frac14 \cdot \frac25 = \frac{1}{10}\): \(\rho(J) = \frac{1}{\sqrt{10}} \approx 0.316\).</div><div class="ep-par"><strong>(A) false.</strong> The Gauss–Seidel matrix is \(G = -(D + L)^{-1}U\). Here \((D + L)^{-1} = \begin{pmatrix} \frac14 &amp; 0 \\ -\frac{1}{10} &amp; \frac15 \end{pmatrix}\) and \(U = \begin{pmatrix} 0 &amp; 1 \\ 0 &amp; 0 \end{pmatrix}\), so \(G = \begin{pmatrix} 0 &amp; -\frac14 \\ 0 &amp; \frac{1}{10} \end{pmatrix}\), with eigenvalues \(0\) and \(\frac{1}{10}\): \(\rho(G) = \frac{1}{10} = \rho(J)^2 &lt; \rho(J)\). Gauss–Seidel converges faster here.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q46" data-topic="lp" data-type="msq" data-marks="2" data-answer="0,1,3">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q46">Q.46</a>
+    <span class="ep-tag ep-tag-type" title="Multiple select: one or more options are correct">MSQ</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Linear Programming</span>
+  </div>
+  <div class="ep-q">Consider the linear programming problem \[ \text{maximize } x_1 + x_2 \quad \text{subject to} \quad x_1 - x_2 \le 1, \quad -x_1 + x_2 \le 1, \quad x_1, x_2 \ge 0. \] Which of the following is/are TRUE?</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q46" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">the feasible region is unbounded</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q46" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\((1, 0)\) is an extreme point of the feasible region</span></label><label class="ep-opt" data-right="0"><input type="checkbox" name="ans-q46" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">the problem has an optimal solution</span></label><label class="ep-opt" data-right="1"><input type="checkbox" name="ans-q46" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">the dual problem has no feasible solution</span></label></fieldset>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>(A), (B) and (D)</b></p>
+    <div class="ep-solution"><strong>(A) true and (C) false.</strong> The points \((t, t)\), \(t \ge 0\), satisfy all the constraints, and the objective there is \(2t \to \infty\). So the region is unbounded and the objective is unbounded above: there is no optimal solution.<div class="ep-par"><strong>(B) true.</strong> \((1, 0)\) is feasible, and two linearly independent constraints are active there: \(x_1 - x_2 = 1\) and \(x_2 = 0\). A feasible point where \(2\) independent constraints are active in \(\mathbb{R}^2\) is an extreme point.</div><div class="ep-par"><strong>(D) true.</strong> If the dual had a feasible solution, weak duality would bound the primal objective by the dual objective, but the primal objective is unbounded. Directly, the dual is: minimize \(y_1 + y_2\) subject to \(y_1 - y_2 \ge 1\), \(-y_1 + y_2 \ge 1\), \(y \ge 0\); adding the two constraints gives \(0 \ge 2\), impossible.</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q47" data-topic="la" data-type="nat" data-marks="2" data-answer="60.2:60.31">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q47">Q.47</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Linear Algebra</span>
+  </div>
+  <div class="ep-q">Let \(A\) be the \(3 \times 3\) real matrix all of whose entries are \(1\). The sum of all the entries of \(e^{A}\) is <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q47">Your answer</label><input type="text" id="nat-q47" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 60.20 to 60.31</b></p>
+    <div class="ep-solution"><strong>Powers of \(A\).</strong> Each entry of \(A^2\) is \(1 + 1 + 1 = 3\), so \(A^2 = 3A\), and by induction \(A^k = 3^{k-1}A\) for \(k \ge 1\).<div class="ep-par"><strong>The exponential.</strong> \[ e^A = I + \sum_{k \ge 1} \frac{A^k}{k!} = I + \left(\sum_{k \ge 1} \frac{3^{k-1}}{k!}\right) A = I + \frac{e^3 - 1}{3}\, A. \]</div><div class="ep-par"><strong>Sum of entries.</strong> The entries of \(I\) add up to \(3\) and those of \(A\) to \(9\), so the sum is \[ 3 + 9 \cdot \frac{e^3 - 1}{3} = 3 + 3(e^3 - 1) = 3e^3 \approx 60.26. \]</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q48" data-topic="calc" data-type="nat" data-marks="2" data-answer="25.1:25.16">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q48">Q.48</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Calculus</span>
+  </div>
+  <div class="ep-q">Let \(C\) be the circle \(x^2 + y^2 = 4\), oriented counterclockwise. The value of \[ \oint_C (x^2 - y)\, dx + (x + y^2)\, dy \] is <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q48">Your answer</label><input type="text" id="nat-q48" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 25.10 to 25.16</b></p>
+    <div class="ep-solution"><strong>Green's theorem.</strong> For \(P = x^2 - y\) and \(Q = x + y^2\), with \(D\) the disc \(x^2 + y^2 \le 4\), \[ \oint_C P\,dx + Q\,dy = \iint_D \left( \frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y} \right) dA
+   = \iint_D (1 - (-1))\, dA = 2 \cdot \operatorname{area}(D) = 2 \cdot 4\pi = 8\pi. \]<div class="ep-par"><strong>Value.</strong> \(8\pi \approx 25.13\).</div><div class="ep-par">(Check directly: with \(x = 2\cos t\), \(y = 2\sin t\), the terms \(x^2\,dx\) and \(y^2\,dy\) integrate to \(0\) over a closed curve, and \(-y\,dx + x\,dy = 4\,dt\), giving \(\int_0^{2\pi} 4\,dt = 8\pi\).)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q49" data-topic="ra" data-type="nat" data-marks="2" data-answer="0.78:0.79">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q49">Q.49</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Real Analysis</span>
+  </div>
+  <div class="ep-q">The value of \[ \lim_{n \to \infty} \sum_{k=1}^{n} \frac{n}{n^2 + k^2} \] is <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q49">Your answer</label><input type="text" id="nat-q49" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 0.78 to 0.79</b></p>
+    <div class="ep-solution"><strong>A Riemann sum.</strong> Divide the numerator and the denominator by \(n^2\): \[ \sum_{k=1}^{n} \frac{n}{n^2 + k^2} = \frac1n \sum_{k=1}^{n} \frac{1}{1 + (k/n)^2}, \] a right-endpoint Riemann sum of \(f(x) = \frac{1}{1 + x^2}\) on \([0, 1]\) with \(n\) equal parts.<div class="ep-par"><strong>Limit.</strong> Since \(f\) is continuous, the sums tend to \(\int_0^1 \frac{dx}{1 + x^2} = \tan^{-1} 1 = \frac{\pi}{4} \approx 0.785\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q50" data-topic="ca" data-type="nat" data-marks="2" data-answer="0.52:0.53">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q50">Q.50</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Complex Analysis</span>
+  </div>
+  <div class="ep-q">The value of \[ \int_{-\infty}^{\infty} \frac{dx}{(x^2 + 1)(x^2 + 4)} \] is <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q50">Your answer</label><input type="text" id="nat-q50" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 0.52 to 0.53</b></p>
+    <div class="ep-solution"><strong>Residues.</strong> Let \(f(z) = \frac{1}{(z^2 + 1)(z^2 + 4)}\). It decays like \(|z|^{-4}\), so the integral over a large upper semicircle tends to \(0\), and the integral equals \(2\pi i\) times the sum of the residues in the upper half-plane, at \(z = i\) and \(z = 2i\): \[ \operatorname{Res}_{z=i} f = \frac{1}{2i \cdot (i^2 + 4)} = \frac{1}{6i}, \qquad
+   \operatorname{Res}_{z=2i} f = \frac{1}{\left((2i)^2 + 1\right) \cdot 4i} = -\frac{1}{12i}. \]<div class="ep-par"><strong>Value.</strong> \(2\pi i\left(\frac{1}{6i} - \frac{1}{12i}\right) = 2\pi \cdot \frac{1}{12} = \frac{\pi}{6} \approx 0.524\).</div><div class="ep-par">(Check with partial fractions: \(\frac{1}{(x^2+1)(x^2+4)} = \frac13\left(\frac{1}{x^2 + 1} - \frac{1}{x^2 + 4}\right)\), whose integral is \(\frac13\left(\pi - \frac{\pi}{2}\right) = \frac{\pi}{6}\).)</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q51" data-topic="ode" data-type="nat" data-marks="2" data-answer="4:4.03">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q51">Q.51</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Ordinary Differential Equations</span>
+  </div>
+  <div class="ep-q">Let \(y(x)\) be the solution of \[ y'' - 3y' + 2y = e^{3x}, \qquad y(0) = 0, \quad y'(0) = 0. \] Then \(y(1) = \) <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q51">Your answer</label><input type="text" id="nat-q51" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 4.00 to 4.03</b></p>
+    <div class="ep-solution"><strong>Homogeneous part.</strong> \(m^2 - 3m + 2 = (m - 1)(m - 2)\), so \(y_h = c_1 e^x + c_2 e^{2x}\).<div class="ep-par"><strong>Particular solution.</strong> \(3\) is not a root, so try \(y_p = Ae^{3x}\): \((9A - 9A + 2A)e^{3x} = e^{3x}\), so \(A = \frac12\).</div><div class="ep-par"><strong>Initial conditions.</strong> \(y = c_1 e^x + c_2 e^{2x} + \frac12 e^{3x}\) with \(y(0) = c_1 + c_2 + \frac12 = 0\) and \(y'(0) = c_1 + 2c_2 + \frac32 = 0\). Subtracting, \(c_2 = -1\), and then \(c_1 = \frac12\): \[ y(x) = \frac12 e^x - e^{2x} + \frac12 e^{3x} = \frac{e^x}{2}\left(e^x - 1\right)^2. \]</div><div class="ep-par"><strong>Value.</strong> \(y(1) = \frac{e}{2}(e - 1)^2 \approx 1.3591 \times 2.9525 \approx 4.01\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q52" data-topic="alg" data-type="nat" data-marks="2" data-answer="10">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q52">Q.52</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Algebra</span>
+  </div>
+  <div class="ep-q">The number of abelian groups of order \(720\), up to isomorphism, is <span class="ep-blank" role="img" aria-label="blank"></span>.</div><div class="ep-nat"><label class="tl-label" for="nat-q52">Your answer</label><input type="text" id="nat-q52" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>10</b></p>
+    <div class="ep-solution"><strong>Factor the order.</strong> \(720 = 2^4 \cdot 3^2 \cdot 5\).<div class="ep-par"><strong>Structure theorem.</strong> A finite abelian group is the direct product of its Sylow subgroups, and an abelian group of order \(p^k\) is a product of cyclic groups whose orders \(p^{a_1}, \dots\) have \(a_1 + a_2 + \dots = k\). So abelian groups of order \(p^k\) correspond to partitions of \(k\).</div><div class="ep-par"><strong>Count.</strong> Partitions of \(4\): \(4,\ 3{+}1,\ 2{+}2,\ 2{+}1{+}1,\ 1{+}1{+}1{+}1\), that is \(5\). Partitions of \(2\): \(2\). Partitions of \(1\): \(1\). In all \(5 \times 2 \times 1 = 10\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q53" data-topic="fa" data-type="nat" data-marks="2" data-answer="0.42:0.43">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q53">Q.53</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Functional Analysis</span>
+  </div>
+  <div class="ep-q">In the real Hilbert space \(L^2[-1, 1]\), with \(\langle f, g \rangle = \int_{-1}^{1} f(x) g(x) \, dx\), let \(M\) be the subspace of polynomials of degree at most \(1\). The distance from \(f(x) = x^2\) to \(M\) is <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q53">Your answer</label><input type="text" id="nat-q53" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 0.42 to 0.43</b></p>
+    <div class="ep-solution"><strong>Orthogonal projection.</strong> The distance is \(\|f - Pf\|\), where \(Pf\) is the orthogonal projection of \(f\) on \(M\). The functions \(1\) and \(x\) are orthogonal (\(\int_{-1}^1 x\,dx = 0\)) and span \(M\), so \[ Pf = \frac{\langle x^2, 1 \rangle}{\langle 1, 1 \rangle}\, 1 + \frac{\langle x^2, x \rangle}{\langle x, x \rangle}\, x
+      = \frac{2/3}{2} + 0 = \frac13, \] since \(\langle x^2, x \rangle = \int_{-1}^1 x^3\,dx = 0\).<div class="ep-par"><strong>Distance.</strong> \[ \left\| x^2 - \tfrac13 \right\|^2 = \int_{-1}^{1} \left(x^4 - \tfrac23 x^2 + \tfrac19\right) dx = \frac25 - \frac49 + \frac29 = \frac{8}{45}, \] so the distance is \(\sqrt{8/45} = \frac{2\sqrt{10}}{15} \approx 0.4216\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q54" data-topic="num" data-type="nat" data-marks="2" data-answer="1.241:1.243">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q54">Q.54</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Numerical Analysis</span>
+  </div>
+  <div class="ep-q">The initial value problem \(y' = x + y\), \(y(0) = 1\), is solved by the modified Euler method (Heun's method) \[ y_{n+1} = y_n + \frac{h}{2}\,(k_1 + k_2), \] where \(k_1 = f(x_n, y_n)\) and \(k_2 = f(x_n + h,\ y_n + h k_1)\), with step size \(h = 0.1\). The approximation to \(y(0.2)\) is <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to three decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q54">Your answer</label><input type="text" id="nat-q54" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 1.241 to 1.243</b></p>
+    <div class="ep-solution"><strong>First step</strong> (\(x_0 = 0\), \(y_0 = 1\)). \(k_1 = f(0, 1) = 1\); the predictor is \(1 + 0.1 \cdot 1 = 1.1\), and \(k_2 = f(0.1, 1.1) = 1.2\). So \(y_1 = 1 + 0.05\,(1 + 1.2) = 1.11\).<div class="ep-par"><strong>Second step</strong> (\(x_1 = 0.1\), \(y_1 = 1.11\)). \(k_1 = f(0.1, 1.11) = 1.21\); the predictor is \(1.11 + 0.121 = 1.231\), and \(k_2 = f(0.2, 1.231) = 1.431\). So \[ y_2 = 1.11 + 0.05\,(1.21 + 1.431) = 1.11 + 0.13205 = 1.24205. \]</div><div class="ep-par"><strong>Check.</strong> The exact solution is \(y = 2e^x - x - 1\), with \(y(0.2) = 2e^{0.2} - 1.2 \approx 1.24281\); the method is of order \(2\), and the error here is about \(0.0008\).</div></div>
+  </details>
+</article>
+
+<article class="ep-qcard" id="q55" data-topic="pde" data-type="nat" data-marks="2" data-answer="1.5:1.52">
+  <div class="ep-qhead">
+    <a class="ep-qno" href="#q55">Q.55</a>
+    <span class="ep-tag ep-tag-type" title="Numerical answer: the answer is a number">NAT</span>
+    <span class="ep-tag">2 marks</span>
+    <span class="ep-tag">Partial Differential Equations</span>
+  </div>
+  <div class="ep-q">Let \(u(x, t)\) be the solution of \[ u_{tt} = 4u_{xx}, \quad x \in \mathbb{R},\ t &gt; 0, \] with \(u(x, 0) = e^{-x^2}\) and \(u_t(x, 0) = 2x\). Then \(u\left(1, \frac12\right) = \) <span class="ep-blank" role="img" aria-label="blank"></span> (rounded off to two decimal places).</div><div class="ep-nat"><label class="tl-label" for="nat-q55">Your answer</label><input type="text" id="nat-q55" inputmode="decimal" autocomplete="off" spellcheck="false"></div>
+  <div class="ep-try" hidden>
+    <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
+    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
+    <p class="ep-verdict" aria-live="polite"></p>
+  </div>
+  <details class="ep-sol">
+    <summary>Answer and solution</summary>
+    <p class="ep-ans">Answer: <b>any number from 1.50 to 1.52</b></p>
+    <div class="ep-solution"><strong>d'Alembert's formula.</strong> For \(u_{tt} = c^2 u_{xx}\) with \(u(x, 0) = f(x)\) and \(u_t(x, 0) = g(x)\), \[ u(x, t) = \frac{f(x - ct) + f(x + ct)}{2} + \frac{1}{2c} \int_{x - ct}^{x + ct} g(s) \, ds. \]<div class="ep-par"><strong>Here</strong> \(c = 2\), \(f(x) = e^{-x^2}\) and \(g(s) = 2s\), so \[ \frac{1}{4} \int_{x - 2t}^{x + 2t} 2s \, ds = \frac14\left[(x + 2t)^2 - (x - 2t)^2\right] = 2xt, \] and \(u(x, t) = \frac12\left(e^{-(x - 2t)^2} + e^{-(x + 2t)^2}\right) + 2xt\).</div><div class="ep-par"><strong>Value.</strong> At \(x = 1\), \(t = \frac12\): \(x - 2t = 0\) and \(x + 2t = 2\), so \(u = \frac12\left(1 + e^{-4}\right) + 1 \approx 0.5092 + 1 = 1.509\).</div></div>
+  </details>
+</article>
+              </section>
+
+              <section class="tl-card ep-key" id="key" aria-labelledby="key-h">
+                <h2 class="tl-h2" id="key-h">Answer key</h2>
+                <div class="ep-keygrid">
+                  <a href="#q1"><span>Q.1</span> <b>(C)</b></a>
+                  <a href="#q2"><span>Q.2</span> <b>(D)</b></a>
+                  <a href="#q3"><span>Q.3</span> <b>(B)</b></a>
+                  <a href="#q4"><span>Q.4</span> <b>(C)</b></a>
+                  <a href="#q5"><span>Q.5</span> <b>(A)</b></a>
+                  <a href="#q6"><span>Q.6</span> <b>(D)</b></a>
+                  <a href="#q7"><span>Q.7</span> <b>(C)</b></a>
+                  <a href="#q8"><span>Q.8</span> <b>(B)</b></a>
+                  <a href="#q9"><span>Q.9</span> <b>(D)</b></a>
+                  <a href="#q10"><span>Q.10</span> <b>(A)</b></a>
+                  <a href="#q11"><span>Q.11</span> <b>(B)</b></a>
+                  <a href="#q12"><span>Q.12</span> <b>(C)</b></a>
+                  <a href="#q13"><span>Q.13</span> <b>(A)</b></a>
+                  <a href="#q14"><span>Q.14</span> <b>(A), (C) and (D)</b></a>
+                  <a href="#q15"><span>Q.15</span> <b>(A) and (C)</b></a>
+                  <a href="#q16"><span>Q.16</span> <b>(B), (C) and (D)</b></a>
+                  <a href="#q17"><span>Q.17</span> <b>−9</b></a>
+                  <a href="#q18"><span>Q.18</span> <b>0.85 to 0.87</b></a>
+                  <a href="#q19"><span>Q.19</span> <b>2</b></a>
+                  <a href="#q20"><span>Q.20</span> <b>2.70 to 2.73</b></a>
+                  <a href="#q21"><span>Q.21</span> <b>4.25</b></a>
+                  <a href="#q22"><span>Q.22</span> <b>6</b></a>
+                  <a href="#q23"><span>Q.23</span> <b>3</b></a>
+                  <a href="#q24"><span>Q.24</span> <b>0.31 to 0.32</b></a>
+                  <a href="#q25"><span>Q.25</span> <b>2</b></a>
+                  <a href="#q26"><span>Q.26</span> <b>(D)</b></a>
+                  <a href="#q27"><span>Q.27</span> <b>(B)</b></a>
+                  <a href="#q28"><span>Q.28</span> <b>(C)</b></a>
+                  <a href="#q29"><span>Q.29</span> <b>(A)</b></a>
+                  <a href="#q30"><span>Q.30</span> <b>(D)</b></a>
+                  <a href="#q31"><span>Q.31</span> <b>(B)</b></a>
+                  <a href="#q32"><span>Q.32</span> <b>(C)</b></a>
+                  <a href="#q33"><span>Q.33</span> <b>(A)</b></a>
+                  <a href="#q34"><span>Q.34</span> <b>(D)</b></a>
+                  <a href="#q35"><span>Q.35</span> <b>(B)</b></a>
+                  <a href="#q36"><span>Q.36</span> <b>(C)</b></a>
+                  <a href="#q37"><span>Q.37</span> <b>(B), (C) and (D)</b></a>
+                  <a href="#q38"><span>Q.38</span> <b>(B) and (D)</b></a>
+                  <a href="#q39"><span>Q.39</span> <b>(A), (C) and (D)</b></a>
+                  <a href="#q40"><span>Q.40</span> <b>(A) and (C)</b></a>
+                  <a href="#q41"><span>Q.41</span> <b>(A), (B) and (D)</b></a>
+                  <a href="#q42"><span>Q.42</span> <b>(A), (B) and (C)</b></a>
+                  <a href="#q43"><span>Q.43</span> <b>(A), (B) and (D)</b></a>
+                  <a href="#q44"><span>Q.44</span> <b>(C) and (D)</b></a>
+                  <a href="#q45"><span>Q.45</span> <b>(B), (C) and (D)</b></a>
+                  <a href="#q46"><span>Q.46</span> <b>(A), (B) and (D)</b></a>
+                  <a href="#q47"><span>Q.47</span> <b>60.20 to 60.31</b></a>
+                  <a href="#q48"><span>Q.48</span> <b>25.10 to 25.16</b></a>
+                  <a href="#q49"><span>Q.49</span> <b>0.78 to 0.79</b></a>
+                  <a href="#q50"><span>Q.50</span> <b>0.52 to 0.53</b></a>
+                  <a href="#q51"><span>Q.51</span> <b>4.00 to 4.03</b></a>
+                  <a href="#q52"><span>Q.52</span> <b>10</b></a>
+                  <a href="#q53"><span>Q.53</span> <b>0.42 to 0.43</b></a>
+                  <a href="#q54"><span>Q.54</span> <b>1.241 to 1.243</b></a>
+                  <a href="#q55"><span>Q.55</span> <b>1.50 to 1.52</b></a>
+                </div>
+              </section>
+
+              <div class="ep-pager" id="ep-pager" hidden>
+                <button type="button" class="tl-btn" data-go="prev"></button>
+                <button type="button" class="tl-primary" data-go="next"></button>
+              </div>
+
+              <section class="tl-card ep-comments" id="ep-comments" data-script="/assets/js/comment.js?v=c410a219" aria-labelledby="ep-comments-h" hidden>
+                <h2 class="tl-h2" id="ep-comments-h">Comments on <span id="ep-comments-q"></span></h2>
+                <button type="button" class="tl-btn" id="ep-comments-open"><i class="far fa-comments"></i> Show comments</button>
+                <p class="ep-comments-msg" id="ep-comments-msg" role="status"></p>
+                <div id="ep-comments-body" hidden>
+                  <div class="comment-form ep-comment-form">
+                    <label class="tl-label" for="commentName">Name</label>
+                    <input type="text" id="commentName" maxlength="60" autocomplete="name">
+                    <label class="tl-label" for="commentContent">Comment</label>
+                    <textarea id="commentContent" rows="4" maxlength="10000" placeholder="No account needed. Markdown and LaTeX ($x^2$) work."></textarea>
+                    <label class="ep-comment-check"><input type="checkbox" id="showPreview"> Preview</label>
+                    <div id="previewSection" class="hidden ep-comment-preview"><div id="previewContent"></div></div>
+                    <div><button type="button" class="tl-primary" id="submitComment">Submit Comment</button></div>
+                  </div>
+                  <div id="commentsContainer"><div id="commentsList" class="space-y-6"></div></div>
+                </div>
+              </section>
+
+              <p class="tl-note ep-note">
+            MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more options are correct, and the marks need exactly the correct options; no negative marks. NAT: the answer is a number; no negative marks.
+            The questions, answers and solutions of this practice paper are written for this site; it is not an official paper. If you find a mistake in a solution, please write a comment under the question or
+            <a class="tl-link" href="/contact/">let me know</a>. More papers: <a class="tl-link" href="../">past exam papers</a>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <site-footer></site-footer>
+  </div>
+
+  <script src="../comments.js?v=380cc823" defer></script>
+  <script src="../paper.js?v=1eaad065" defer onerror="document.documentElement.classList.remove('ep-wait')"></script>
+</body>
+</html>

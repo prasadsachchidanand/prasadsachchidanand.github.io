@@ -4,7 +4,7 @@
  * Based on the reader of the linear algebra practice page (../linear-algebra-practice/).
  *
  * parsePaper(source, { id, figBase }) → { paper, sections, questions, problems }
- *   paper:     { id, exam, examName, year, code, title, about, minutes, marks, count }
+ *   paper:     { id, exam, examName, year, mock, code, title, about, minutes, marks, count }
  *   sections:  [{ title, first }]          first: number of the section's first question
  *   questions: [{ id, paper, no, section, topic, type, marks, q, options, answer, solution }]
  *              (a question the official key gives marks to all has mta: true and answer: null)
@@ -436,7 +436,7 @@ export function parsePaper(source, { id, figBase = '' }) {
   else { const e = findLive(s, '\\end{document}', from); if (e >= 0) to = e; }
 
   const problems = [], sections = [], questions = [], numbers = new Set();
-  const paper = { id, exam: '', examName: '', year: 0, code: '', title: '', about: '', minutes: 0 };
+  const paper = { id, exam: '', examName: '', year: 0, mock: 0, code: '', title: '', about: '', minutes: 0 };
   let section = '', m;
   const re = /\\paper(?![a-zA-Z])|\\about(?![a-zA-Z])|\\section\*?(?![a-zA-Z])|\\begin\{question\}/g;
   re.lastIndex = from;
@@ -474,12 +474,14 @@ export function parsePaper(source, { id, figBase = '' }) {
       const g = nextGroup(s, i);
       if (!g) { report('write \\paper[exam=GATE, year=2026, code=MA, minutes=180]{title}', true); continue; }
       re.lastIndex = g[1];
-      const keys = readKeys(opts, ['exam', 'year', 'code', 'minutes'], env.warn);
+      const keys = readKeys(opts, ['exam', 'year', 'mock', 'code', 'minutes'], env.warn);
       paper.exam = keys.exam || '';
       paper.examName = EXAMS[paper.exam] || paper.exam;
       if (!(paper.exam in EXAMS)) report(`exam=${paper.exam}: use one of ${Object.keys(EXAMS).join(', ')} (or add it to EXAMS in exam-tex.js)`, false);
-      paper.year = Number(keys.year);
-      if (!Number.isInteger(paper.year)) report('give the year, as in year=2026', false);
+      // a past paper has its year; a practice paper written for the site has mock=1, 2, ... instead
+      paper.mock = Number(keys.mock) || 0;
+      paper.year = Number(keys.year) || 0;
+      if (!paper.mock && !Number.isInteger(Number(keys.year))) report('give the year, as in year=2026 (or mock=1 for a practice paper)', false);
       paper.code = keys.code || '';
       paper.minutes = Number(keys.minutes) || 0;
       try { paper.title = texToHtml(stripComments(g[0]), env); } catch (err) { report(err.message, false); paper.title = escHTML(g[0]); }
