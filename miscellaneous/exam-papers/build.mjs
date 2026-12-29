@@ -262,7 +262,6 @@ ${s.qs.map(q => questionHTML(q, negative)).join('\n')}
 
               <section class="tl-card ep-comments" id="ep-comments" data-script="/assets/js/comment.js?v=${version('../../assets/js/comment.js')}" aria-labelledby="ep-comments-h" hidden>
                 <h2 class="tl-h2" id="ep-comments-h">Comments on <span id="ep-comments-q"></span></h2>
-                <p class="ep-comments-intro">A doubt, another solution or a mistake? Write it here; no account is needed. Markdown and LaTeX (<code>$x^2$</code>) work.</p>
                 <button type="button" class="tl-btn" id="ep-comments-open"><i class="far fa-comments"></i> Show comments</button>
                 <p class="ep-comments-msg" id="ep-comments-msg" role="status"></p>
                 <div id="ep-comments-body" hidden>
@@ -270,7 +269,7 @@ ${s.qs.map(q => questionHTML(q, negative)).join('\n')}
                     <label class="tl-label" for="commentName">Name</label>
                     <input type="text" id="commentName" maxlength="60" autocomplete="name">
                     <label class="tl-label" for="commentContent">Comment</label>
-                    <textarea id="commentContent" rows="4" maxlength="10000"></textarea>
+                    <textarea id="commentContent" rows="4" maxlength="10000" placeholder="No account needed. Markdown and LaTeX ($x^2$) work."></textarea>
                     <label class="ep-comment-check"><input type="checkbox" id="showPreview"> Preview</label>
                     <div id="previewSection" class="hidden ep-comment-preview"><div id="previewContent"></div></div>
                     <div><button type="button" class="tl-primary" id="submitComment">Submit Comment</button></div>
