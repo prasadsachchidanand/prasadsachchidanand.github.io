@@ -306,26 +306,38 @@ for (const p of papers) {
 }
 
 // ---------------------------------------------------------------- the list of papers on index.html
+// One card per exam that opens and closes (closed at first; the menu's links #exam-GATE, #exam-JAM open
+// theirs), with a box for each paper: the year, its size, and links to the solutions and the mock test.
+const SUBJECT = { MA: 'Mathematics (MA)' };
 const groups = [...new Set(papers.map(p => p.paper.exam))];
 const list = groups.map(exam => {
   const ps = papers.filter(p => p.paper.exam === exam).map(p => p.paper);
+  const years = ps.map(p => p.year);
+  const codes = [...new Set(ps.map(p => p.code))];
+  const same = p => ps.filter(x => x.year === p.year).length > 1;   // two papers in a year (e.g. NET June, December)
   return `
-            <section class="tl-card ep-exam" aria-labelledby="exam-${exam}">
-              <h2 class="tl-h2" id="exam-${exam}">${escHTML(EXAMS[exam] || exam)}</h2>
-              <ul class="ep-plist">
+            <details class="ep-exam" id="exam-${exam}" data-exam="${exam}">
+              <summary>
+                <h2 class="ep-exam-name">${escHTML(EXAMS[exam] || exam)} <small>${codes.map(c => SUBJECT[c] || c).join(', ')}</small></h2>
+                <span class="ep-exam-meta">${plural(ps.length, 'paper')} · ${Math.min(...years)}–${Math.max(...years)}</span>
+                <i class="fas fa-chevron-down ep-exam-chev" aria-hidden="true"></i>
+              </summary>
+              <ul class="ep-years">
 ${ps.map(p => `                <li>
-                  <a class="ep-pname" href="${p.id}/">${p.title}</a>
-                  <span class="ep-pinfo">${p.count} questions · ${p.marks} marks</span>
-                  <span class="ep-plinks"><a class="tl-btn" href="${p.id}/"><i class="fas fa-book-open"></i> Solutions</a> <a class="tl-btn" href="practice/?paper=${p.id}&amp;full=1"><i class="fas fa-stopwatch"></i> Mock test</a></span>
+                  <a class="ep-year" href="${p.id}/" aria-label="${escHTML(plain(p.title))}">${p.year}${same(p) ? ` <small>${escHTML(p.code)}</small>` : ''}</a>
+                  <span class="ep-year-info"><span>${p.count} questions</span> <span>${p.marks} marks</span></span>
+                  <a class="ep-year-sol" href="${p.id}/"><i class="fas fa-book-open" aria-hidden="true"></i> Solutions</a>
+                  <a class="ep-year-mock" href="practice/?paper=${p.id}&amp;full=1"><i class="fas fa-stopwatch" aria-hidden="true"></i> Mock test</a>
                 </li>`).join('\n')}
               </ul>
-            </section>`;
+            </details>`;
 }).join('\n');
 const hubPath = join(HERE, 'index.html');
 const hub = readFileSync(hubPath, 'utf8');
 const m = hub.match(/(<!-- papers -->)[\s\S]*?(\s*<!-- \/papers -->)/);
 if (!m) { console.error('index.html: the markers <!-- papers --> and <!-- /papers --> are missing, so the list of papers was not updated'); process.exit(1); }
-writeFileSync(hubPath, hub.replace(m[0], `${m[1]}${list}${m[2]}`));
+writeFileSync(hubPath, hub.replace(m[0], `${m[1]}${list}${m[2]}`)
+  .replace(/exam-papers\.css(\?v=[0-9a-f]+)?"/, `exam-papers.css?v=${version('exam-papers.css')}"`));
 
 console.log(`Wrote questions.json, index.html and ${papers.map(p => `${p.paper.id}/index.html`).join(', ')}.`);
 console.log('New page? Rerun automateSiteMap.py and update_static.py.');

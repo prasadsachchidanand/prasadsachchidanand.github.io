@@ -39,16 +39,44 @@ html.dark .ep-fig-inline { padding: .2rem; }
 .ep-practice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 2rem; }
 .ep-practice > div { flex: 1 1 24rem; }
 .ep-practice p { margin: 0; line-height: 1.65; }
-.ep-exam { margin-top: 2rem; }
-.ep-exam > h2 { scroll-margin-top: 6rem; }
-.ep-plist { margin: 0; padding: 0; list-style: none; }
-.ep-plist li { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .85rem 0; border-top: 1px solid var(--tl-line); }
-.ep-plist li:first-child { padding-top: 0; border-top: 0; }
-.ep-plist li:last-child { padding-bottom: 0; }
-.ep-pname { font-weight: 600; color: var(--tl-ink); text-decoration: none; }
-.ep-pname:hover { color: var(--tl-accent); text-decoration: underline; text-underline-offset: 3px; }
-.ep-pinfo { font-size: .85rem; color: var(--tl-muted); }
-.ep-plinks { display: flex; flex-wrap: wrap; gap: .5rem; margin-left: auto; }
+/* the list of papers: a card per exam that opens and closes, with a box for each year */
+.ep-exam { --ep-c: #4f46e5; --ep-soft: #eef2ff; margin-top: 1rem; border: 1px solid var(--tl-line); border-left: 5px solid var(--ep-c); border-radius: .9rem;
+  background: var(--tl-card); box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 8px 24px -12px rgba(15,23,42,.12); overflow: hidden; scroll-margin-top: 5rem; }
+.ep-exam[data-exam="JAM"] { --ep-c: #0d9488; --ep-soft: #f0fdfa; }
+html.dark .ep-exam { --ep-c: #818cf8; --ep-soft: #1e1b4b; box-shadow: none; }
+html.dark .ep-exam[data-exam="JAM"] { --ep-c: #2dd4bf; --ep-soft: #042f2e; }
+.ep-practice + .ep-exam { margin-top: 2rem; }
+.ep-exam > summary { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; }
+.ep-exam > summary::-webkit-details-marker { display: none; }
+.ep-exam > summary:focus-visible { outline: 2px solid #6366f1; outline-offset: -2px; }
+.ep-exam-name { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--tl-ink); }
+.ep-exam-name small { font-size: .9rem; font-weight: 500; color: var(--tl-muted); }
+.ep-exam > summary:hover .ep-exam-name { color: var(--ep-c); }
+.ep-exam-meta { margin-left: auto; font-size: .88rem; color: var(--tl-muted); }
+.ep-exam-chev { color: var(--ep-c); transition: transform .2s; }
+.ep-exam[open] .ep-exam-chev { transform: rotate(180deg); }
+.ep-years { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); margin: 0; padding: 0 1.25rem 1.25rem; list-style: none; }
+.ep-years li { display: flex; flex-direction: column; gap: .35rem; padding: .9rem; border: 1px solid var(--tl-line); border-top: 3px solid var(--ep-c);
+  border-radius: .7rem; background: var(--tl-soft); }
+.ep-years li:hover { border-color: var(--ep-c); }
+.ep-year { font-size: 1.7rem; font-weight: 800; line-height: 1.1; color: var(--tl-ink); text-decoration: none; }
+.ep-year small { font-size: .9rem; font-weight: 600; color: var(--tl-muted); }
+.ep-year:hover { color: var(--ep-c); }
+.ep-year-info { margin-bottom: .35rem; font-size: .8rem; color: var(--tl-muted); }
+.ep-year-info span { display: block; }
+.ep-year-sol, .ep-year-mock { display: flex; align-items: center; gap: .45rem; padding: .35rem .55rem; border-radius: .45rem; font-size: .85rem; font-weight: 600; text-decoration: none; }
+.ep-year-sol { color: var(--ep-c); background: var(--ep-soft); }
+.ep-year-mock { border: 1px solid var(--tl-line); color: var(--tl-text); }
+.ep-year-sol:hover, .ep-year-mock:hover { outline: 1px solid var(--ep-c); }
+@media (max-width: 480px) {
+  .ep-exam-meta { order: 3; flex-basis: 100%; margin-left: 0; }
+  .ep-exam-chev { margin-left: auto; }
+}
+@media (max-width: 400px) {
+  .ep-exam > summary { padding: .9rem; }
+  .ep-years { grid-template-columns: 1fr 1fr; gap: .55rem; padding: 0 .9rem 1rem; }
+  .ep-years li { padding: .7rem; }
+}
 
 /* ---------------------------------------------------------------- the page of a paper */
 .ep-crumbs { margin: 0 0 1.25rem; font-size: .9rem; color: var(--tl-muted); }
@@ -191,7 +219,6 @@ html.dark .ep-side { box-shadow: none; border: 1px solid var(--tl-line); }
   .ep-q { font-size: 1rem; }
   .ep-opt { gap: .45rem; padding: .45rem .55rem; }
   .ep-letter { min-width: 1.4rem; }
-  .ep-plinks { margin-left: 0; }
 }
 /* long formulas in options (integrals with limits) fit a 360px phone */
 @media (max-width: 400px) { .ep-otext mjx-container:not([display="true"]) { font-size: 92% !important; } }
