@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- For the site owner: not linked from any menu, and kept out of search engines and the sitemap -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Recent comments - Sachchidanand Prasad</title>
+  <link rel="icon" type="image/png" href="../../assets/img/favicon.png" />
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="../../assets/tools.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Shared header and footer (edit assets/js/site-layout.js) -->
+  <script src="../../assets/js/site-layout.js?v=2"></script>
+
+  <style>
+    .rc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.5rem 0 1rem; }
+    .rc-bar .tl-seg { margin-right: auto; }
+    .rc-count { margin: 0 0 1rem; color: var(--tl-muted); font-size: .92rem; }
+    .rc-list { display: grid; gap: .8rem; padding: 0; margin: 0; list-style: none; }
+    .rc-item { padding: .9rem 1.1rem; border: 1px solid var(--tl-line); border-radius: .8rem; background: var(--tl-card); }
+    .rc-item[data-new] { border-left: 4px solid var(--tl-accent); }
+    .rc-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .7rem; }
+    .rc-where { font-weight: 600; color: var(--tl-ink); text-decoration: none; }
+    .rc-where:hover { color: var(--tl-accent); text-decoration: underline; text-underline-offset: 3px; }
+    .rc-meta { font-size: .85rem; color: var(--tl-muted); }
+    .rc-new { padding: .05rem .5rem; border-radius: 999px; background: var(--tl-accent-soft); color: var(--tl-accent); font-size: .75rem; font-weight: 600; }
+    .rc-text { margin: .5rem 0 .4rem; color: var(--tl-text); white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; }
+    .rc-links { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .85rem; }
+    .rc-msg { padding: .9rem 1.1rem; border: 1px solid var(--tl-line); border-radius: .8rem; background: var(--tl-card); }
+    .rc-msg[data-kind="err"] { border-color: var(--tl-err); color: var(--tl-err); }
+    .rc-more { margin-top: 1rem; }
+    .rc-more[hidden], .rc-msg[hidden] { display: none; }
+  </style>
+</head>
+
+<body style="background: #edf2f7;">
+  <div class="flex flex-col h-screen">
+    <site-header><nav class="sl-static"><a href="/">Home</a> <a href="/research/">Research</a> <a href="/teaching/">Teaching</a> <a href="/resume/">CV</a> <a href="/publications/">Publications</a> <a href="/miscellaneous/">Miscellaneous</a> <a href="/contact/">Contact</a></nav></site-header>
+
+    <main class="tl text-gray-600 body-font">
+      <div class="container px-5 py-24 mx-auto">
+        <div class="tl-wrap">
+          <div class="flex flex-col items-center text-center justify-center">
+            <h1 class="text-gray-900 text-3xl title-font font-medium">Recent comments</h1>
+            <div class="w-24 h-1 bg-indigo-500 rounded mt-2 mb-4" aria-hidden="true"></div>
+          </div>
+          <p class="tl-lead">All comments under the daily problems and the past exam papers, newest first. Comments that came after your
+            last visit to this page (in this browser) are marked <span class="rc-new">new</span>. To remove a comment, open it in the
+            Firebase console and delete the document.</p>
+
+          <div class="rc-bar">
+            <div class="tl-seg" role="group" aria-label="Show">
+              <button type="button" data-show="all" aria-pressed="true">All</button>
+              <button type="button" data-show="daily" aria-pressed="false">Daily problems</button>
+              <button type="button" data-show="exam" aria-pressed="false">Exam papers</button>
+            </div>
+            <button type="button" class="tl-btn" id="rc-reload"><i class="fas fa-rotate"></i> Reload</button>
+          </div>
+
+          <p class="rc-count" id="rc-count"></p>
+          <p class="rc-msg" id="rc-msg" role="status">Loading the comments…</p>
+          <ol class="rc-list" id="rc-list"></ol>
+          <button type="button" class="tl-btn rc-more" id="rc-more" hidden>Show more</button>
+        </div>
+      </div>
+    </main>
+
+    <site-footer></site-footer>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script>
+    (() => {
+      // the Firebase project of the comments (the same as in assets/js/comment.js)
+      firebase.initializeApp({
+        apiKey: "AIzaSyAwRQ-Ww7pUkoTaEzPZ09un4XTudBkgoRI",
+        authDomain: "comment-system-e4f85.firebaseapp.com",
+        projectId: "comment-system-e4f85",
+        storageBucket: "comment-system-e4f85.firebasestorage.app",
+        messagingSenderId: "177501444225",
+        appId: "1:177501444225:web:0cc93010e9952c6f111580",
+      });
+      const db = firebase.firestore();
+      const PROJECT = 'comment-system-e4f85';
+      const PAGE = 50;
+      const $ = id => document.getElementById(id);
+      const list = $('rc-list'), msg = $('rc-msg'), count = $('rc-count'), more = $('rc-more');
+
+      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const when = ms => {
+        if (!Number.isFinite(ms)) return '';
+        const d = new Date(ms), p = n => String(n).padStart(2, '0');
+        return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`;
+      };
+
+      // where a thread lives: problems/<id>/comments, with <id> a date (daily problem) or <paper>-q<n> (exam paper)
+      function place(id) {
+        let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(id);
+        if (m) return { kind: 'daily', label: `Daily problem of ${+m[3]} ${MONTHS[m[2] - 1]} ${m[1]}`, url: `/miscellaneous/daily-problems/problem/?date=${id}` };
+        m = /^([a-z]+)-([a-z]+)-(\d{4})-q(\d+)$/.exec(id);
+        if (m) return { kind: 'exam', label: `${m[1] === 'jam' ? 'IIT JAM' : m[1].toUpperCase()} ${m[3]} ${m[2].toUpperCase()}, Q.${m[4]}`,
+          url: `/miscellaneous/exam-papers/${m[1]}-${m[2]}-${m[3]}/#q${m[4]}` };
+        return { kind: 'other', label: id, url: '' };
+      }
+
+      const consoleUrl = (thread, cid) => `https://console.firebase.google.com/project/${PROJECT}/firestore/databases/-default-/data/`
+        + ['', 'problems', thread, 'comments', cid].map(encodeURIComponent).join('~2F');
+
+      let all = [], show = 'all', shown = 0;
+      const SEEN = 'rc-last-visit';
+      let lastVisit = 0;
+      try { lastVisit = Number(localStorage.getItem(SEEN)) || 0; } catch {}
+
+      function item(c) {
+        const p = place(c.thread);
+        const text = c.content.length > 600 ? `${c.content.slice(0, 600)}…` : c.content;
+        const where = p.url ? `<a class="rc-where" href="${esc(p.url)}">${esc(p.label)}</a>` : `<span class="rc-where">${esc(p.label)}</span>`;
+        return `<li class="rc-item"${c.time > lastVisit && lastVisit ? ' data-new' : ''}>
+          <div class="rc-head">${where}
+            <span class="rc-meta">${esc(c.name || 'Anonymous')} · ${when(c.time)}${c.edited ? ' (edited)' : ''}${c.reply ? ' · a reply' : ''}${c.likes ? ` · ${c.likes} like${c.likes === 1 ? '' : 's'}` : ''}</span>
+            ${c.time > lastVisit && lastVisit ? '<span class="rc-new">new</span>' : ''}</div>
+          <p class="rc-text">${esc(text)}</p>
+          <div class="rc-links">${p.url ? `<a class="tl-link" href="${esc(p.url)}">Open the page</a>` : ''}
+            <a class="tl-link" href="${esc(consoleUrl(c.thread, c.id))}" target="_blank" rel="noopener">Open in the Firebase console (to delete)</a></div>
+        </li>`;
+      }
+
+      function draw(reset = true) {
+        const rows = show === 'all' ? all : all.filter(c => place(c.thread).kind === show);
+        if (reset) { list.innerHTML = ''; shown = 0; }
+        const next = rows.slice(shown, shown + PAGE);
+        list.insertAdjacentHTML('beforeend', next.map(item).join(''));
+        shown += next.length;
+        more.hidden = shown >= rows.length;
+        const fresh = lastVisit ? rows.filter(c => c.time > lastVisit).length : 0;
+        count.textContent = rows.length ? `${rows.length} comment${rows.length === 1 ? '' : 's'}${fresh ? `, ${fresh} new` : ''}.` : '';
+        msg.hidden = rows.length > 0;
+        if (!rows.length) { msg.removeAttribute('data-kind'); msg.textContent = 'No comments yet.'; }
+      }
+
+      async function load() {
+        msg.hidden = false; msg.removeAttribute('data-kind'); msg.textContent = 'Loading the comments…';
+        list.innerHTML = ''; count.textContent = ''; more.hidden = true;
+        try {
+          // every collection called "comments": one query, sorted here (sorting in Firestore would need an index)
+          const snap = await db.collectionGroup('comments').get();
+          all = snap.docs.map(d => {
+            const x = d.data();
+            return { id: d.id, thread: d.ref.parent.parent ? d.ref.parent.parent.id : '', name: x.name, content: String(x.content || ''),
+              time: Number(x.timestamp), edited: !!x.edited, reply: !!x.replyToId, likes: x.likes || 0 };
+          }).sort((a, b) => (b.time || 0) - (a.time || 0));
+          draw();
+          try { localStorage.setItem(SEEN, String(Date.now())); } catch {}
+        } catch (e) {
+          msg.hidden = false;
+          msg.dataset.kind = 'err';
+          msg.textContent = e && e.code === 'permission-denied'
+            ? 'Firestore refused to list all the comments: the rule for this page is not published yet. Paste firestore.rules (in the repository) into Firebase console → Firestore Database → Rules and publish it.'
+            : `The comments could not be loaded (${(e && (e.code || e.message)) || 'unknown error'}). Check the connection and reload.`;
+        }
+      }
+
+      document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => {
+        show = b.dataset.show;
+        document.querySelectorAll('[data-show]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        draw();
+      }));
+      more.addEventListener('click', () => draw(false));
+      $('rc-reload').addEventListener('click', load);
+      load();
+    })();
+  </script>
+</body>
+</html>

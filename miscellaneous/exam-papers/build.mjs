@@ -260,9 +260,28 @@ ${s.qs.map(q => questionHTML(q, negative)).join('\n')}
                 <button type="button" class="tl-primary" data-go="next"></button>
               </div>
 
+              <section class="tl-card ep-comments" id="ep-comments" data-script="/assets/js/comment.js?v=${version('../../assets/js/comment.js')}" aria-labelledby="ep-comments-h" hidden>
+                <h2 class="tl-h2" id="ep-comments-h">Comments on <span id="ep-comments-q"></span></h2>
+                <p class="ep-comments-intro">A doubt, another solution or a mistake? Write it here; no account is needed. Markdown and LaTeX (<code>$x^2$</code>) work.</p>
+                <button type="button" class="tl-btn" id="ep-comments-open"><i class="far fa-comments"></i> Show comments</button>
+                <p class="ep-comments-msg" id="ep-comments-msg" role="status"></p>
+                <div id="ep-comments-body" hidden>
+                  <div class="comment-form ep-comment-form">
+                    <label class="tl-label" for="commentName">Name</label>
+                    <input type="text" id="commentName" maxlength="60" autocomplete="name">
+                    <label class="tl-label" for="commentContent">Comment</label>
+                    <textarea id="commentContent" rows="4" maxlength="10000"></textarea>
+                    <label class="ep-comment-check"><input type="checkbox" id="showPreview"> Preview</label>
+                    <div id="previewSection" class="hidden ep-comment-preview"><div id="previewContent"></div></div>
+                    <div><button type="button" class="tl-primary" id="submitComment">Submit Comment</button></div>
+                  </div>
+                  <div id="commentsContainer"><div id="commentsList" class="space-y-6"></div></div>
+                </div>
+              </section>
+
               <p class="tl-note ep-note">
             ${negative ? 'MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more options are correct, and the marks need exactly the correct options; no negative marks. NAT: the answer is a number; no negative marks.' : ''}
-            The answers are those of the official answer key. If you find a mistake in a solution, please
+            The answers are those of the official answer key. If you find a mistake in a solution, please write a comment under the question or
             <a class="tl-link" href="/contact/">let me know</a>. More papers: <a class="tl-link" href="../">past exam papers</a>.
               </p>
             </div>
@@ -274,6 +293,7 @@ ${s.qs.map(q => questionHTML(q, negative)).join('\n')}
     <site-footer></site-footer>
   </div>
 
+  <script src="../comments.js?v=${version('comments.js')}" defer></script>
   <script src="../paper.js?v=${version('paper.js')}" defer onerror="document.documentElement.classList.remove('ep-wait')"></script>
 </body>
 </html>

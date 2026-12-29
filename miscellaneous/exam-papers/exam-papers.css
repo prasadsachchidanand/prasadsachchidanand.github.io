@@ -195,3 +195,24 @@ html.dark .ep-side { box-shadow: none; border: 1px solid var(--tl-line); }
 }
 /* long formulas in options (integrals with limits) fit a 360px phone */
 @media (max-width: 400px) { .ep-otext mjx-container:not([display="true"]) { font-size: 92% !important; } }
+
+/* comments under a question (comments.js loads assets/js/comment.js, the comments of the daily problems) */
+.ep-comments { margin-top: 1.5rem; }
+.ep-comments[hidden], #ep-comments-body[hidden] { display: none; }
+.ep-comments .tl-h2 { margin-bottom: .4rem; }
+.ep-comments-intro { margin: 0 0 .9rem; font-size: .92rem; color: var(--tl-muted); }
+.ep-comments-intro code { font-size: .85em; }
+.ep-comments-msg { margin: .6rem 0 0; font-size: .9rem; color: var(--tl-err); }
+.ep-comments-msg:empty { display: none; }
+.ep-comment-form { display: grid; gap: .45rem; margin-bottom: 1.25rem; }
+.ep-comment-form input[type="text"], .ep-comment-form textarea { width: 100%; box-sizing: border-box; }
+.ep-comment-form textarea { min-height: 6rem; resize: vertical; }
+.ep-comment-form .tl-label { margin: .3rem 0 0; }
+.ep-comment-check { display: inline-flex; align-items: center; gap: .4rem; width: fit-content; font-size: .9rem; color: var(--tl-text); cursor: pointer; }
+.ep-comment-preview { padding: .7rem .9rem; border: 1px solid var(--tl-line); border-radius: .5rem; background: var(--tl-soft); overflow-x: auto; }
+#commentsList { overflow-wrap: anywhere; }
+#commentsList .comment-content { overflow-x: auto; }
+.ep-comments-wait { margin: 0; color: var(--tl-muted); }
+#commentsList button { white-space: nowrap; }
+#commentsList h4 { overflow-wrap: anywhere; }
+@media (max-width: 480px) { #commentsList .ml-8 { margin-left: .75rem; } #commentsList .p-4 { padding: .8rem; } }

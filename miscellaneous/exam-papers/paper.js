@@ -180,6 +180,7 @@
       if (top < list.scrollTop || top + a.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = top - list.clientHeight / 3;
     }
     typesetShown(document);
+    document.dispatchEvent(new CustomEvent('ep-shown', { detail: { id: cur, view } }));   // for comments.js
   }
 
   // the height of the site's fixed header: the bar sticks under it

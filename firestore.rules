@@ -1,7 +1,10 @@
 rules_version = '2';
 
 // Security rules for the Firebase project "comment-system-e4f85", which stores
-// the comments under the daily problems (assets/js/comment.js).
+// the comments under the daily problems and under the questions of the past
+// exam papers (assets/js/comment.js). A daily problem's comments are in
+// problems/<date>/comments, a question's in problems/<paper>-q<n>/comments
+// (for example problems/gate-ma-2021-q49/comments).
 //
 // This file does nothing by itself. To use it:
 //   1. Firebase console -> Authentication -> Sign-in method -> enable "Anonymous".
@@ -13,7 +16,9 @@ rules_version = '2';
 //   - a visitor (signed in anonymously by comment.js) can post a comment under
 //     their own id, and later edit or delete only that comment;
 //   - anyone can like/dislike, but a count can only move by one at a time;
-//   - a reply may add its own id to the parent comment's list of replies.
+//   - a reply may add its own id to the parent comment's list of replies;
+//   - the page miscellaneous/recent-comments/ may list the comments of all
+//     problems at once (it reads only what is already public).
 // Everything else in this Firebase project is closed.
 // You can still delete any comment yourself from the Firebase console.
 
@@ -67,6 +72,12 @@ service cloud.firestore {
 
       allow delete: if request.auth != null
         && resource.data.userId == request.auth.uid;
+    }
+
+    // miscellaneous/recent-comments/ reads every collection called "comments" with
+    // one query (a collection group query); that needs a rule of this form
+    match /{path=**}/comments/{commentId} {
+      allow read: if true;
     }
 
     match /{document=**} {

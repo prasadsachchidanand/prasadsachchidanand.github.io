@@ -36,6 +36,13 @@ function ensureSignedIn() {
 		});
 }
 
+// Run fn once the page has been parsed: at DOMContentLoaded, or, when this script is loaded later (the
+// pages of past exam papers load it only when the reader opens the comments), just after it has run.
+function whenReady(fn) {
+	if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn);
+	else setTimeout(fn, 0);
+}
+
 function currentUid() {
 	return auth.currentUser ? auth.currentUser.uid : null;
 }
@@ -361,8 +368,11 @@ function renderContent(text) {
         match => { latex.push(match); return `@@LATEX${latex.length - 1}@@`; }
     );
 
+    // $...$ and $$...$$ go back as \(...\) and \[...\], which every page with comments typesets (the
+    // pages of past exam papers know no dollar signs)
+    const delimit = s => s.startsWith('$$') ? `\\[${s.slice(2, -2)}\\]` : s.startsWith('$') ? `\\(${s.slice(1, -1)}\\)` : s;
     let html = marked.parse(protectedText);
-    html = html.replace(/@@LATEX(\d+)@@/g, (m, i) => escapeHtml(latex[Number(i)]));
+    html = html.replace(/@@LATEX(\d+)@@/g, (m, i) => escapeHtml(delimit(latex[Number(i)])));
 
     const clean = sanitizeHtml(html);
     return clean === null ? '<p>' + escapeHtml(text) + '</p>' : clean;
@@ -370,6 +380,7 @@ function renderContent(text) {
 
 // Function to apply highlight.js to code blocks
 function applyCodeHighlighting() {
+	if (typeof hljs === "undefined") return;   // not loaded on every page
 	// Apply highlighting to all code blocks
 	document.querySelectorAll('pre code').forEach((block) => {
 		// Add a class to pre elements for styling
@@ -521,18 +532,12 @@ function enhanceFormattingToolbar() {
 }
 
 // Call this function on page load
-document.addEventListener("DOMContentLoaded", function() {
+whenReady(function() {
 	configureMarked();
 	// loadComments();
 	addCustomStyles();
 	enhanceFormattingToolbar();
-
-	// Ensure highlight.js is ready
-	if (typeof hljs !== "undefined") {
-		//   console.log("highlight.js is loaded");
-	} else {
-		console.warn("highlight.js is not loaded");
-	}
+	// highlight.js (code in comments) is optional: the pages of past exam papers do not load it
 });
 
 // Add user mention functionality
@@ -758,7 +763,7 @@ commentContentInput.addEventListener("keydown", function(e) {
 });
 
 // Initialize the user mention functionality when the page loads
-document.addEventListener("DOMContentLoaded", function() {
+whenReady(function() {
 	// Call the original init functions
 	configureMarked();
 	// loadComments();
@@ -839,8 +844,12 @@ function processMathJax() {
 	applyCodeHighlighting();
 
 	// Then process MathJax
+	// Only the comments and the preview: the rest of the page typesets itself (a paper page typesets
+	// each question when it is shown)
+	const areas = [commentsList, previewContent].filter(Boolean);
 	if (typeof MathJax !== "undefined" && MathJax.typesetPromise) {
-		MathJax.typesetPromise()
+		if (MathJax.typesetClear) MathJax.typesetClear(areas);
+		MathJax.typesetPromise(areas)
 			.then(() => {
 				//   console.log("MathJax typesetting complete");
 			})
@@ -995,11 +1004,13 @@ function startReply(commentId, authorName) {
 function loadComments() {
 
 	if (!commentsCollection) return;
+	const collection = commentsCollection;
 
-	commentsCollection
+	collection
 		.orderBy("timestamp", "desc")
 		.get()
 		.then((snapshot) => {
+			if (collection !== commentsCollection) return;   // another problem was opened meanwhile
 			commentsList.innerHTML = "";
 
 			if (snapshot.empty) {
