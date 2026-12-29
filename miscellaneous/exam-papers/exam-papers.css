@@ -152,7 +152,8 @@ html.dark .ep-side { box-shadow: none; border: 1px solid var(--tl-line); }
     max-height: calc(100vh - var(--ep-top) - 1.5rem); }
   .ep-list { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .ep-where { border-color: transparent; pointer-events: none; }
-  .ep-caret, .ep-paper[data-view="all"] .ep-where { display: none; }
+  /* the list is beside the questions here, so the button only says where you are; .ep-where .ep-caret beats Font Awesome's .fas */
+  .ep-where .ep-caret, .ep-paper[data-view="all"] .ep-where { display: none; }
 }
 @media (max-width: 1023.98px) {
   /* the list is a grid of question numbers, opened by the button between the arrows */
