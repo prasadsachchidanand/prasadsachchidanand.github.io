@@ -154,6 +154,8 @@
     .lp-exam { display: flex; align-items: baseline; gap: .5rem .9rem; }
     .lp-exam .tl-chips { flex: 1; min-width: 0; }
     .lp-exam-name { min-width: 5.5rem; font-size: .9rem; font-weight: 600; color: var(--tl-ink); }
+    /* on a phone the name goes above its papers, so the year chips share a line instead of stacking */
+    @media (max-width: 480px) { .lp-exam { flex-direction: column; align-items: stretch; gap: .35rem; } }
     .lp-topic[data-empty] { opacity: .55; cursor: default; }
     .lp-topic[data-empty]:hover { border-color: var(--tl-line); }
     a.lp-tag { text-decoration: none; }

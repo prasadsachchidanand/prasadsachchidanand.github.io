@@ -37,7 +37,6 @@ const TOPIC_SHORT = Object.fromEntries(TOPICS.map(t => [t.id, t.short || t.name]
 const version = file => createHash('md5').update(readFileSync(join(HERE, file))).digest('hex').slice(0, 8);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const plain = html => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
-const hours = min => (min % 60 ? `${min} minutes` : plural(min / 60, 'hour'));
 
 // ---------------------------------------------------------------- read and check the papers
 const files = readdirSync(join(HERE, 'papers')).filter(f => f.endsWith('.tex') && !f.startsWith('_')).sort();
@@ -203,7 +202,7 @@ function paperPage({ paper: p, sections, questions }) {
           </div>
           <p class="tl-lead ep-about" id="ep-about">${p.about}</p>
           <div class="ep-go">
-            <a class="tl-primary" href="../practice/?paper=${p.id}&amp;full=1"><i class="fas fa-stopwatch"></i> Mock test${p.minutes ? ` (${hours(p.minutes)})` : ''}</a>
+            <a class="tl-primary" href="../practice/?paper=${p.id}&amp;full=1"><i class="fas fa-stopwatch"></i> Mock test</a>
             <a class="tl-btn" href="../practice/?paper=${p.id}"><i class="fas fa-list-check"></i> Practise by topic</a>
           </div>
 
@@ -296,7 +295,7 @@ const list = groups.map(exam => {
               <ul class="ep-plist">
 ${ps.map(p => `                <li>
                   <a class="ep-pname" href="${p.id}/">${p.title}</a>
-                  <span class="ep-pinfo">${p.count} questions · ${p.marks} marks${p.minutes ? ` · ${hours(p.minutes)}` : ''}</span>
+                  <span class="ep-pinfo">${p.count} questions · ${p.marks} marks</span>
                   <span class="ep-plinks"><a class="tl-btn" href="${p.id}/"><i class="fas fa-book-open"></i> Solutions</a> <a class="tl-btn" href="practice/?paper=${p.id}&amp;full=1"><i class="fas fa-stopwatch"></i> Mock test</a></span>
                 </li>`).join('\n')}
               </ul>

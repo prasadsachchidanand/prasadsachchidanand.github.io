@@ -32,7 +32,7 @@ const clock = ms => {
   const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60;
   return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(s).padStart(2, '0')}`;
 };
-const hours = min => (min % 60 ? `${min} minutes` : plural(min / 60, 'hour'));
+const hours = min => (min % 60 === 0 ? plural(min / 60, 'hour') : min % 60 === 30 && min > 60 ? `${(min - 30) / 60}½ hours` : `${min} minutes`);
 // marks are counted in thirds, so that 1/3 and 2/3 add up exactly
 const marksText = thirds => {
   const v = thirds / 3, s = thirds % 3 === 0 ? String(Math.abs(v)) : Math.abs(v).toFixed(2);
@@ -183,7 +183,7 @@ function updateStatus() {
 function renderMock() {
   const p = PAPER[$('lp-mock-paper').value];
   if (!p) return;
-  $('lp-mock-help').textContent = `${p.count} questions, ${p.marks} marks, ${hours(p.minutes || Math.round(p.marks * MIN_PER_MARK))}, in the order of the paper.`
+  $('lp-mock-help').textContent = `${p.count} questions, ${p.marks} marks, in the order of the paper, with a time limit of ${hours(p.minutes || Math.round(p.marks * MIN_PER_MARK))}.`
     + (p.exam === 'GATE' || p.exam === 'JAM' ? ` Marked as in ${p.exam}, with negative marks for wrong MCQ answers.` : '');
 }
 
