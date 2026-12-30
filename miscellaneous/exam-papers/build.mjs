@@ -158,11 +158,11 @@ function questionHTML(q, negative) {
     <span class="ep-tag ep-tag-type" title="${TYPE_TITLE[q.type]}">${TYPE_NAME[q.type]}</span>
     <span class="ep-tag">${plural(q.marks, 'mark')}${negative && q.type === 'mcq' && !q.mta ? `, −${q.marks}/3 if wrong` : ''}</span>
     <span class="ep-tag">${TOPIC_NAME[q.topic]}</span>${q.mta ? '\n    <span class="ep-tag ep-tag-mta" title="The official key gives every candidate the marks for this question">Marks to all</span>' : ''}
+    <button type="button" class="ep-star" data-star aria-pressed="false" aria-label="Star Q.${q.no}" hidden><i class="far fa-star" aria-hidden="true"></i></button>
   </div>
   <div class="ep-q">${q.q}</div>${body}
   <div class="ep-try" hidden>
     <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
-    <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
     <p class="ep-verdict" aria-live="polite"></p>
   </div>
   <details class="ep-sol">
@@ -355,7 +355,17 @@ const hub = readFileSync(hubPath, 'utf8');
 const m = hub.match(/(<!-- papers -->)[\s\S]*?(\s*<!-- \/papers -->)/);
 if (!m) { console.error('index.html: the markers <!-- papers --> and <!-- /papers --> are missing, so the list of papers was not updated'); process.exit(1); }
 writeFileSync(hubPath, hub.replace(m[0], `${m[1]}${list}${m[2]}`)
-  .replace(/exam-papers\.css(\?v=[0-9a-f]+)?"/, `exam-papers.css?v=${version('exam-papers.css')}"`));
+  .replace(/exam-papers\.css(\?v=[0-9a-f]+)?"/, `exam-papers.css?v=${version('exam-papers.css')}"`)
+  .replace(/"offline\.js(\?v=[0-9a-f]+)?"/, `"offline.js?v=${version('offline.js')}"`));
+
+// the practice and progress pages: their style sheet and script with a version, so that browsers fetch the
+// new ones when they change
+for (const [dir, script] of [['practice', 'practice.js'], ['progress', 'progress.js']]) {
+  const f = join(HERE, dir, 'index.html');
+  writeFileSync(f, readFileSync(f, 'utf8')
+    .replace(/"\.\.\/exam-papers\.css(\?v=[0-9a-f]+)?"/, `"../exam-papers.css?v=${version('exam-papers.css')}"`)
+    .replace(new RegExp(`src="${script.replace('.', '\\.')}(\\?v=[0-9a-f]+)?"`), `src="${script}?v=${version(`${dir}/${script}`)}"`));
+}
 
 console.log(`Wrote questions.json, index.html and ${papers.map(p => `${p.paper.id}/index.html`).join(', ')}.`);
 console.log('New page? Rerun automateSiteMap.py and update_static.py.');

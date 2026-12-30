@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CVGSV7Y2CE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-CVGSV7Y2CE');
+  </script>
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Progress: Past Papers in GATE and IIT JAM Mathematics - Sachchidanand Prasad</title>
+  <link rel="canonical" href="https://prasadsachchidanand.github.io/miscellaneous/exam-papers/progress/" />
+  <meta name="description"
+    content="Your results on the past GATE and IIT JAM Mathematics papers, topic by topic, your mock test results and the questions you have starred, kept in your browser.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="../../../assets/img/favicon.png" />
+  <link rel="stylesheet" href="../../../assets/style.css">
+  <link rel="stylesheet" href="../../../assets/tools.css">
+  <link rel="stylesheet" href="../exam-papers.css?v=9613de90">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <style>
+    /* The progress page (progress.js): results by topic, mock tests and starred questions, from the browser's
+       storage. Shared tool styles are in assets/tools.css, the paper styles in ../exam-papers.css. */
+    .pg-card { margin-top: 2rem; }
+    .pg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .9rem; }
+    .pg-head .tl-h2 { margin: 0; }
+    .pg-sum { margin: 0 0 1rem; line-height: 1.65; }
+    .pg-weak { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: .6rem; background: var(--tl-soft); border: 1px solid var(--tl-line); font-size: .92rem; line-height: 1.7; }
+    .pg-topics { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); }
+    .pg-topic { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .35rem .9rem; padding: .65rem .85rem;
+      border: 1px solid var(--tl-line); border-radius: .65rem; background: var(--tl-card); }
+    .pg-topic b { display: block; font-size: .93rem; font-weight: 600; line-height: 1.35; color: var(--tl-ink); }
+    .pg-topic small { font-size: .78rem; color: var(--tl-muted); font-variant-numeric: tabular-nums; }
+    .pg-topic .tl-btn { font-size: .82rem; padding: .3rem .7rem; }
+    .pg-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: .6rem; }
+    .pg-meter { flex: 1; height: .4rem; border-radius: 999px; background: var(--tl-line); overflow: hidden; }
+    .pg-meter span { display: block; height: 100%; border-radius: inherit; background: var(--tl-accent); }
+    .pg-pct { min-width: 2.8rem; text-align: right; font-size: .8rem; font-weight: 600; color: var(--tl-ink); font-variant-numeric: tabular-nums; }
+    .pg-table { overflow-x: auto; }
+    .pg-table table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .pg-table th, .pg-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--tl-line); text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .pg-table thead th { font-size: .78rem; font-weight: 600; color: var(--tl-muted); }
+    .pg-table td.pg-test { white-space: normal; min-width: 12rem; }
+    .pg-when { display: none; }
+    @media (max-width: 560px) {
+      .pg-table .pg-date { display: none; }
+      .pg-when { display: block; font-size: .75rem; color: var(--tl-muted); }
+      .pg-table td.pg-test { min-width: 9.5rem; }
+      .pg-marks .pg-meter { flex-basis: 2.5rem; }
+    }
+    .pg-marks { display: flex; align-items: center; gap: .6rem; }
+    .pg-marks .pg-meter { flex: 0 0 4.5rem; }
+    .pg-stars h3 { margin: 1rem 0 .4rem; font-size: .9rem; font-weight: 600; color: var(--tl-ink); }
+    .pg-stars ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .35rem; }
+    .pg-stars li { display: flex; align-items: center; gap: .5rem; padding: .4rem .7rem; border: 1px solid var(--tl-line); border-radius: .55rem; background: var(--tl-card); }
+    .pg-stars li a { font-weight: 600; }
+    .pg-stars li small { flex: 1; min-width: 0; }
+    .pg-stars li .ep-star { margin-left: 0; }
+    .pg-linkbtn { font: inherit; font-size: .85rem; color: var(--tl-accent); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  </style>
+
+  <!-- Shared header and footer (edit assets/js/site-layout.js) -->
+  <script src="../../../assets/js/site-layout.js?v=2"></script>
+</head>
+
+<body style="background: #edf2f7;">
+  <div class="flex flex-col h-screen">
+    <site-header><nav class="sl-static"><a href="/">Home</a> <a href="/research/">Research</a> <a href="/teaching/">Teaching</a> <a href="/resume/">CV</a> <a href="/publications/">Publications</a> <a href="/miscellaneous/">Miscellaneous</a> <a href="/contact/">Contact</a></nav></site-header>
+
+    <main class="tl text-gray-600 body-font">
+      <div class="container px-5 py-24 mx-auto">
+        <div class="tl-wrap">
+          <p class="ep-crumbs"><a class="tl-link" href="../">Past exam papers</a> <span aria-hidden="true">›</span> My progress</p>
+          <div class="flex flex-col items-center text-center justify-center">
+            <h1 class="text-gray-900 text-3xl title-font font-medium">My Progress</h1>
+            <div class="w-24 h-1 bg-indigo-500 rounded mt-2 mb-4" aria-hidden="true"></div>
+          </div>
+          <p class="tl-lead">
+            Your results on the past papers, topic by topic, your mock tests, and the questions you have starred. They
+            are kept in this browser only, on this device.
+          </p>
+
+          <section class="tl-card pg-card" aria-labelledby="pg-topics-h">
+            <div class="pg-head">
+              <h2 class="tl-h2" id="pg-topics-h">By topic</h2>
+              <div class="tl-seg" id="pg-exam" role="group" aria-label="Papers">
+                <button type="button" data-exam="" aria-pressed="true">All</button>
+                <button type="button" data-exam="GATE" aria-pressed="false">GATE</button>
+                <button type="button" data-exam="JAM" aria-pressed="false">IIT JAM</button>
+              </div>
+            </div>
+            <p class="pg-sum" id="pg-sum">Loading the questions…</p>
+            <p class="pg-weak" id="pg-weak" hidden></p>
+            <div class="pg-topics" id="pg-topics"></div>
+          </section>
+
+          <section class="tl-card pg-card" aria-labelledby="pg-mocks-h">
+            <div class="pg-head">
+              <h2 class="tl-h2" id="pg-mocks-h">Mock tests</h2>
+            </div>
+            <div id="pg-mocks"></div>
+          </section>
+
+          <section class="tl-card pg-card pg-stars" aria-labelledby="pg-stars-h">
+            <div class="pg-head">
+              <h2 class="tl-h2" id="pg-stars-h">Starred questions</h2>
+              <a class="tl-primary" id="pg-stars-go" href="../practice/?starred=1" hidden><i class="fas fa-list-check"></i> Practise them</a>
+            </div>
+            <div id="pg-stars"></div>
+          </section>
+
+          <p class="tl-note" style="margin-top: 1.5rem;">
+            A question counts as right or wrong by your latest attempt at it, on a paper's page or on the practice page.
+            Everything here is kept in this browser only: another browser or device starts afresh. More:
+            <a class="tl-link" href="../">all the papers</a>, and <a class="tl-link" href="../practice/">practice</a>.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <site-footer></site-footer>
+  </div>
+
+  <script src="progress.js?v=21e683ba" defer></script>
+</body>
+</html>

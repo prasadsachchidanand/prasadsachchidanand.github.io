@@ -1,8 +1,11 @@
 /*
  * Past papers: practice, quizzes and mock tests from the questions of past papers (MCQ, MSQ, NAT), each with
  * its official answer and a worked solution. Practice mode checks each answer at once; a quiz (and a mock
- * test, which is a whole paper in its order and time) is marked at the end as in GATE: a wrong MCQ costs a
- * third of its marks; MSQ and NAT have no negative marks, and an MSQ needs exactly the correct options.
+ * test, which is a whole paper in its time) is marked at the end as in GATE: a wrong MCQ costs a third of
+ * its marks; MSQ and NAT have no negative marks, and an MSQ needs exactly the correct options.
+ * The options come in a new order each time, lettered (A), (B), … from the top; once an answer is checked
+ * they slide back to the order of the paper, whose letters the solutions use, and the review after a test
+ * shows them in that order. In a mock test the questions of each type and marks also change places among themselves (mixWithin).
  * The questions come from ../questions.json, which build.mjs writes from the LaTeX papers. Results stay in
  * this browser. Adapted from the linear algebra practice page (../../linear-algebra-practice/).
  *
@@ -22,6 +25,10 @@ const TYPE_HELP = {
 let TOPICS = [], QUESTIONS = [], PAPERS = [], TOPIC = {}, PAPER = {};   // filled from questions.json by load()
 const STORE = 'exam-papers-results';
 const MOCKS = 'exam-papers-mocks';             // the questions of the random mock tests taken in this browser
+const HISTORY = 'exam-papers-history';         // the result of each mock test taken in this browser (progress page)
+const STARS = 'exam-papers-stars';             // { question id: when it was starred }, also set on the paper pages
+const NAME = 'exam-papers-name';               // the candidate's name in a mock test, shown in its top bar
+const ROLL = 'exam-papers-roll';               // six digits of a dummy roll number, made once in this browser
 const MAX_LEAVES = 3;                          // leaving a mock test: two warnings, then the answers are submitted
 const MIN_PER_MARK = 1.8;                      // GATE: 180 minutes for 100 marks
 
@@ -30,6 +37,28 @@ const MIN_PER_MARK = 1.8;                      // GATE: 180 minutes for 100 mark
 let record = {};
 try { record = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { record = {}; }
 const saveRecord = () => { try { localStorage.setItem(STORE, JSON.stringify(record)); } catch { /* private window */ } };
+
+// stars: questions to come back to (listed on the progress page, and practised with ?starred=1)
+const readStars = () => { try { return JSON.parse(localStorage.getItem(STARS)) || {}; } catch { return {}; } };
+function starHTML(id) {
+  const on = id in readStars();
+  return `<button type="button" class="ep-star" data-star="${id}" aria-pressed="${on}" aria-label="Star this question"
+    title="${on ? 'Starred (see your progress page). Click to remove the star.' : 'Star this question to come back to it'}"><i class="${on ? 'fas' : 'far'} fa-star" aria-hidden="true"></i></button>`;
+}
+function toggleStar(b) {
+  const st = readStars(), id = b.dataset.star;
+  if (id in st) delete st[id]; else st[id] = Date.now();
+  try { localStorage.setItem(STARS, JSON.stringify(st)); } catch { /* private window */ }
+  b.outerHTML = starHTML(id);
+}
+
+// the result of a mock test, for the progress page (the latest 200)
+function saveHistory(entry) {
+  let h = [];
+  try { h = JSON.parse(localStorage.getItem(HISTORY)) || []; } catch { h = []; }
+  h.push(entry);
+  try { localStorage.setItem(HISTORY, JSON.stringify(h.slice(-200))); } catch { /* private window */ }
+}
 
 // ---------------------------------------------------------------- helpers
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -157,8 +186,10 @@ function renderRecord(asking = false) {
   } else if (asking) {
     el.innerHTML = `Forget all your results on this page? <button type="button" class="tl-btn" data-forget="yes">Yes, forget them</button> <button type="button" class="tl-btn" data-forget="no">Keep them</button>`;
   } else {
-    el.innerHTML = `You have got <b>${right}</b> of the ${PRACTICE_QS.length} questions right so far (your latest attempt at each, kept in this browser). <button type="button" class="lp-linkbtn" data-forget="ask">Forget my results</button>`;
+    el.innerHTML = `You have got <b>${right}</b> of the ${PRACTICE_QS.length} questions right so far (your latest attempt at each, kept in this browser). <a class="tl-link" href="../progress/">See your progress</a> · <button type="button" class="lp-linkbtn" data-forget="ask">Forget my results</button>`;
   }
+  const starred = QUESTIONS.filter(q => q.id in readStars()).length;
+  if (starred && !asking) el.insertAdjacentHTML('beforeend', ` <br><i class="fas fa-star" style="color: #f59e0b;" aria-hidden="true"></i> <a class="tl-link" href="?starred=1">Practise your ${plural(starred, 'starred question')}</a>`);
 }
 
 function setMode(mode) {
@@ -192,7 +223,7 @@ function updateStatus() {
 function renderMock() {
   const p = PAPER[$('lp-mock-paper').value];
   if (!p) return;
-  $('lp-mock-help').textContent = `${p.count} questions, ${p.marks} marks, in the order of the paper, with a time limit of ${hours(p.minutes || Math.round(p.marks * MIN_PER_MARK))}.`
+  $('lp-mock-help').textContent = `${p.count} questions, ${p.marks} marks, in a new order each time, with a time limit of ${hours(p.minutes || Math.round(p.marks * MIN_PER_MARK))}.`
     + (p.exam === 'GATE' || p.exam === 'JAM' ? ` Marked as in ${p.exam}, with negative marks for wrong MCQ answers.` : '');
 }
 
@@ -298,27 +329,55 @@ function renderRand() {
 // ---------------------------------------------------------------- the instructions before a mock test
 let pending = null;   // { questions, opts } of the mock test whose instructions are shown
 
-// "Q.1–25" style ranges of the questions with each number of marks, and the numbers of MCQ, MSQ and NAT
-// (a question of a paper left out, because the official key gives marks to all, does not break a range)
+// "Q.1–25" style ranges of the questions with each number of marks (numbered as in the test), the numbers
+// of MCQ, MSQ and NAT, and the questions of the paper left out because the official key gives marks to all
 function paperFacts(questions, o) {
-  const nos = questions.map((q, i) => (o.paper ? q.no : i + 1)), have = new Set(nos);
-  const lo = Math.min(...nos), hi = Math.max(...nos);
-  const gone = [];
-  for (let n = lo; n <= hi; n++) if (!have.has(n)) gone.push(n);
   const byMarks = {};
   questions.forEach((q, i) => {
-    const r = (byMarks[q.marks] = byMarks[q.marks] || []), n = nos[i], last = r[r.length - 1];
-    const gap = last ? Array.from({ length: n - last[1] - 1 }, (_, k) => last[1] + 1 + k) : [];
-    if (last && gap.every(x => !have.has(x))) last[1] = n; else r.push([n, n]);
+    const r = (byMarks[q.marks] = byMarks[q.marks] || []), n = i + 1, last = r[r.length - 1];
+    if (last && last[1] === n - 1) last[1] = n; else r.push([n, n]);
   });
+  const have = new Set(questions.map(q => q.no)), gone = [];
+  if (o.paper) for (let n = 1; n <= Math.max(...have); n++) if (!have.has(n)) gone.push(n);
   const word = m => (m === 1 ? 'one mark' : m === 2 ? 'two marks' : `${m} marks`);
   const ranges = Object.keys(byMarks).sort().map(m => `${byMarks[m].map(([a, b]) => (a === b ? `Q.${a}` : `Q.${a}–${b}`)).join(' and ')} carry ${word(Number(m))}`);
   const types = ['mcq', 'msq', 'nat'].map(t => [t, questions.filter(q => q.type === t).length]).filter(x => x[1]).map(([t, k]) => `${k} ${TYPE_NAME[t]}`);
-  const out = gone.length ? ` ${gone.map(n => `Q.${n}`).join(' and ')} ${gone.length === 1 ? 'is' : 'are'} left out: the official key gives marks to all for ${gone.length === 1 ? 'it' : 'them'}.` : '';
+  const out = gone.length ? ` ${gone.map(n => `Q.${n}`).join(' and ')} of the paper ${gone.length === 1 ? 'is' : 'are'} left out: the official key gives marks to all for ${gone.length === 1 ? 'it' : 'them'}.` : '';
   return { ranges: ranges.join('; '), types: types.join(', '), out };
 }
 
+// A mock test in a new order: the questions of each type and marks change places among themselves, so the
+// test keeps the pattern of the paper (where its MCQ, MSQ and NAT of one and two marks are)
+function mixWithin(questions) {
+  const out = questions.slice(), places = {};
+  questions.forEach((q, i) => { (places[`${q.type}${q.marks}`] = places[`${q.type}${q.marks}`] || []).push(i); });
+  Object.values(places).forEach(at => { const qs = shuffle(at.map(i => questions[i])); at.forEach((p, j) => { out[p] = qs[j]; }); });
+  return out;
+}
+
+// a dummy roll number for the mock tests, the same each time in this browser: G (GATE) or J (JAM), the year
+// of the next exam (they are in February), the paper code and six digits, e.g. J27MA482103
+function rollNumber(exam) {
+  let digits = '';
+  try { digits = localStorage.getItem(ROLL) || ''; } catch { /* private window */ }
+  if (!/^\d{6}$/.test(digits)) {
+    digits = String(100000 + Math.floor(Math.random() * 900000));
+    try { localStorage.setItem(ROLL, digits); } catch { /* private window */ }
+  }
+  const now = new Date(), year = now.getFullYear() + (now.getMonth() >= 2 ? 1 : 0);
+  return `${String(exam || 'M')[0]}${String(year).slice(2)}MA${digits}`;
+}
+const nameOk = () => $('lp-cand-input').value.trim().length >= 2;
+const canBegin = () => {
+  $('lp-begin').disabled = !($('lp-intro-ok').checked && nameOk());
+  $('lp-name-need').hidden = nameOk();
+};
+
 function intro(questions, o) {
+  if (o.exam) questions = mixWithin(questions);
+  try { $('lp-cand-input').value = localStorage.getItem(NAME) || ''; } catch { /* private window */ }
+  o.roll = rollNumber(o.paper ? PAPER[o.paper].exam : o.random);
+  $('lp-roll').innerHTML = `Your roll number for the mock tests: <b>${o.roll}</b>. <span id="lp-name-need">Type your name to begin.</span>`;
   pending = { questions, opts: o };
   const marks = questions.reduce((t, q) => t + q.marks, 0), f = paperFacts(questions, o);
   // JAM: its sections, each with the marks of its questions
@@ -355,7 +414,7 @@ function intro(questions, o) {
     <li>When the time is up, your answers are submitted. Then you see your marks, topic by topic, and the solution of every question.</li>
   </ul>`;
   $('lp-intro-ok').checked = false;
-  $('lp-begin').disabled = true;
+  canBegin();
   $('lp-setup').hidden = true;
   $('lp-result').hidden = true;
   $('lp-quiz').hidden = true;
@@ -365,8 +424,12 @@ function intro(questions, o) {
 
 function beginExam() {
   if (!pending) return;
+  if (!nameOk()) { $('lp-cand-input').focus(); return; }
   const { questions, opts } = pending;
   pending = null;
+  const name = $('lp-cand-input').value.trim().replace(/\s+/g, ' ').slice(0, 60);
+  try { if (name) localStorage.setItem(NAME, name); else localStorage.removeItem(NAME); } catch { /* private window */ }
+  opts.name = name;
   if (opts.random && !opts.again) rememberMock(opts.random, questions);
   $('lp-intro').hidden = true;
   enterExam();
@@ -435,7 +498,8 @@ function begin(questions, o) {
   const test = o.mode === 'test';
   session = {
     mode: o.mode, opts: o, negative: test && o.negative, paper: o.paper || null, exam: Boolean(o.exam), leaves: 0,
-    items: questions.map(q => ({ q, resp: q.type === 'msq' ? [] : q.type === 'nat' ? '' : null, review: false, seen: false, checked: false })),
+    items: questions.map(q => ({ q, resp: q.type === 'msq' ? [] : q.type === 'nat' ? '' : null, review: false, seen: false, checked: false,
+      order: q.options ? shuffle(q.options.map((_, k) => k)) : null })),   // the order the options are shown in
     cur: 0, started: Date.now(), deadline: null, timer: null,
   };
   const marks = questions.reduce((s, q) => s + q.marks, 0);
@@ -445,6 +509,9 @@ function begin(questions, o) {
   $('lp-quiz').hidden = false;
   $('lp-confirm').hidden = true;
   $('lp-quiz-title').textContent = o.title || (test ? 'Quiz' : 'Practice');
+  $('lp-cand').hidden = !(o.exam && o.name);
+  $('lp-cand-name').textContent = o.exam && o.name ? o.name : '';
+  $('lp-cand-roll').textContent = o.exam && o.roll ? `Roll no. ${o.roll}` : '';
   $('lp-finish').innerHTML = test ? '<i class="fas fa-flag-checkered"></i> Submit' : '<i class="fas fa-flag-checkered"></i> Finish';
   $('lp-quit').textContent = o.exam ? 'Leave the mock test (it will not be marked)' : 'Stop and choose other questions';
   $('lp-timer').hidden = !session.deadline;
@@ -468,8 +535,9 @@ function stateOf(it) {
 }
 const STATE_LABEL = { right: 'right', wrong: 'wrong', answered: 'answered', seen: 'not answered', new: 'not visited' };
 
-// the number on the palette: in a mock test, the number in the paper
-const numberOf = (it, i) => (session.paper ? it.q.no : i + 1);
+// the number of a question: its place in this test (a mock test of a paper mixes its questions; the review
+// links each to its number in the paper)
+const numberOf = (it, i) => i + 1;
 
 function renderPalette() {
   $('lp-palette').innerHTML = session.items.map((it, i) => {
@@ -500,14 +568,18 @@ function optionMark(q, k, chosen) {
   return correct ? 'right' : chosen ? 'wrong' : '';
 }
 
+// while answering, the options in this try's order, lettered from the top; once checked (and in the review)
+// in the order of the paper, whose letters the solution uses
 function optionsHTML(it, locked, name) {
   const q = it.q, kind = q.type === 'mcq' ? 'radio' : 'checkbox';
-  return `<fieldset class="lp-options"><legend class="lp-sr">Options</legend>${q.options.map((o, k) => {
+  const ks = locked || !it.order ? q.options.map((_, k) => k) : it.order;
+  return `<fieldset class="lp-options"><legend class="lp-sr">Options</legend>${ks.map((k, pos) => {
+    const o = q.options[k];
     const on = q.type === 'mcq' ? it.resp === k : it.resp.includes(k);
     const mark = locked ? optionMark(q, k, on) : '';
     return `<label class="lp-opt"${mark ? ` data-mark="${mark}"` : ''}>
       <input type="${kind}" name="${name}" value="${k}"${on ? ' checked' : ''}${locked ? ' disabled' : ''}>
-      <span class="lp-letter">(${LETTERS[k]})</span><span class="lp-otext">${o}</span>
+      <span class="lp-letter">(${LETTERS[pos]})</span><span class="lp-otext">${o}</span>
       ${mark === 'right' ? '<i class="fas fa-check lp-omark" aria-label="correct option"></i>' : mark === 'wrong' ? '<i class="fas fa-xmark lp-omark" aria-label="wrong choice"></i>' : ''}
     </label>`;
   }).join('')}</fieldset>`;
@@ -539,6 +611,7 @@ function show(i) {
       <span class="lp-tag">${plural(q.marks, 'mark')}${s.negative && q.type === 'mcq' ? `, −${q.marks}/3 if wrong` : ''}</span>
       ${s.exam ? '' : `<span class="lp-tag">${esc(TOPIC[q.topic].name)}</span>`}
       ${s.paper || s.exam ? '' : sourceHTML(q)}
+      ${s.exam ? '' : starHTML(q.id)}
     </div>
     <div class="lp-q" data-id="${q.id}">${q.q}</div>
     <p class="lp-help">${TYPE_HELP[q.type]}</p>
@@ -602,8 +675,20 @@ function check() {
   it.checked = true;
   record[it.q.id] = grade(it) === 'right' ? 1 : 0;
   saveRecord();
+  const before = optionTops();
   show(s.cur);
+  slideFrom(before);
   $('lp-feedback').scrollIntoView({ block: 'nearest' });
+}
+
+// the options slide from where they were to their places in the order of the paper
+const optionTops = () => new Map([...document.querySelectorAll('#lp-card .lp-opt')].map(o => [o.querySelector('input').value, o.getBoundingClientRect().top]));
+function slideFrom(before) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('#lp-card .lp-opt').forEach(o => {
+    const dy = (before.get(o.querySelector('input').value) ?? 0) - o.getBoundingClientRect().top;
+    if (before.size && dy) o.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2, .7, .3, 1)' });
+  });
 }
 
 // confirm in the page: action 'finish' (submit, or end the practice) or 'quit'
@@ -645,13 +730,19 @@ function finish(why) {
   const total = rows.reduce((t, x) => t + x.it.q.marks, 0);
   const got = rows.reduce((t, x) => t + x.thirds, 0);
   const elapsed = Math.min(Date.now(), s.deadline || Infinity) - s.started;
+  if (s.exam) {
+    saveHistory({ at: Date.now(), exam: s.paper ? PAPER[s.paper].exam : s.opts.random, paper: s.paper, random: Boolean(s.opts.random),
+      got, total, right: count('right'), wrong: count('wrong'), blank: count('blank'), ms: elapsed, why: why || 'submitted', ...(s.opts.name ? { name: s.opts.name, roll: s.opts.roll } : {}) });
+  }
+  if ($('lp-progress-link')) $('lp-progress-link').hidden = !s.exam;
   $('lp-quiz').hidden = true;
   $('lp-result').hidden = false;
+  $('lp-result-h').textContent = s.exam && s.opts.name ? `Result: ${s.opts.name} (roll no. ${s.opts.roll})` : 'Your result';
   $('lp-result-note').innerHTML = (why === 'time' ? '<b>Time is up</b>, so your answers were submitted. ' : '')
     + (why === 'left' ? `<b>You left the test ${MAX_LEAVES} times</b>, so your answers were submitted. ` : '')
     + (s.exam ? `${esc(s.opts.title)}. ` : '')
     + (s.exam && s.leaves && why !== 'left' ? `You left the test ${s.leaves === 1 ? 'once' : `${s.leaves} times`}. ` : '')
-    + (s.opts.random ? 'Each question links to its paper. ' : '')
+    + (s.opts.random || s.paper ? 'Each question links to its paper. ' : '')
     + (s.mode === 'test'
       ? (s.negative ? 'Marked as in GATE and JAM: a wrong MCQ answer costs a third of its marks; MSQ and NAT have no negative marks.' : 'Marked without negative marks.')
       : 'Practice mode: each question counts its full marks if right, with no negative marks.');
@@ -695,6 +786,7 @@ function finish(why) {
         <span class="lp-tag">${esc(TOPIC[q.topic].name)}</span>
         ${sourceHTML(q)}
         <span class="lp-got">${marksText(thirds)} / ${q.marks}</span>
+        ${starHTML(q.id)}
       </div>
       <div class="lp-q">${q.q}</div>
       ${body}
@@ -724,6 +816,8 @@ function backToSetup() {
 
 // ---------------------------------------------------------------- wiring
 function init() {
+  // a copy of the page for use without internet (../sw.js)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/miscellaneous/exam-papers/sw.js').catch(() => { /* not allowed here */ });
   setup.papers = new Set(PRACTICE_PAPERS.map(p => p.id));
   setup.topics = new Set(TOPICS.filter(t => t.id !== 'ga').map(t => t.id));   // General Aptitude only when asked for
   // a link may preselect: ?paper=gate-ma-2026&topics=la,ra&types=mcq,nat&n=10&mode=test, or ?paper=gate-ma-2026&full=1
@@ -748,6 +842,8 @@ function init() {
   const r = (p.get('random') || '').toUpperCase();
   if (PATTERN[r]) randExam = r;
   renderRand();
+  const starredQs = p.get('starred') === '1' ? QUESTIONS.filter(q => q.id in readStars()) : [];
+  if (starredQs.length) begin(shuffle(starredQs), { mode: 'practice', title: 'Starred questions' });
   if (PATTERN[r]) {
     $('lp-rand-card').dataset.focus = '1';
     $('lp-rand-card').scrollIntoView({ block: 'center' });
@@ -794,7 +890,8 @@ function init() {
   $('lp-mock').addEventListener('click', startMock);
   $('lp-rand-exam').addEventListener('click', e => { const b = e.target.closest('button[data-exam]'); if (b) { randExam = b.dataset.exam; renderRand(); } });
   $('lp-rand').addEventListener('click', () => startRandom());
-  $('lp-intro-ok').addEventListener('change', e => { $('lp-begin').disabled = !e.target.checked; });
+  $('lp-intro-ok').addEventListener('change', canBegin);
+  $('lp-cand-input').addEventListener('input', canBegin);
   $('lp-begin').addEventListener('click', beginExam);
   $('lp-intro-back').addEventListener('click', backToSetup);
   $('lp-away-back').addEventListener('click', () => { $('lp-away').hidden = true; if (examLive() && !fullscreenEl()) askFullscreen(); });
@@ -840,6 +937,7 @@ function init() {
   });
   $('lp-another').addEventListener('click', () => startRandom(session.opts.random));
   $('lp-new').addEventListener('click', backToSetup);
+  document.addEventListener('click', e => { const b = e.target.closest('#lp-card [data-star], #lp-review [data-star]'); if (b) toggleStar(b); });
   $('lp-review').addEventListener('toggle', e => {
     const sol = e.target.open && e.target.querySelector && e.target.querySelector('.lp-solution');
     if (sol && !sol.dataset.mj) { sol.dataset.mj = '1'; typeset(sol); }

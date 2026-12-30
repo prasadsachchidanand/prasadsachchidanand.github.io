@@ -21,13 +21,14 @@
   <link rel="icon" type="image/png" href="../../assets/img/favicon.png" />
   <link rel="stylesheet" href="../../assets/style.css">
   <link rel="stylesheet" href="../../assets/tools.css">
-  <link rel="stylesheet" href="exam-papers.css?v=53cc16c7">
+  <link rel="stylesheet" href="exam-papers.css?v=9613de90">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
     integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <!-- Shared header and footer (edit assets/js/site-layout.js) -->
   <script src="../../assets/js/site-layout.js?v=2"></script>
+  <script src="offline.js?v=55f6eb16" defer></script>
 </head>
 
 <body style="background: #edf2f7;">
@@ -58,7 +59,10 @@
                 and read its solution at once; in a quiz you answer them all and then see your marks, topic by topic.
               </p>
             </div>
-            <a class="tl-primary" href="practice/"><i class="fas fa-list-check"></i> Start practising</a>
+            <div class="ep-practice-go">
+              <a class="tl-primary" href="practice/"><i class="fas fa-list-check"></i> Start practising</a>
+              <a class="tl-btn" href="progress/"><i class="fas fa-chart-line"></i> My progress</a>
+            </div>
           </section>
 
           <!-- papers -->
@@ -226,6 +230,17 @@
               </ul>
             </details>
           <!-- /papers -->
+
+          <section class="tl-card ep-practice" id="ep-offline" aria-labelledby="offline-h" hidden>
+            <div>
+              <h2 class="tl-h2" id="offline-h">Without internet</h2>
+              <p id="ep-offline-text">
+                Save all the papers with their solutions, the practice page and your progress page on this device
+                (about 7 MB), to use them where there is no internet. Comments need internet.
+              </p>
+            </div>
+            <button type="button" class="tl-btn" id="ep-offline-save"><i class="fas fa-download"></i> Save for use without internet</button>
+          </section>
 
           <p class="tl-note" style="margin-top: 2rem;">
             The past papers are written out from the official question papers and the answers are from the official

@@ -21,7 +21,7 @@
   <link rel="icon" type="image/png" href="../../../assets/img/favicon.png" />
   <link rel="stylesheet" href="../../../assets/style.css">
   <link rel="stylesheet" href="../../../assets/tools.css">
-  <link rel="stylesheet" href="../exam-papers.css">
+  <link rel="stylesheet" href="../exam-papers.css?v=9613de90">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
     integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -174,6 +174,19 @@
     .lp-rules li + li { margin-top: .55rem; }
     .lp-rules b { color: var(--tl-ink); }
     .lp-rules .lp-legend { margin: .35rem 0 0; }
+    .lp-cand-field { margin-top: 1.25rem; }
+    .lp-cand-field input { display: block; width: 22rem; max-width: 100%; margin-top: .35rem; }
+    .lp-top-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 1rem; }
+    .lp-roll { margin: .35rem 0 0; font-size: .85rem; color: var(--tl-muted); }
+    .lp-roll b { color: var(--tl-ink); font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+    /* the candidate, as in the exam: a photo box, the name and the roll number */
+    .lp-cand { display: flex; align-items: center; gap: .55rem; max-width: 100%; margin: 0 0 .6rem; color: var(--tl-ink); }
+    .lp-cand-photo { flex: none; display: grid; place-items: center; width: 2.1rem; height: 2.4rem; border-radius: .3rem; background: var(--tl-soft); border: 1px solid var(--tl-line); color: var(--tl-muted); font-size: 1.1rem; }
+    .lp-cand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+    .lp-cand-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
+    .lp-cand-text small { font-size: .76rem; opacity: .85; font-variant-numeric: tabular-nums; }
+    html.lp-exam-on .lp-cand { margin: 0 0 .2rem; color: #fff; }
+    html.lp-exam-on .lp-cand-photo { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .35); color: #e0e7ff; }
     .lp-intro-ok { margin-top: 1.25rem; font-weight: 600; color: var(--tl-ink); }
     .lp-pal-btn { display: none !important; }
 
@@ -355,6 +368,11 @@
             <h2 class="tl-h2" id="lp-intro-h"></h2>
             <p class="tl-muted" style="margin: 0 0 .8rem;">Read the instructions, as in the exam hall.</p>
             <div id="lp-intro-body"></div>
+            <div class="lp-cand-field">
+              <label class="tl-label" for="lp-cand-input">Your name</label>
+              <input type="text" id="lp-cand-input" maxlength="60" autocomplete="name" spellcheck="false" required aria-describedby="lp-roll">
+              <p class="lp-roll" id="lp-roll"></p>
+            </div>
             <label class="tl-check lp-intro-ok"><input type="checkbox" id="lp-intro-ok"> I have read the instructions and I am ready to begin.</label>
             <div class="lp-go">
               <button type="button" class="tl-primary" id="lp-begin" disabled><i class="fas fa-expand"></i> Begin the test</button>
@@ -365,7 +383,13 @@
           <!-- 2. the questions, one at a time -->
           <section class="tl-card" id="lp-quiz" style="margin-top: 2rem;" aria-label="Questions" hidden>
             <div class="lp-top">
-              <p class="lp-quiz-title" id="lp-quiz-title"></p>
+              <div class="lp-top-head">
+                <p class="lp-quiz-title" id="lp-quiz-title"></p>
+                <div class="lp-cand" id="lp-cand" hidden>
+                  <span class="lp-cand-photo" aria-hidden="true"><i class="fas fa-user"></i></span>
+                  <span class="lp-cand-text"><b id="lp-cand-name"></b><small id="lp-cand-roll"></small></span>
+                </div>
+              </div>
               <div class="lp-bar">
                 <p id="lp-progress"></p>
                 <div class="lp-bar-right">
@@ -428,6 +452,7 @@
                 <button type="button" class="tl-btn" id="lp-another" hidden><i class="fas fa-shuffle"></i> A new random mock test</button>
                 <button type="button" class="tl-btn" id="lp-again"><i class="fas fa-repeat"></i> Try these questions again</button>
                 <button type="button" class="tl-btn" id="lp-new"><i class="fas fa-list-check"></i> Choose new questions</button>
+                <a class="tl-btn" id="lp-progress-link" href="../progress/" hidden><i class="fas fa-chart-line"></i> All my mock results</a>
               </div>
             </div>
             <div class="tl-card" style="margin-top: 1.5rem;">
@@ -449,6 +474,6 @@
     <site-footer></site-footer>
   </div>
 
-  <script type="module" src="practice.js"></script>
+  <script type="module" src="practice.js?v=819f9ed0"></script>
 </body>
 </html>

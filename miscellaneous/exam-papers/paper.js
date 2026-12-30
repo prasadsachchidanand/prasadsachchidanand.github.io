@@ -6,12 +6,17 @@
  * go to the previous and next question.
  * MathJax typesets a question when it is first shown and a solution when it is first opened, so that
  * long formulas are broken to fit the width they are shown at.
- * Each question can be tried: choose the options (or type the number) and check the answer; a wrong
- * answer can be tried again before the solution is opened. The result is kept with those of the practice
- * page (exam-papers-results), and shown as a tick or a cross in the list.
+ * Each question can be tried once: choose the options (or type the number) and check the answer; the
+ * solution then opens, right or wrong. The options come in a new order at each visit (lettered (A), (B), …
+ * from the top), so that trying again after a reload means reading them again. When the answer is checked
+ * or the solution opened, they slide back to the order of the paper, whose letters the solution, the answer
+ * key and the comments use. A solution opened before the answer is checked ends the try. The result is kept
+ * with those of the practice page (exam-papers-results), and shown as a tick or a cross in the list.
  * Without this script every question is shown, and the list links to them.
  */
 (() => {
+  // a copy of the page for use without internet (sw.js)
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/miscellaneous/exam-papers/sw.js').catch(() => { /* not allowed here */ });
   const paper = document.getElementById('ep-paper');
   const done = () => document.documentElement.classList.remove('ep-wait');
   if (!paper) { done(); return; }
@@ -45,6 +50,27 @@
     if (a) a.dataset.res = right ? 1 : 0;
   }
 
+  // stars: questions to come back to, kept in this browser (with those starred on the practice page) and
+  // listed on the progress page
+  const STARS = 'exam-papers-stars';
+  const readStars = () => { try { return JSON.parse(localStorage.getItem(STARS)) || {}; } catch { return {}; } };
+  const starId = card => `${paper.dataset.paper}-${card.id}`;
+  function paintStar(card, on) {
+    const b = card.querySelector('[data-star]');
+    if (!b) return;
+    b.hidden = false;
+    b.setAttribute('aria-pressed', String(on));
+    b.title = on ? 'Starred (see your progress page). Click to remove the star.' : 'Star this question to come back to it';
+    b.firstElementChild.className = `${on ? 'fas' : 'far'} fa-star`;
+  }
+  function toggleStar(card) {
+    const st = readStars(), id = starId(card);
+    if (id in st) delete st[id]; else st[id] = Date.now();
+    try { localStorage.setItem(STARS, JSON.stringify(st)); } catch { /* private window */ }
+    paintStar(card, id in st);
+  }
+  { const st = readStars(); cards.forEach(card => paintStar(card, starId(card) in st)); }
+
   // ---------------------------------------------------------------- trying a question
   const HELP = {
     mcq: 'Choose one option, then check your answer.',
@@ -66,11 +92,48 @@
     v.innerHTML = html;
   };
 
+  // the options of a card in a random order, lettered from the top
+  const LETTERS = ['A', 'B', 'C', 'D'];
+  const reletter = (box, opts) => opts.forEach((o, i) => { o.querySelector('.ep-letter').textContent = `(${LETTERS[i]})`; box.append(o); });
+  function shuffleOptions(card) {
+    const box = card.querySelector('.ep-opts');
+    if (!box) return;
+    const opts = [...box.querySelectorAll('.ep-opt')];
+    for (let i = opts.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opts[i], opts[j]] = [opts[j], opts[i]]; }
+    reletter(box, opts);
+  }
+  // back to the order of the paper, whose letters the solution, the answer key and the comments use. The
+  // options slide to their places, so that one can see where the chosen one went.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function paperOrder(card) {
+    const box = card.querySelector('.ep-opts');
+    if (!box) return;
+    const opts = [...box.querySelectorAll('.ep-opt')], k = o => Number(o.querySelector('input').value);
+    if (opts.every((o, i) => k(o) === i)) return;
+    const before = new Map(opts.map(o => [o, o.getBoundingClientRect().top]));
+    reletter(box, opts.sort((a, b) => k(a) - k(b)));
+    if (still.matches || card.hidden) return;
+    opts.forEach(o => {
+      const dy = before.get(o) - o.getBoundingClientRect().top;
+      if (dy) o.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2, .7, .3, 1)' });
+    });
+  }
+  // the try is over: no more changes, and the solution opens
+  function close(card) {
+    card.dataset.tried = '1';
+    card.querySelectorAll('.ep-opts input, .ep-nat input').forEach(i => { i.disabled = true; });
+    card.querySelector('[data-check]').hidden = true;
+  }
+
   function check(card) {
     const type = card.dataset.type, marks = Number(card.dataset.marks), ans = card.dataset.answer;
+    const sol = card.querySelector('.ep-sol');
     // the official key gives everyone the marks: there is no answer to check against
     if (ans === 'mta') {
-      verdict(card, 'info', `<i class="fas fa-circle-info"></i> The official key gives every candidate the marks for this question (marks to all). Open the solution below to see why.`);
+      paperOrder(card);
+      close(card);
+      verdict(card, 'info', '<i class="fas fa-circle-info"></i> The official key gives every candidate the marks for this question (marks to all).');
+      sol.open = true;
       return;
     }
     let right;
@@ -83,7 +146,6 @@
         if (a.includes(':')) { const [lo, hi] = a.split(':').map(Number); return x >= lo - 1e-12 && x <= hi + 1e-12; }
         const v = Number(a); return Math.abs(x - v) <= 1e-9 * Math.max(1, Math.abs(v));
       });
-      input.disabled = true;
       input.dataset.mark = right ? 'right' : 'wrong';
     } else {
       const inputs = [...card.querySelectorAll('.ep-opts input')];
@@ -91,36 +153,30 @@
       if (!chosen.length) { verdict(card, 'info', type === 'mcq' ? 'Choose an option first.' : 'Choose one or more options first.'); return; }
       const want = ans.split(',').map(Number);
       right = type === 'mcq' ? want.includes(chosen[0]) : chosen.length === want.length && chosen.every(k => want.includes(k));
-      inputs.forEach(i => {
-        i.disabled = true;
-        const label = i.closest('.ep-opt');
-        if (i.checked) label.dataset.mark = want.includes(Number(i.value)) ? 'right' : 'wrong';
-      });
+      inputs.forEach(i => { if (i.checked) i.closest('.ep-opt').dataset.mark = want.includes(Number(i.value)) ? 'right' : 'wrong'; });
+      paperOrder(card);
     }
+    close(card);
     if (right) verdict(card, 'ok', `<i class="fas fa-circle-check"></i> Right: +${marksText(marks)}.`);
     else {
       const loss = card.dataset.negative ? ` In the exam this costs ${marks === 1 ? '1/3 mark' : `${marks}/3 marks`}.` : '';
-      verdict(card, 'err', `<i class="fas fa-circle-xmark"></i> Not right.${loss} <span class="ep-next">Try again, or open the solution below.</span>`);
+      verdict(card, 'err', `<i class="fas fa-circle-xmark"></i> Not right.${loss}`);
     }
-    card.querySelector('[data-check]').hidden = true;
-    card.querySelector('[data-retry]').hidden = right;
     remember(card, right);
+    sol.open = true;
   }
 
-  function retry(card) {
-    card.querySelectorAll('.ep-opts input, .ep-nat input').forEach(i => {
-      i.disabled = false;
-      if (i.type === 'text') { i.value = ''; delete i.dataset.mark; } else i.checked = false;
-    });
-    card.querySelectorAll('.ep-opt[data-mark]').forEach(l => { delete l.dataset.mark; });
-    card.querySelector('[data-check]').hidden = false;
-    card.querySelector('[data-retry]').hidden = true;
-    verdict(card, '', HELP[card.dataset.type]);
-    const first = card.querySelector('.ep-opts input, .ep-nat input');
-    if (first) first.focus({ preventScroll: true });
+  // a solution opened before the answer is checked: the options go back to the order of the paper, and the
+  // try is over until the page is loaded again
+  function peeked(card) {
+    if (card.dataset.tried) return;
+    paperOrder(card);
+    close(card);
+    verdict(card, 'info', '<i class="fas fa-eye"></i> The solution is open, so this try is not marked. Load the page again to try the question afresh.');
   }
 
   cards.forEach(card => {
+    shuffleOptions(card);
     card.querySelector('.ep-try').hidden = false;
     verdict(card, '', HELP[card.dataset.type]);
   });
@@ -234,8 +290,10 @@
 
   // ---------------------------------------------------------------- wiring
   paper.addEventListener('click', e => {
-    const tryBtn = e.target.closest('[data-check], [data-retry]');
-    if (tryBtn) { const card = tryBtn.closest('.ep-qcard'); if ('check' in tryBtn.dataset) check(card); else retry(card); return; }
+    const tryBtn = e.target.closest('[data-check]');
+    if (tryBtn) { check(tryBtn.closest('.ep-qcard')); return; }
+    const star = e.target.closest('[data-star]');
+    if (star) { toggleStar(star.closest('.ep-qcard')); return; }
     const step = e.target.closest('[data-go]');
     if (step && step.dataset.to) { go(step.dataset.to); return; }
     const a = e.target.closest('a[href^="#"]');
@@ -289,12 +347,12 @@
   paper.addEventListener('toggle', e => {
     if (!e.target.matches || !e.target.matches('.ep-sol')) return;
     solLabels();
-    if (e.target.open) typesetShown(e.target);
+    if (e.target.open) { peeked(e.target.closest('.ep-qcard')); typesetShown(e.target); }
   }, true);
   paper.addEventListener('keydown', e => {
     if (e.key !== 'Enter' || !e.target.matches('.ep-nat input')) return;
     e.preventDefault();
-    check(e.target.closest('.ep-qcard'));
+    if (!e.target.disabled) check(e.target.closest('.ep-qcard'));
   });
   window.addEventListener('hashchange', () => { const id = fromHash(); if (id) go(id); });
   document.addEventListener('keydown', e => {

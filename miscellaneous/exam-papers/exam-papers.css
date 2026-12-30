@@ -39,6 +39,7 @@ html.dark .ep-fig-inline { padding: .2rem; }
 .ep-practice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-top: 2rem; }
 .ep-practice > div { flex: 1 1 24rem; }
 .ep-practice p { margin: 0; line-height: 1.65; }
+.ep-practice > .ep-practice-go { display: flex; flex-wrap: wrap; gap: .6rem; flex: 0 1 auto; }
 /* the list of papers: a card per exam that opens and closes, with a box for each year */
 .ep-exam { --ep-c: #4f46e5; --ep-soft: #eef2ff; margin-top: 1rem; border: 1px solid var(--tl-line); border-left: 5px solid var(--ep-c); border-radius: .9rem;
   background: var(--tl-card); box-shadow: 0 1px 3px rgba(15,23,42,.08), 0 8px 24px -12px rgba(15,23,42,.12); overflow: hidden; scroll-margin-top: 5rem; }
@@ -103,6 +104,10 @@ html.dark .ep-qcard { box-shadow: none; border: 1px solid var(--tl-line); }
 .ep-qhead { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .ep-qno { margin-right: .4rem; font-weight: 700; color: var(--tl-ink); text-decoration: none; }
 .ep-qno:hover { color: var(--tl-accent); }
+/* a star: a question to come back to (paper.js, practice.js; listed on the progress page) */
+.ep-star { margin-left: auto; padding: .2rem .35rem; border: 0; background: none; color: var(--tl-muted); font-size: 1.05rem; line-height: 1; cursor: pointer; border-radius: .35rem; }
+.ep-star:hover, .ep-star:focus-visible { color: #d97706; }
+.ep-star[aria-pressed="true"] { color: #f59e0b; }
 .ep-tag { padding: .15rem .6rem; border: 1px solid var(--tl-line); border-radius: 999px; background: var(--tl-soft); color: var(--tl-muted);
   font-size: .78rem; font-weight: 600; }
 .ep-tag-type { border-color: var(--tl-accent); background: var(--tl-accent-soft); color: var(--tl-accent); }
