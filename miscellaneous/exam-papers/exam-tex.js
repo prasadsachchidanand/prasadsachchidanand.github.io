@@ -379,6 +379,12 @@ function parseQuestion(body, opts, env) {
     // one value or range, or several joined by "or" when the official key accepts any of them:
     // \answer{14.0 to 16.0 or 17.0 to 18.5} gives the first range, with the others in answer.or
     const one = src => {
+      const least = src.match(/^\s*at\s+least\s+(.+)$/i);   // \answer{at least 0}: any number >= 0 (no max)
+      if (least) {
+        const min = num(least[1]);
+        if (Number.isNaN(min)) throw new Error(`\\answer{${answerSrc}} is not like \\answer{at least 0}`);
+        return { min, range: [least[1].trim()] };
+      }
       const range = src.split(/\s+to\s+/);
       if (range.length === 2) {
         const [min, max] = range.map(num);
@@ -527,6 +533,6 @@ export function answerText(q, letters = ['A', 'B', 'C', 'D']) {
     return l.length === 1 ? l[0] : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
   }
   const fmt = x => String(x).replace('-', '−');
-  const one = (a, i) => { const [lo, hi] = a.range || [a.min, a.max]; return 'value' in a ? fmt(a.value) : `${i ? '' : 'any number '}from ${fmt(lo)} to ${fmt(hi)}`; };
+  const one = (a, i) => { const [lo, hi] = a.range || [a.min, a.max]; return 'value' in a ? fmt(a.value) : `${i ? '' : 'any number '}${'max' in a ? `from ${fmt(lo)} to ${fmt(hi)}` : `≥ ${fmt(lo)}`}`; };
   return [q.answer, ...(q.answer.or || [])].map(one).join(' or ');
 }

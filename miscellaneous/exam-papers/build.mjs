@@ -150,7 +150,7 @@ function questionHTML(q, negative) {
     }).join('')}</fieldset>`
     : `<div class="ep-nat"><label class="tl-label" for="nat-q${q.no}">Your answer</label><input type="text" id="nat-q${q.no}" inputmode="decimal" autocomplete="off" spellcheck="false"></div>`;
   const answer = q.mta ? 'mta' : q.type !== 'nat' ? [].concat(q.answer).join(',')
-    : [q.answer, ...(q.answer.or || [])].map(a => 'value' in a ? String(a.value) : `${a.min}:${a.max}`).join('|');   // | : any of these
+    : [q.answer, ...(q.answer.or || [])].map(a => 'value' in a ? String(a.value) : `${a.min}:${a.max ?? 'Infinity'}`).join('|');   // | : any of these
   return `
 <article class="ep-qcard" id="q${q.no}" data-topic="${q.topic}" data-type="${q.type}" data-marks="${q.marks}" data-answer="${answer}"${negative && q.type === 'mcq' ? ' data-negative="1"' : ''}>
   <div class="ep-qhead">
