@@ -70,6 +70,7 @@
 				<!-- static:courses:start -->
 <div class="sl-static">
 <ul>
+<li><a href="/teaching/calculus-in-rn/">Calculus in $\mathbb{R}^n$</a>, Winter 2027, IIIT Delhi</li>
 <li><a href="/teaching/linear-algebra/">Linear Algebra</a>, Monsoon 2026, IIIT Delhi</li>
 <li><a href="/teaching/algebraic-topology-I/">Algebraic Topology I</a>, Winter 2026, IIIT Delhi</li>
 <li><a href="/teaching/matrix-groups/">Matrix Groups</a>, Monsoon 2025, IIIT Delhi</li>
@@ -128,6 +129,7 @@
             `;
 
 			initializeFilters(data.courses);
+			if (window.siteMath) siteMath.typeset(mainContent);
 		}
 
 		function renderSearchAndFilters(years) {
@@ -209,7 +211,7 @@
                             </div>
                             <div>
                                 <div class="text-xs text-gray-500 font-semibold mb-1">${course.code}</div>
-                                <h3 class="text-lg font-bold text-gray-800">${course.title}</h3>
+                                <h3 class="text-lg font-bold text-gray-800">${window.siteMath ? siteMath.html(course.title) : course.title}</h3>
                             </div>
                         </div>
                         <div class="flex items-center text-sm text-gray-600 mb-4">

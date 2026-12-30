@@ -53,10 +53,12 @@
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  // The homepage has no MathJax, so turn simple TeX in titles ($C^2$, $\mathbb{R}^n$) into HTML.
+  // Maths in titles ($C^2$, $\mathbb{R}^n$) is typeset by MathJax through siteMath (assets/js/site-layout.js);
+  // without it, simple TeX is turned into HTML.
   const SYMBOLS = { '\\mathbb{R}': 'ℝ', '\\mathbb{C}': 'ℂ', '\\mathbb{Z}': 'ℤ', '\\mathbb{Q}': 'ℚ', '\\mathbb{N}': 'ℕ',
     '\\infty': '∞', '\\times': '×', '\\le': '≤', '\\ge': '≥', '\\pi': 'π' };
   function tex(s) {
+    if (window.siteMath) return window.siteMath.html(s);
     return esc(s).replace(/\$([^$]+)\$/g, (_, m) => {
       for (const [k, v] of Object.entries(SYMBOLS)) m = m.split(k).join(v);
       m = m.replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/\^(\S)/g, '<sup>$1</sup>')
@@ -100,7 +102,7 @@
     if (!shown.length) return '<p class="hh-empty">No courses listed yet.</p>';
     const label = now.length ? '' : '<p class="hh-empty" style="margin-bottom:8px">Most recent course</p>';
     return label + '<ul class="hh-list">' + shown.map(c =>
-      `<li><a class="hh-course" href="teaching/${esc(c.url || '')}"><span class="hh-course-title">${esc(c.title)}</span>` +
+      `<li><a class="hh-course" href="teaching/${esc(c.url || '')}"><span class="hh-course-title">${tex(c.title)}</span>` +
       `<p class="hh-course-meta">${esc([c.code, c.semester].filter(Boolean).join(' · '))}</p></a></li>`
     ).join('') + '</ul>';
   }
@@ -155,6 +157,7 @@
       card('Teaching now', 'teaching/', 'All courses', teachingHtml(courses && Array.isArray(courses.courses) ? courses.courses : [])) +
       card('News', '', '', newsHtml(Array.isArray(news) ? news : [])) +
       `</div></div>`;
+    if (window.siteMath) window.siteMath.typeset(root);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render);

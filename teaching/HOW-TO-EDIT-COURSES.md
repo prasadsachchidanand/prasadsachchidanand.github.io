@@ -44,6 +44,33 @@ That is all. A section (and its card) appears on the page as soon as it has one 
 
 **To release a solution later**, change `"solution": null` to `"solution": "quiz/quiz-01-sol.pdf"`.
 
+## Materials lecture by lecture (the weekly plan)
+
+A course can instead keep its materials in the weekly plan, next to each lecture (MTH544 does this).
+Each unit of `weeklyPlan.units` lists its `lectures`; put the files in that lecture's `materials`:
+
+```json
+"weeklyPlan": { "units": [
+  { "title": "Differentiation", "weeks": [2, 3], "reading": "Spivak, Chapter 2", "assessment": ["Quiz 1"],
+    "lectures": [
+      { "number": 3, "week": 2, "topic": "The derivative as a linear map …",
+        "materials": [
+          { "type": "lecture",  "title": "Notes", "file": "lecture/lec-03.pdf" },
+          { "type": "homework", "title": "Homework 1", "file": "homework/hw-01.pdf", "solution": null }
+        ] }
+    ],
+    "materials": [ { "type": "quiz", "title": "Quiz 1", "file": "quiz/quiz-01.pdf", "solution": "quiz/quiz-01-sol.pdf" } ] }
+] }
+```
+
+- `weeks`: one number (`4`) or the first and last week (`[7, 9]`).
+- `materials` of the unit itself (optional) appear below its lectures, e.g. the quiz of that block.
+- `type`: `lecture`, `homework`, `assignment`, `tutorial`, `problems`, `quiz`, `presentation` or `exam` (gives the colour and icon).
+- `file`: the PDF, or `null` for a locked button; `url` instead of `file` for a link (a video, a website).
+- `solution`: as in the sections above (`null` shows a locked "solution" button).
+- Maths is written in TeX, e.g. `$\\mathbb{R}^n$` (a backslash is written twice in JSON); course titles in
+  `courses-data.json` may use it too.
+
 ## The other parts of a course page
 
 All optional; a part only appears if it is in the file.
@@ -58,6 +85,7 @@ All optional; a part only appears if it is in the file.
 
   "classroom": { "text": "Materials are on Google Classroom …", "url": "https://classroom.google.com/c/…" },
   "about": { "text": "What the course covers …", "link": { "label": "Official course description", "url": "https://…" } },
+  "prerequisites": { "required": "MTH 100 or equivalent", "desirable": "…" },
   "documents": [ { "title": "Lecture notes", "description": "The complete notes", "file": "notes.pdf" } ],
   "weeklyPlan": { "note": "…", "units": [ { "title": "Vector spaces", "reading": "Lay, Chapter 4", "weeks": [ [4, "Vector spaces and subspaces"] ] } ] },
   "people": [ { "role": "Instructor", "name": "…", "office": "…", "email": "…", "hours": ["Monday, 4:00–5:00 PM"] } ],
@@ -68,7 +96,8 @@ All optional; a part only appears if it is in the file.
   "policies": [ { "title": "Electronic devices", "text": "…" } ],
 
   "referencesTitle": "Recommended books",      // default "References"
-  "references": [ { "author": "David C. Lay", "title": "Linear Algebra and Its Applications", "publisher": "Pearson", "link": "https://… (optional)" } ],
+  "references": [ { "author": "David C. Lay", "title": "Linear Algebra and Its Applications", "publisher": "Pearson", "link": "https://… (optional)", "group": "Textbooks (optional)",
+                    "links": [ { "label": "free online", "url": "https://… (optional)" } ] } ],
 
   "sections": { "lectures": { "items": [] }, "quizzes": { "items": [] } }
 }

@@ -311,6 +311,53 @@
   }
 
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  // ---- Maths in titles from the data files, e.g. "Calculus in $\mathbb{R}^n$" ------------------
+  // siteMath.html(text) escapes the text and turns each $...$ into a span showing a plain stand-in (Rⁿ);
+  // siteMath.typeset(element) then replaces the stand-ins by MathJax, loading MathJax first on pages
+  // that have none (only when there is something to typeset). Used by the menu, the homepage, the
+  // Teaching page and the CV.
+  const MATH_SYMBOLS = { '\\mathbb{R}': 'ℝ', '\\mathbb{C}': 'ℂ', '\\mathbb{Z}': 'ℤ', '\\mathbb{Q}': 'ℚ', '\\mathbb{N}': 'ℕ',
+    '\\infty': '∞', '\\times': '×', '\\le': '≤', '\\ge': '≥', '\\pi': 'π' };
+  function mathStandIn(m) {
+    for (const [k, v] of Object.entries(MATH_SYMBOLS)) m = m.split(k).join(v);
+    return m.replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/\^(\S)/g, '<sup>$1</sup>')
+      .replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/_(\S)/g, '<sub>$1</sub>')
+      .replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '');
+  }
+  const mathHtml = s => esc(s).replace(/\$([^$]+)\$/g, (_, m) => `<span class="sl-math" data-tex="${m}">${mathStandIn(m)}</span>`);
+  let mathJaxReady = null;
+  function mathJax() {
+    if (!mathJaxReady) mathJaxReady = new Promise(resolve => {
+      if (!window.MathJax) {
+        window.MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] }, startup: { typeset: false } };
+        const js = document.createElement('script');
+        js.src = 'https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js';
+        js.async = true;
+        js.onerror = () => resolve(null);
+        document.head.appendChild(js);
+      }
+      let tries = 0;
+      (function wait() {
+        const M = window.MathJax;
+        if (M && M.startup && M.startup.promise && M.typesetPromise) { M.startup.promise.then(() => resolve(M), () => resolve(null)); return; }
+        if (++tries > 200) { resolve(null); return; }
+        setTimeout(wait, 100);
+      })();
+    });
+    return mathJaxReady;
+  }
+  function typesetMath(root) {
+    const spans = [...(root || document).querySelectorAll('.sl-math:not([data-done])')];
+    if (!spans.length) return Promise.resolve();
+    return mathJax().then(M => {
+      if (!M) return;
+      spans.forEach(el => { el.textContent = '\\(' + el.dataset.tex + '\\)'; el.dataset.done = '1'; });
+      return M.typesetPromise(spans);
+    }).catch(() => {});
+  }
+  window.siteMath = { html: mathHtml, typeset: typesetMath };
+
   const HERE = location.href.split(/[?#]/)[0].replace(/index\.html$/, '');
   const CHEVRON = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"/></svg>';
 
@@ -330,7 +377,7 @@
   function itemsHtml(items, best = bestOf(items)) {
     const one = it =>
       `<a class="sl-item" href="${/^https?:/.test(it.path) ? it.path : ROOT + it.path}"${it.newTab ? ' target="_blank" rel="noopener"' : ''}${it === best ? ' aria-current="page"' : ''}>` +
-      `<span class="sl-item-title">${esc(it.title)}</span>${it.now ? '<span class="sl-now">Now</span>' : ''}` +
+      `<span class="sl-item-title">${mathHtml(it.title)}</span>${it.now ? '<span class="sl-now">Now</span>' : ''}` +
       `${it.sub ? `<span class="sl-sub">${esc(it.sub)}</span>` : ''}</a>`;
     return items.map(it => (it.children && it.children.length
       ? `<div class="sl-group">${one(it)}` +
@@ -380,6 +427,7 @@
         sub: [c.code, c.semester].filter(Boolean).join(' · '),
         now: c.status === 'ongoing',
       }))) : '';
+      typesetMath(box);
     });
   }
 

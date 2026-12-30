@@ -37,14 +37,21 @@ const GRADING_COLORS = {
 const NAMED_COLORS = { blue: '#2563eb', green: '#16a34a', yellow: '#ca8a04', red: '#dc2626', orange: '#ea580c', purple: '#9333ea', teal: '#0d9488', gray: '#475569', indigo: '#4f46e5' };
 const hex = c => (c && c[0] === '#') ? c : (NAMED_COLORS[c] || c || '#475569');
 
+// Titles may contain TeX ("Calculus in $\mathbb{R}^n$"); the tab title needs plain text (Calculus in ℝⁿ).
+const SUPERSCRIPT = { n: 'ⁿ', m: 'ᵐ', k: 'ᵏ', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+const plainText = s => String(s).replace(/\$([^$]+)\$/g, (_, m) => m
+  .replace(/\\mathbb\{([A-Z])\}/g, (_, c) => ({ R: 'ℝ', C: 'ℂ', Z: 'ℤ', Q: 'ℚ', N: 'ℕ' }[c] || c))
+  .replace(/\^\{?(\w+)\}?/g, (_, e) => [...e].map(ch => SUPERSCRIPT[ch] || ch).join(''))
+  .replace(/\\[a-zA-Z]+|[{}]/g, ''));
+
 // ---------------------------------------------------------------------------
 
 function renderCoursePage(data) {
   ensureCourseCss();
   const title = data.courseCode ? `${data.courseCode} - ${data.courseTitle}` : data.courseTitle;
-  document.getElementById('page-title').textContent = `${title} - Sachchidanand Prasad`;
+  document.getElementById('page-title').textContent = `${plainText(title)} - Sachchidanand Prasad`;
   const meta = document.querySelector('meta[name="description"]');
-  if (meta) meta.setAttribute('content', `${title}, ${data.semester || ''}. Course page by Sachchidanand Prasad.`);
+  if (meta) meta.setAttribute('content', `${plainText(title)}, ${data.semester || ''}. Course page by Sachchidanand Prasad.`);
 
   const sections = collectSections(data.sections);
   document.getElementById('app').innerHTML = `
@@ -53,7 +60,7 @@ function renderCoursePage(data) {
       <div class="container mx-auto px-4 sm:px-6">
         ${renderHero(data, title)}
         ${renderClassroom(data.classroom)}
-        ${renderAbout(data.about)}
+        ${renderAbout(data.about, data.prerequisites)}
         ${renderDocuments(data.documents)}
         ${renderWeeklyPlan(data.weeklyPlan)}
         ${renderPeople(data.people)}
@@ -141,15 +148,20 @@ function renderClassroom(c) {
     </div>`;
 }
 
-function renderAbout(about) {
-  if (!about) return '';
+function renderAbout(about, prereq) {
+  if (!about && !prereq) return '';
+  about = about || {};
   const link = about.link
     ? `<a class="cp-more" href="${about.link.url}" target="_blank" rel="noopener noreferrer">${about.link.label} <i class="fas fa-arrow-up-right-from-square"></i></a>`
     : '';
+  // "prerequisites": { "required": "…", "desirable": "…" }
+  const pre = prereq ? `<dl class="cp-pre">${[['Prerequisites', prereq.required], ['Desirable', prereq.desirable]]
+    .filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : '';
   return `
     <div class="cp-card">
       <h2 class="cp-h"><i class="fas fa-book"></i>About the course</h2>
-      <p class="cp-about">${about.text}</p>
+      ${about.text ? `<p class="cp-about">${about.text}</p>` : ''}
+      ${pre}
       ${link}
     </div>`;
 }
@@ -171,6 +183,7 @@ function renderDocuments(docs) {
 function renderWeeklyPlan(plan) {
   if (!plan || !plan.units || !plan.units.length) return '';
   const units = plan.units.map(u => {
+    if (u.lectures) return renderLectureUnit(u);
     const nums = u.weeks.map(w => w[0]);
     const span = nums.length > 1 ? `Weeks ${nums[0]}–${nums[nums.length - 1]}` : `Week ${nums[0]}`;
     return `
@@ -185,6 +198,48 @@ function renderWeeklyPlan(plan) {
       ${plan.note ? `<p class="cp-note">${plan.note}</p>` : ''}
       <div class="cp-units">${units}</div>
     </div>`;
+}
+
+// A unit of the weekly plan given lecture by lecture, with the materials of each lecture:
+//   { "title": "Differentiation", "weeks": [2, 3], "reading": "Spivak, Chapter 2", "assessment": ["Quiz 1"],
+//     "lectures": [ { "number": 3, "week": 2, "topic": "…",
+//                     "materials": [ { "type": "lecture", "title": "Notes", "file": "lecture/lec-03.pdf" },
+//                                    { "type": "homework", "title": "Homework 1", "file": "homework/hw-01.pdf", "solution": null } ] } ],
+//     "materials": [ … for the whole unit, e.g. the quiz … ] }
+const MATERIAL_TYPES = { lecture: 'lectures', homework: 'homeworks', assignment: 'assignments', tutorial: 'tutorials',
+  problems: 'practice', quiz: 'quizzes', presentation: 'presentations', exam: 'exams' };
+
+function weekSpan(w) {
+  const [a, b] = [].concat(w);
+  return b !== undefined && b !== a ? `Weeks ${a}–${b}` : `Week ${a}`;
+}
+
+function renderMaterial(m) {
+  const t = SECTION_TYPES[MATERIAL_TYPES[m.type] || m.type] || DEFAULT_SECTION;
+  const name = m.title || [t.prefix, m.number].filter(v => v !== undefined && v !== '').join(' ') || t.fileLabel;
+  const href = m.file || m.url;
+  const out = [href
+    ? `<a class="cp-mat" style="--c:${t.color}" href="${href}" target="_blank" rel="noopener noreferrer"><i class="fas ${t.icon}"></i>${name}</a>`
+    : `<span class="cp-mat cp-mat-locked" title="Coming soon"><i class="fas fa-lock"></i>${name}</span>`];
+  if ('solution' in m) out.push(m.solution
+    ? `<a class="cp-mat" style="--c:${t.color}" href="${m.solution}" target="_blank" rel="noopener noreferrer"><i class="fas fa-circle-check"></i>${name}: solution</a>`
+    : `<span class="cp-mat cp-mat-locked" title="Coming soon"><i class="fas fa-lock"></i>${name}: solution</span>`);
+  return out.join('');
+}
+
+function renderLectureUnit(u) {
+  const mats = list => (list && list.length ? `<div class="cp-mats">${list.map(renderMaterial).join('')}</div>` : '');
+  const tests = [].concat(u.assessment || []).map(x => `<span class="cp-as">${x}</span>`).join('');
+  return `
+      <div class="cp-unit">
+        <div class="cp-unit-head"><span class="cp-unit-title">${u.title}</span>
+          <span class="cp-unit-meta">${[u.weeks ? weekSpan(u.weeks) : '', u.reading || ''].filter(Boolean).join(' · ')}${tests ? ` <span class="cp-tests">${tests}</span>` : ''}</span></div>
+        <ol class="cp-lecs">${u.lectures.map(l => `
+          <li><span class="cp-lec-n">Lecture ${l.number}${l.week ? `<small>Week ${l.week}</small>` : ''}</span>
+            <div><span>${l.topic || ''}</span>${mats(l.materials)}</div></li>`).join('')}
+        </ol>
+        ${u.materials && u.materials.length ? `<div class="cp-unit-mats">${mats(u.materials)}</div>` : ''}
+      </div>`;
 }
 
 function renderPeople(people) {
@@ -203,7 +258,7 @@ function renderPeople(people) {
 function renderGrading(grading) {
   if (!grading || !Object.keys(grading).length) return '';
   const tiles = Object.entries(grading).map(([name, pct]) =>
-    `<div class="cp-tile" style="--t:${GRADING_COLORS[name] || '#64748b'}"><b>${pct}%</b><span>${name}</span></div>`).join('');
+    `<div class="cp-tile" style="--t:${GRADING_COLORS[name.replace(/\s*\(.*\)$/, '')] || '#64748b'}"><b>${pct}%</b><span>${name}</span></div>`).join('');
   return `
     <div class="cp-card">
       <h2 class="cp-h"><i class="fas fa-chart-pie"></i>Grading breakdown</h2>
@@ -282,16 +337,20 @@ function renderItem(item, s) {
     </div>`;
 }
 
+// A reference may have a "group" (e.g. "Textbooks", "References"); groups are shown under their own headings.
 function renderReferences(refs, title) {
   if (!refs || !refs.length) return '';
-  const items = refs.map(r => {
+  const item = r => {
     const t = r.link ? `<a href="${r.link}" target="_blank" rel="noopener noreferrer"><em>${r.title}</em></a>` : `<em>${r.title}</em>`;
-    return `<li>${r.author ? `${r.author}, ` : ''}${t}${r.publisher ? ` (${r.publisher})` : ''}${r.note ? `. ${r.note}` : ''}</li>`;
-  }).join('');
+    const more = (r.links || []).map(l => ` · <a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label}</a>`).join('');
+    return `<li>${r.author ? `${r.author}, ` : ''}${t}${r.publisher ? ` (${r.publisher})` : ''}${more}${r.note ? `. ${r.note}` : ''}</li>`;
+  };
+  const groups = [...new Set(refs.map(r => r.group || ''))];
+  const body = groups.map(g => `${g ? `<div class="cp-label cp-ref-group">${g}</div>` : ''}<ul class="cp-refs">${refs.filter(r => (r.group || '') === g).map(item).join('')}</ul>`).join('');
   return `
     <div class="cp-card">
       <h2 class="cp-h"><i class="fas fa-bookmark"></i>${title || 'References'}</h2>
-      <ul class="cp-refs">${items}</ul>
+      ${body}
     </div>`;
 }
 
@@ -333,6 +392,25 @@ function ensureCourseCss() {
   .cp-weeks li { display:grid; grid-template-columns:5.5rem minmax(0,1fr); gap:1rem; padding:.65rem 1rem; line-height:1.55; }
   .cp-weeks li + li { border-top:1px solid #f0f1f5; }
   .cp-week { font-size:.85rem; font-weight:700; color:#4f46e5; font-variant-numeric:tabular-nums; padding-top:.1rem; }
+  .cp-pre { margin:1rem 0 0; display:grid; gap:.5rem; }
+  .cp-pre div { display:grid; grid-template-columns:7.5rem minmax(0,1fr); gap:1rem; }
+  .cp-pre dt { font-weight:600; color:#1f2937; }
+  .cp-pre dd { margin:0; line-height:1.6; }
+  .cp-as { display:inline-block; padding:.05rem .5rem; border-radius:999px; font-size:.8rem; font-weight:700; white-space:nowrap; background:#fef9c3; color:#854d0e; }
+  .cp-tests { display:inline-flex; flex-wrap:wrap; gap:.35rem; margin-left:.35rem; vertical-align:middle; }
+  .cp-lecs { list-style:none; margin:0; padding:0; }
+  .cp-lecs li { display:grid; grid-template-columns:6rem minmax(0,1fr); gap:1rem; padding:.7rem 1rem; line-height:1.55; }
+  .cp-lecs li + li { border-top:1px solid #f0f1f5; }
+  .cp-lec-n { font-size:.9rem; font-weight:700; color:#4f46e5; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .cp-lec-n small { display:block; font-size:.78rem; font-weight:500; color:#6b7280; }
+  .cp-unit-mats { padding:0 1rem .8rem; }
+  .cp-mats { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.6rem; }
+  .cp-mat { display:inline-flex; align-items:center; gap:.4rem; padding:.3rem .7rem; border-radius:.45rem; font-size:.85rem; font-weight:600; text-decoration:none;
+    background:color-mix(in srgb, var(--c) 12%, #fff); color:color-mix(in srgb, var(--c) 80%, #000) !important; }
+  .cp-mat:hover { background:color-mix(in srgb, var(--c) 20%, #fff); }
+  .cp-mat-locked { background:#f3f4f6; color:#6b7280 !important; cursor:not-allowed; }
+  .cp-ref-group { margin:1rem 0 .5rem; }
+  .cp-ref-group:first-child { margin-top:0; }
   .cp-people { display:grid; gap:1.5rem; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); margin-bottom:2rem; }
   .cp-people .cp-card { margin:0; display:grid; gap:.35rem; align-content:start; }
   .cp-role { font-size:.75rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#4f46e5; }
@@ -387,7 +465,8 @@ function ensureCourseCss() {
   .cp-back-btn { display:inline-flex; align-items:center; gap:.5rem; padding:.75rem 1.75rem; border-radius:999px; background:#16a34a; color:#fff !important; font-weight:600; text-decoration:none; }
   .cp-back-btn:hover { background:#15803d; }
   @media (min-width:768px) { .cp-scale { grid-template-columns:repeat(4, minmax(0,1fr)); } }
-  @media (max-width:480px) { .cp-weeks li { grid-template-columns:1fr; gap:.1rem; } }
+  @media (max-width:480px) { .cp-weeks li { grid-template-columns:1fr; gap:.1rem; } .cp-pre div { grid-template-columns:1fr; gap:0; } }
+  @media (max-width:480px) { .cp-lecs li { grid-template-columns:1fr; gap:.15rem; } .cp-lec-n small { display:inline; margin-left:.5rem; } }
   @media (prefers-reduced-motion:reduce) { .cp-res, .cp-doc { transition:none; } }
 
   html.dark .cp-card, html.dark .cp-res { background:#1e293b; color:#cbd5e1; box-shadow:none; border-color:#334155; }
@@ -407,7 +486,13 @@ function ensureCourseCss() {
   html.dark .cp-res-icon { background:color-mix(in srgb, var(--c) 22%, #1e293b); color:color-mix(in srgb, var(--c) 55%, #fff); }
   html.dark .cp-item-when { color:color-mix(in srgb, var(--c) 55%, #fff); }
   html.dark .cp-sbtn-alt { background:color-mix(in srgb, var(--c) 22%, #1e293b); color:color-mix(in srgb, var(--c) 45%, #fff) !important; }
-  html.dark .cp-locked { background:#334155; color:#94a3b8 !important; }
+  html.dark .cp-locked, html.dark .cp-mat-locked { background:#334155; color:#94a3b8 !important; }
+  html.dark .cp-lecs li + li { border-color:#273449; }
+  html.dark .cp-lec-n { color:#a5b4fc; }
+  html.dark .cp-lec-n small { color:#94a3b8; }
+  html.dark .cp-pre dt { color:#f1f5f9; }
+  html.dark .cp-as { background:#422006; color:#fde68a; }
+  html.dark .cp-mat:not(.cp-mat-locked) { background:color-mix(in srgb, var(--c) 22%, #1e293b); color:color-mix(in srgb, var(--c) 45%, #fff) !important; }
   `;
   document.head.appendChild(style);
 }
