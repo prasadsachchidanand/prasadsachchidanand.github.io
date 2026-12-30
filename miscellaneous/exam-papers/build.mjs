@@ -145,12 +145,12 @@ function questionHTML(q, negative) {
   const name = `ans-q${q.no}`;
   const body = q.options
     ? `<fieldset class="ep-opts"><legend class="ep-sr">Options</legend>${q.options.map((o, k) => {
-      const right = q.mta ? false : q.type === 'mcq' ? q.answer === k : q.answer.includes(k);
+      const right = q.mta ? false : [].concat(q.answer).includes(k);
       return `<label class="ep-opt" data-right="${right ? 1 : 0}"><input type="${q.type === 'mcq' ? 'radio' : 'checkbox'}" name="${name}" value="${k}"><span class="ep-letter">(${LETTERS[k]})</span><span class="ep-otext">${o}</span></label>`;
     }).join('')}</fieldset>`
     : `<div class="ep-nat"><label class="tl-label" for="nat-q${q.no}">Your answer</label><input type="text" id="nat-q${q.no}" inputmode="decimal" autocomplete="off" spellcheck="false"></div>`;
-  const answer = q.mta ? 'mta' : q.type === 'mcq' ? String(q.answer) : q.type === 'msq' ? q.answer.join(',')
-    : 'value' in q.answer ? String(q.answer.value) : `${q.answer.min}:${q.answer.max}`;
+  const answer = q.mta ? 'mta' : q.type !== 'nat' ? [].concat(q.answer).join(',')
+    : [q.answer, ...(q.answer.or || [])].map(a => 'value' in a ? String(a.value) : `${a.min}:${a.max}`).join('|');   // | : any of these
   return `
 <article class="ep-qcard" id="q${q.no}" data-topic="${q.topic}" data-type="${q.type}" data-marks="${q.marks}" data-answer="${answer}"${negative && q.type === 'mcq' ? ' data-negative="1"' : ''}>
   <div class="ep-qhead">

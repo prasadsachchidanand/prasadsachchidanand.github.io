@@ -7,7 +7,8 @@
  *   paper:     { id, exam, examName, year, mock, code, title, about, minutes, marks, count }
  *   sections:  [{ title, first }]          first: number of the section's first question
  *   questions: [{ id, paper, no, section, topic, type, marks, q, options, answer, solution }]
- *              (a question the official key gives marks to all has mta: true and answer: null)
+ *              (a question the official key gives marks to all has mta: true and answer: null;
+ *              an MCQ whose key accepts either of two options has the list of them as its answer)
  *              q, options and solution as HTML with the maths in \( \) and \[ \] for MathJax
  *   problems:  [{ where, message, fatal }]  fatal: the question was left out
  */
@@ -375,16 +376,23 @@ function parseQuestion(body, opts, env) {
     if (mta && answerSrc != null) throw new Error('a numerical question with mta (marks to all) has no \\answer');
     if (!mta && answerSrc == null) throw new Error('a numerical (nat) question needs \\answer{...} (if the official key gives marks to all, add mta to the keys)');
     const num = t => { const x = Number(t.replace(/[−–]/g, '-').replace(/\s+/g, '')); return t.trim() && Number.isFinite(x) ? x : NaN; };
-    const range = mta ? [] : answerSrc.split(/\s+to\s+/);
-    if (mta) answer = null;
-    else if (range.length === 2) {
-      const [min, max] = range.map(num);
-      if (Number.isNaN(min) || Number.isNaN(max) || min > max) throw new Error(`\\answer{${answerSrc}} is not a range like \\answer{1.00 to 1.10}`);
-      answer = min === max ? { value: min } : { min, max, range: range.map(t => t.trim()) };   // range: as written, e.g. 1.00
-    } else {
-      const v = num(answerSrc);
+    // one value or range, or several joined by "or" when the official key accepts any of them:
+    // \answer{14.0 to 16.0 or 17.0 to 18.5} gives the first range, with the others in answer.or
+    const one = src => {
+      const range = src.split(/\s+to\s+/);
+      if (range.length === 2) {
+        const [min, max] = range.map(num);
+        if (Number.isNaN(min) || Number.isNaN(max) || min > max) throw new Error(`\\answer{${answerSrc}} is not a range like \\answer{1.00 to 1.10}`);
+        return min === max ? { value: min } : { min, max, range: range.map(t => t.trim()) };   // range: as written, e.g. 1.00
+      }
+      const v = num(src);
       if (Number.isNaN(v)) throw new Error(`\\answer{${answerSrc}} is not a number (write decimals, such as 0.75, not fractions)`);
-      answer = { value: v };
+      return { value: v };
+    };
+    if (mta) answer = null;
+    else {
+      const alts = answerSrc.split(/\s+or\s+/i).map(one);
+      answer = alts.length > 1 ? { ...alts[0], or: alts.slice(1) } : alts[0];
     }
   } else {
     if (answerSrc != null) throw new Error(`\\answer is only for numerical questions; in an ${type} question mark the right options with \\correct`);
@@ -395,8 +403,10 @@ function parseQuestion(body, opts, env) {
       answer = null;
     } else {
       if (!correct.length) throw new Error('no option is marked \\correct (if the official key gives marks to all, add mta to the keys)');
-      if (type === 'mcq' && correct.length > 1) throw new Error('an MCQ has exactly one \\correct option (for more, write type=msq)');
-      answer = type === 'mcq' ? correct[0] : correct;
+      // an MCQ has one \correct option; with type=mcq written out, several \correct mean the official key
+      // accepts any one of them ("A or D"), and the answer is then the list of those options
+      if (type === 'mcq' && correct.length > 1 && keys.type?.toLowerCase() !== 'mcq') throw new Error('an MCQ has exactly one \\correct option (for more, write type=msq; if the official key accepts either of two options, write type=mcq)');
+      answer = type === 'mcq' && correct.length === 1 ? correct[0] : correct;
     }
   }
 
@@ -508,15 +518,15 @@ export function parsePaper(source, { id, figBase = '' }) {
   return { paper, sections: sections.filter(x => x.first != null), questions, problems };
 }
 
-// the answer as text: (B); (A), (C) and (D); 5; any number from 1.00 to 1.10
+// the answer as text: (B); (A) or (D); (A), (C) and (D); 5; any number from 1.00 to 1.10 (or from 2.00 to 2.10)
 export function answerText(q, letters = ['A', 'B', 'C', 'D']) {
   if (q.mta) return 'marks to all';
-  if (q.type === 'mcq') return `(${letters[q.answer]})`;
+  if (q.type === 'mcq') return [].concat(q.answer).map(k => `(${letters[k]})`).join(' or ');
   if (q.type === 'msq') {
     const l = q.answer.map(k => `(${letters[k]})`);
     return l.length === 1 ? l[0] : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
   }
   const fmt = x => String(x).replace('-', '−');
-  const [lo, hi] = q.answer.range || [q.answer.min, q.answer.max];
-  return 'value' in q.answer ? fmt(q.answer.value) : `any number from ${fmt(lo)} to ${fmt(hi)}`;
+  const one = (a, i) => { const [lo, hi] = a.range || [a.min, a.max]; return 'value' in a ? fmt(a.value) : `${i ? '' : 'any number '}from ${fmt(lo)} to ${fmt(hi)}`; };
+  return [q.answer, ...(q.answer.or || [])].map(one).join(' or ');
 }

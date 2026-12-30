@@ -66,10 +66,10 @@ function answered(it) {
 function grade(it) {
   const q = it.q;
   if (!answered(it)) return 'blank';
-  if (q.type === 'mcq') return it.resp === q.answer ? 'right' : 'wrong';
+  if (q.type === 'mcq') return [].concat(q.answer).includes(it.resp) ? 'right' : 'wrong';   // a key may accept either of two
   if (q.type === 'msq') return it.resp.length === q.answer.length && it.resp.every((v, i) => v === q.answer[i]) ? 'right' : 'wrong';
   const x = parseNum(it.resp), a = q.answer;
-  const good = 'value' in a ? Math.abs(x - a.value) <= 1e-9 * Math.max(1, Math.abs(a.value)) : x >= a.min - 1e-12 && x <= a.max + 1e-12;
+  const good = [a, ...(a.or || [])].some(b => 'value' in b ? Math.abs(x - b.value) <= 1e-9 * Math.max(1, Math.abs(b.value)) : x >= b.min - 1e-12 && x <= b.max + 1e-12);
   return good ? 'right' : 'wrong';
 }
 
@@ -77,14 +77,14 @@ const thirdsFor = (q, result, negative) =>
   result === 'right' ? 3 * q.marks : result === 'wrong' && negative && q.type === 'mcq' ? -q.marks : 0;
 
 function answerHTML(q) {
-  if (q.type === 'mcq') return `(${LETTERS[q.answer]})`;
+  if (q.type === 'mcq') return [].concat(q.answer).map(k => `(${LETTERS[k]})`).join(' or ');
   if (q.type === 'msq') {
     const l = q.answer.map(k => `(${LETTERS[k]})`);
     return l.length === 1 ? l[0] : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`;
   }
-  const a = q.answer, fmt = x => String(x).replace('-', '−');
-  const [lo, hi] = a.range || [a.min, a.max];
-  return 'value' in a ? fmt(a.value) : `any number from ${fmt(lo)} to ${fmt(hi)}`;
+  const fmt = x => String(x).replace('-', '−');
+  const one = (a, i) => { const [lo, hi] = a.range || [a.min, a.max]; return 'value' in a ? fmt(a.value) : `${i ? '' : 'any number '}from ${fmt(lo)} to ${fmt(hi)}`; };
+  return [q.answer, ...(q.answer.or || [])].map(one).join(' or ');   // a key may accept any of several ranges
 }
 
 function responseText(it) {
@@ -496,7 +496,7 @@ function renderPalette() {
 }
 
 function optionMark(q, k, chosen) {
-  const correct = q.type === 'mcq' ? q.answer === k : q.answer.includes(k);
+  const correct = [].concat(q.answer).includes(k);
   return correct ? 'right' : chosen ? 'wrong' : '';
 }
 

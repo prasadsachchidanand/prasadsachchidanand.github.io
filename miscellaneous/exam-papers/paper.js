@@ -78,8 +78,11 @@
       const input = card.querySelector('.ep-nat input'), x = parseNum(input.value);
       if (x == null) { verdict(card, 'info', 'Type a number first.'); input.focus(); return; }
       if (Number.isNaN(x)) { verdict(card, 'err', 'This is not a number. Type, for example, 3, −2, 0.75 or 3/4.'); input.focus(); return; }
-      if (ans.includes(':')) { const [lo, hi] = ans.split(':').map(Number); right = x >= lo - 1e-12 && x <= hi + 1e-12; }
-      else { const v = Number(ans); right = Math.abs(x - v) <= 1e-9 * Math.max(1, Math.abs(v)); }
+      // a value, a range lo:hi, or several of these joined by | when the official key accepts any of them
+      right = ans.split('|').some(a => {
+        if (a.includes(':')) { const [lo, hi] = a.split(':').map(Number); return x >= lo - 1e-12 && x <= hi + 1e-12; }
+        const v = Number(a); return Math.abs(x - v) <= 1e-9 * Math.max(1, Math.abs(v));
+      });
       input.disabled = true;
       input.dataset.mark = right ? 'right' : 'wrong';
     } else {
@@ -87,7 +90,7 @@
       const chosen = inputs.filter(i => i.checked).map(i => Number(i.value));
       if (!chosen.length) { verdict(card, 'info', type === 'mcq' ? 'Choose an option first.' : 'Choose one or more options first.'); return; }
       const want = ans.split(',').map(Number);
-      right = chosen.length === want.length && chosen.every(k => want.includes(k));
+      right = type === 'mcq' ? want.includes(chosen[0]) : chosen.length === want.length && chosen.every(k => want.includes(k));
       inputs.forEach(i => {
         i.disabled = true;
         const label = i.closest('.ep-opt');
