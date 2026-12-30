@@ -271,7 +271,9 @@ const PATTERN = {
     sections: [['A', 30, 'MCQ'], ['B', 10, 'MSQ'], ['C', 20, 'NAT']] },
 };
 // only the past papers (not the practice papers written for the site), without General Aptitude
-const examPool = exam => QUESTIONS.filter(q => PAPER[q.paper] && PAPER[q.paper].exam === exam && !PAPER[q.paper].mock && q.topic !== 'ga');
+// General Aptitude, and Probability and Statistics (dropped from the GATE syllabus in 2019), only when asked for
+const OFF_SYLLABUS = new Set(['ga', 'prob']);
+const examPool = exam => QUESTIONS.filter(q => PAPER[q.paper] && PAPER[q.paper].exam === exam && !PAPER[q.paper].mock && !OFF_SYLLABUS.has(q.topic));
 
 // { GATE: { n: random mock tests taken, used: { question id: the number of the last mock test it was in } } }
 let mocks = {};
@@ -819,7 +821,7 @@ function init() {
   // a copy of the page for use without internet (../sw.js)
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/miscellaneous/exam-papers/sw.js').catch(() => { /* not allowed here */ });
   setup.papers = new Set(PRACTICE_PAPERS.map(p => p.id));
-  setup.topics = new Set(TOPICS.filter(t => t.id !== 'ga').map(t => t.id));   // General Aptitude only when asked for
+  setup.topics = new Set(TOPICS.filter(t => !OFF_SYLLABUS.has(t.id)).map(t => t.id));
   // a link may preselect: ?paper=gate-ma-2026&topics=la,ra&types=mcq,nat&n=10&mode=test, or ?paper=gate-ma-2026&full=1
   const p = new URLSearchParams(location.search);
   const listed = (key, valid) => (p.get(key) || '').split(',').filter(v => valid.includes(v));

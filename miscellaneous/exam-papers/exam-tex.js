@@ -28,6 +28,7 @@ export const TOPICS = [
   { id: 'pde', name: 'Partial Differential Equations', short: 'PDE' },
   { id: 'top', name: 'Topology', short: 'Topology' },
   { id: 'lp', name: 'Linear Programming', short: 'Linear Programming' },
+  { id: 'prob', name: 'Probability and Statistics', short: 'Probability' },   // GATE syllabus until 2018
   { id: 'ga', name: 'General Aptitude', short: 'General Aptitude' },
 ];
 
