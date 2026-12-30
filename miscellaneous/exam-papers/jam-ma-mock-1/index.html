@@ -399,7 +399,7 @@ O(x^5)\) and the quotient tends to \(-\frac16\).<div class="ep-par">(With L'Hosp
     <span class="ep-tag">2 marks, −2/3 if wrong</span>
     <span class="ep-tag">Real Analysis</span>
   </div>
-  <div class="ep-q">The radius of convergence of the power series \[ \sum_{n=1}^{\infty} \frac{n^n}{n!}\, x^n \] is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q12" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(e\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q12" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(1\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q12" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\frac1e\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q12" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(0\)</span></label></fieldset>
+  <div class="ep-q">The radius of convergence of the power series \[ \sum_{n=1}^{\infty} \left(3 + (-1)^n\right)^n x^n \] is</div><fieldset class="ep-opts"><legend class="ep-sr">Options</legend><label class="ep-opt" data-right="0"><input type="radio" name="ans-q12" value="0"><span class="ep-letter">(A)</span><span class="ep-otext">\(\frac12\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q12" value="1"><span class="ep-letter">(B)</span><span class="ep-otext">\(\frac13\)</span></label><label class="ep-opt" data-right="1"><input type="radio" name="ans-q12" value="2"><span class="ep-letter">(C)</span><span class="ep-otext">\(\frac14\)</span></label><label class="ep-opt" data-right="0"><input type="radio" name="ans-q12" value="3"><span class="ep-letter">(D)</span><span class="ep-otext">\(2\)</span></label></fieldset>
   <div class="ep-try" hidden>
     <button type="button" class="tl-primary" data-check><i class="fas fa-check"></i> Check answer</button>
     <button type="button" class="tl-btn" data-retry hidden><i class="fas fa-rotate-left"></i> Try again</button>
@@ -408,8 +408,7 @@ O(x^5)\) and the quotient tends to \(-\frac16\).<div class="ep-par">(With L'Hosp
   <details class="ep-sol">
     <summary>Answer and solution</summary>
     <p class="ep-ans">Answer: <b>(C)</b></p>
-    <div class="ep-solution"><strong>Ratio of coefficients.</strong> With \(a_n = \frac{n^n}{n!}\), \[ \frac{a_{n+1}}{a_n} = \frac{(n + 1)^{n+1}}{(n + 1)!} \cdot \frac{n!}{n^n} = \frac{(n + 1)^n}{n^n} =
-\left(1 + \frac1n\right)^n \to e. \]<div class="ep-par"><strong>Radius.</strong> If \(\left|\frac{a_{n+1}}{a_n}\right| \to L\), the radius is \(\frac1L\); here \(R = \frac1e\).</div></div>
+    <div class="ep-solution"><strong>Coefficients.</strong> \(a_n = \left(3 + (-1)^n\right)^n\) is \(4^n\) for even \(n\) and \(2^n\) for odd \(n\). The ratio \(\frac{a_{n+1}}{a_n}\) has no limit (it is \(\frac{2^{n+1}}{4^n}\) or \(\frac{4^{n+1}}{2^n}\)), so the ratio test does not apply.<div class="ep-par"><strong>Root test (Cauchy–Hadamard).</strong> \(|a_n|^{1/n}\) is \(4\) for even \(n\) and \(2\) for odd \(n\), so \(\limsup |a_n|^{1/n} = 4\), and the radius is \(R = \frac14\).</div><div class="ep-par">(Check: for \(|x| &lt; \frac14\) every term is at most \((4|x|)^n\); at \(x = \frac14\) the even terms equal \(1\), so the series diverges there.)</div></div>
   </details>
 </article>
 
