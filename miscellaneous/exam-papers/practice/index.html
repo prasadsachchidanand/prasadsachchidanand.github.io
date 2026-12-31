@@ -75,6 +75,15 @@
     [data-state="wrong"] { border-color: var(--tl-err) !important; background: var(--tl-err-soft) !important; color: var(--tl-err) !important; }
     .lp-palette button[data-review="1"]::after, .lp-key[data-state="review"]::after { content: ""; position: absolute; top: -4px; right: -4px;
       width: .6rem; height: .6rem; border-radius: 50%; background: var(--lp-review); border: 2px solid var(--tl-card); }
+    /* CSIR NET: the palette in parts */
+    .lp-pal-part, .lp-palette > .lp-pal-grid { flex: 0 0 100%; }
+    .lp-pal-part + .lp-pal-part, .lp-pal-grid + .lp-pal-part { margin-top: .5rem; padding-top: .8rem; border-top: 1px solid var(--tl-line); }
+    .lp-pal-head { margin: 0; font-size: .88rem; color: var(--tl-text); }
+    .lp-pal-head b { color: var(--tl-ink); }
+    .lp-pal-count { margin: .1rem 0 .55rem; font-size: .8rem; color: var(--tl-muted); }
+    .lp-pal-count b { color: var(--tl-ink); }
+    .lp-pal-count[data-full="1"], .lp-pal-count[data-full="1"] b { color: var(--tl-warn); font-weight: 600; }
+    .lp-pal-grid { display: flex; flex-wrap: wrap; gap: .4rem; }
     .lp-legend { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin: .7rem 0 0; font-size: .78rem; color: var(--tl-muted); }
     .lp-legend span { display: inline-flex; align-items: center; gap: .4rem; }
     .lp-key { display: inline-block; width: .85rem; height: .85rem; border-radius: .25rem; }
@@ -202,7 +211,7 @@
     html.lp-exam-on .lp-timer[data-low="1"] { background: #b91c1c; color: #fff; }
     html.lp-exam-on .lp-top .tl-btn { border-color: rgba(255, 255, 255, .4); background: transparent; color: #fff; }
     html.lp-exam-on .lp-top #lp-finish { border-color: #fff; background: #fff; color: #312e81; font-weight: 700; }
-    html.lp-exam-on .lp-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 19rem; }
+    html.lp-exam-on .lp-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(21rem, 36vw, 29rem); }
     html.lp-exam-on .lp-main { grid-column: 1; grid-row: 1; overflow-y: auto; padding: 1.25rem clamp(.9rem, 3vw, 2.5rem) 0; }
     html.lp-exam-on .lp-side { grid-column: 2; grid-row: 1; overflow-y: auto; padding: 1rem; border-left: 1px solid var(--tl-line); background: var(--tl-soft); }
     html.lp-exam-on .lp-palette { margin-top: 0; }
@@ -213,7 +222,7 @@
     @media (max-width: 899px) {
       html.lp-exam-on .lp-pal-btn { display: inline-flex !important; }
       html.lp-exam-on .lp-body { grid-template-columns: minmax(0, 1fr); }
-      html.lp-exam-on .lp-side { position: absolute; top: 0; right: 0; bottom: 0; z-index: 2; width: min(20rem, 88vw); border-left: 1px solid var(--tl-line);
+      html.lp-exam-on .lp-side { position: absolute; top: 0; right: 0; bottom: 0; z-index: 2; width: min(29rem, 94vw); border-left: 1px solid var(--tl-line);
         box-shadow: -8px 0 24px rgba(15, 23, 42, .18); transform: translateX(105%); visibility: hidden; transition: transform .2s, visibility .2s; }
       html.lp-exam-on #lp-quiz[data-pal="open"] .lp-side { transform: none; visibility: visible; }
       html.lp-exam-on .lp-bar { gap: .35rem .75rem; }
@@ -474,6 +483,6 @@
     <site-footer></site-footer>
   </div>
 
-  <script type="module" src="practice.js?v=917f04f8"></script>
+  <script type="module" src="practice.js?v=9111c919"></script>
 </body>
 </html>

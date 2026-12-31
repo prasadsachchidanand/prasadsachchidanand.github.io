@@ -3,7 +3,7 @@
  * its official answer and a worked solution. Practice mode checks each answer at once; a quiz (and a mock
  * test, which is a whole paper in its time) is marked at the end as in the exam: a wrong MCQ costs a third of
  * its marks (a quarter in CSIR NET); MSQ and NAT have no negative marks, and an MSQ needs exactly the correct
- * options. A CSIR NET mock test lets one answer only 25 questions of Part B and 20 of Part C (limits).
+ * options. A CSIR NET mock test lets one answer only 15 questions of Part A, 25 of Part B and 20 of Part C (limits).
  * The options come in a new order each time, lettered (A), (B), … (numbered in CSIR NET) from the top; once an answer is checked
  * they slide back to the order of the paper, whose letters the solutions use, and the review after a test
  * shows them in that order. In a mock test the questions of each type and marks also change places among themselves (mixWithin).
@@ -84,7 +84,7 @@ const examLabel = e => ({ JAM: 'IIT JAM', NET: 'CSIR NET' }[e] || e);
 // the marking of a test, in words
 function markingText(qs) {
   const exams = new Set(qs.map(q => PAPER[q.paper] && PAPER[q.paper].exam));
-  if (exams.size === 1 && exams.has('NET')) return 'Marked as in CSIR NET: a wrong answer in Part B costs a quarter of its marks; Part C has no negative marks.';
+  if (exams.size === 1 && exams.has('NET')) return 'Marked as in CSIR NET: a wrong answer in Parts A and B costs a quarter of its marks; Part C has no negative marks.';
   if (!exams.has('NET')) return 'Marked as in GATE and JAM: a wrong MCQ answer costs a third of its marks; MSQ and NAT have no negative marks.';
   return 'Marked as in the exams: a wrong MCQ answer costs a third of its marks (a quarter in CSIR NET); MSQ and NAT have no negative marks.';
 }
@@ -238,7 +238,7 @@ function updateStatus() {
 function renderMock() {
   const p = PAPER[$('lp-mock-paper').value];
   if (!p) return;
-  const lim = p.limits ? ` (answer ${p.limits.map(l => `${l.attempt} of ${l.name}`).join(' and ')})` : '';
+  const lim = p.limits ? ` (answer ${p.limits.map(l => `${l.attempt} of ${l.name}`).join(', ').replace(/, ([^,]*)$/, ' and $1')})` : '';
   $('lp-mock-help').textContent = `${p.count} questions${lim}, ${p.marks} marks, in a new order each time, with a time limit of ${hours(p.minutes || Math.round(p.marks * MIN_PER_MARK))}.`
     + (p.penalty ? ` Marked as in ${examLabel(p.exam)}, with negative marks for wrong MCQ answers.` : '');
 }
@@ -431,7 +431,7 @@ function intro(questions, o) {
   }
   const exam = o.paper ? PAPER[o.paper].exam : o.random;
   const marking = exam === 'NET'
-    ? `<b>Marking, as in CSIR NET.</b> Part B: one option is correct, and a wrong answer costs a quarter of its marks. Part C: one or more
+    ? `<b>Marking, as in CSIR NET.</b> Parts A and B: one option is correct, and a wrong answer costs a quarter of its marks. Part C: one or more
       options are correct, and the marks need exactly the correct options; no negative marks.${o.limits ? ' Once you have answered as many questions of a part as allowed, clear one of those answers to answer another.' : ''}`
     : `<b>Marking, as in GATE and JAM.</b> MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more
       options are correct, and the marks need exactly the correct options. NAT: type a number. MSQ and NAT have no negative marks.`;
@@ -579,12 +579,27 @@ const limitOf = it => (session.limits ? session.limits.find(l => it.q.no >= l.fr
 const answeredIn = l => session.items.filter(it => limitOf(it) === l && answered(it)).length;
 
 function renderPalette() {
-  $('lp-palette').innerHTML = session.items.map((it, i) => {
-    const st = stateOf(it);
-    return `<button type="button" data-i="${i}" data-state="${st}"${it.review ? ' data-review="1"' : ''}${i === session.cur ? ' aria-current="true"' : ''}
-      aria-label="Question ${numberOf(it, i)}, ${STATE_LABEL[st]}${it.review ? ', marked for review' : ''}">${numberOf(it, i)}</button>`;
-  }).join('');
   const s = session, n = s.items.length, done = s.items.filter(answered).length;
+  const button = i => {
+    const it = s.items[i], st = stateOf(it);
+    return `<button type="button" data-i="${i}" data-state="${st}"${it.review ? ' data-review="1"' : ''}${i === s.cur ? ' aria-current="true"' : ''}
+      aria-label="Question ${numberOf(it, i)}, ${STATE_LABEL[st]}${it.review ? ', marked for review' : ''}">${numberOf(it, i)}</button>`;
+  };
+  const all = s.items.map((_, i) => i);
+  if (s.limits) {
+    // CSIR NET: the questions of each part together, with how many of it are answered
+    const parts = s.limits.map(l => {
+      const at = all.filter(i => limitOf(s.items[i]) === l);
+      if (!at.length) return '';
+      const k = answeredIn(l), first = numberOf(s.items[at[0]], at[0]), last = numberOf(s.items[at.at(-1)], at.at(-1));
+      return `<div class="lp-pal-part" role="group" aria-label="${esc(l.name)}, ${k} of ${l.attempt} allowed answered">
+        <p class="lp-pal-head"><b>${esc(l.name)}</b> · Q.${first}–${last}</p>
+        <p class="lp-pal-count"${k >= l.attempt ? ' data-full="1"' : ''}>Answered <b>${k}</b> of ${l.attempt} allowed</p>
+        <div class="lp-pal-grid">${at.map(button).join('')}</div></div>`;
+    });
+    const rest = all.filter(i => !limitOf(s.items[i]));
+    $('lp-palette').innerHTML = (rest.length ? `<div class="lp-pal-grid">${rest.map(button).join('')}</div>` : '') + parts.join('');
+  } else $('lp-palette').innerHTML = all.map(button).join('');
   let text = `Question <b>${numberOf(s.items[s.cur], s.cur)}</b> of ${n}`;
   if (s.mode === 'test') {
     const rev = s.items.filter(it => it.review).length;

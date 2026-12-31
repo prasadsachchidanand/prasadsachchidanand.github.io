@@ -189,10 +189,16 @@ function questionHTML(q, rules) {
 }
 
 // the marking, under the questions of a paper
-function markingNote(p, sections) {
+function markingNote(p, sections, questions) {
   if (p.exam === 'NET') {
-    const att = k => (sections[k] && sections[k].attempt ? ` (answer at most ${sections[k].attempt})` : '');
-    return `Part B${att(0)}: one option is correct, and a wrong answer costs a quarter of its marks. Part C${att(1)}: one or more options are correct, and the marks need exactly the correct options; no negative marks.`;
+    // each part: its attempt limit, and the marking of its kind of question (Parts A and B MCQ, Part C MSQ)
+    return sections.map((sec, k) => {
+      const last = k + 1 < sections.length ? sections[k + 1].first : Infinity;
+      const msq = questions.some(q => q.no >= sec.first && q.no < last && q.type === 'msq');
+      return `${escHTML(sec.title)}${sec.attempt ? ` (answer at most ${sec.attempt})` : ''}: ${msq
+        ? 'one or more options are correct, and the marks need exactly the correct options; no negative marks.'
+        : 'one option is correct, and a wrong answer costs a quarter of its marks.'}`;
+    }).join(' ');
   }
   return examRules(p.exam).penalty ? 'MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more options are correct, and the marks need exactly the correct options; no negative marks. NAT: the answer is a number; no negative marks.' : '';
 }
@@ -309,7 +315,7 @@ ${s.qs.map(q => questionHTML(q, rules)).join('\n')}
               </section>
 
               <p class="tl-note ep-note">
-            ${markingNote(p, sections)}
+            ${markingNote(p, sections, questions)}
             ${p.mock ? 'The questions, answers and solutions of this practice paper are written for this site; it is not an official paper.' : p.unofficial ? 'The official answer key of this paper is not public, so these answers are not official.' : 'The answers are those of the official answer key.'} If you find a mistake in a solution, please write a comment under the question or
             <a class="tl-link" href="/contact/">let me know</a>. More papers: <a class="tl-link" href="../">past exam papers</a>.
               </p>
