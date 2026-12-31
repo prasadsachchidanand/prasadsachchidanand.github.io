@@ -17,14 +17,13 @@ import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { TOPICS, EXAMS, escHTML, answerText, parsePaper } from './exam-tex.js';
+import { TOPICS, EXAMS, SESSIONS, examRules, escHTML, answerText, parsePaper } from './exam-tex.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SITE = 'https://prasadsachchidanand.github.io';
 const BASE = '/miscellaneous/exam-papers/';
 const FIG_BASE = BASE + 'papers/figures/';
 const CHECK_ONLY = process.argv.includes('--check');
-const LETTERS = ['A', 'B', 'C', 'D'];
 const TYPE_NAME = { mcq: 'MCQ', msq: 'MSQ', nat: 'NAT' };
 const TYPE_TITLE = {
   mcq: 'Multiple choice: one option is correct',
@@ -36,6 +35,8 @@ const TOPIC_SHORT = Object.fromEntries(TOPICS.map(t => [t.id, t.short || t.name]
 // ?v=… after the address of a script or style sheet, from its content, so that browsers fetch it again when it changes
 const version = file => createHash('md5').update(readFileSync(join(HERE, file))).digest('hex').slice(0, 8);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+// what a wrong MCQ answer costs: 1/3 or 2/3 (GATE, JAM), 0.75 (CSIR NET)
+const lossText = (marks, penalty) => (Math.abs(penalty - 1 / 3) < 1e-9 ? `${marks}/3` : String(Math.round(marks * penalty * 100) / 100));
 const plain = html => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 
 // ---------------------------------------------------------------- read and check the papers
@@ -68,9 +69,18 @@ if (CHECK_ONLY) process.exit(0);
 const EXAM_ORDER = Object.keys(EXAMS);
 const rank = e => (EXAM_ORDER.includes(e) ? EXAM_ORDER.indexOf(e) : EXAM_ORDER.length);
 // within an exam: the past papers, newest first, then the practice papers written for the site (mock=1, 2, ...)
+const sessionRank = p => SESSIONS.indexOf(p.session);
 papers.sort((a, b) => rank(a.paper.exam) - rank(b.paper.exam) || Boolean(a.paper.mock) - Boolean(b.paper.mock)
-  || a.paper.mock - b.paper.mock || b.paper.year - a.paper.year || a.paper.code.localeCompare(b.paper.code));
-const shortName = p => (p.mock ? `${p.examName} Mock ${p.mock}` : `${p.examName} ${p.year}${p.code ? ` ${p.code}` : ''}`);
+  || a.paper.mock - b.paper.mock || b.paper.year - a.paper.year || sessionRank(b.paper) - sessionRank(a.paper)
+  || a.paper.code.localeCompare(b.paper.code));
+// GATE 2026 MA; CSIR NET June 2026 (an exam held twice a year is named by its session)
+const shortName = p => (p.mock ? `${p.examName} Mock ${p.mock}`
+  : p.session ? `${p.examName} ${p.session} ${p.year}` : `${p.examName} ${p.year}${p.code ? ` ${p.code}` : ''}`);
+// the parts of a paper in which only some questions may be answered: [{ from, to, attempt, name }]
+const limitsOf = (sections, questions) => sections.map(sec => {
+  const qs = questions.filter(q => q.section === sec.title);
+  return sec.attempt && qs.length ? { from: qs[0].no, to: qs[qs.length - 1].no, attempt: sec.attempt, name: plain(sec.title) } : null;
+}).filter(Boolean);
 
 // ---------------------------------------------------------------- questions.json, for the practice page
 const used = new Set(papers.flatMap(p => p.questions.map(q => q.topic)));
@@ -78,11 +88,15 @@ const data = {
   note: 'Written by build.mjs from papers/*.tex; edit those and run node build.mjs.',
   topics: TOPICS.filter(t => used.has(t.id)),
   // a question the official key gives marks to all (mta) has no answer to check, so practice leaves it out
-  papers: papers.map(({ paper: p, questions: qs }) => {
-    const kept = qs.filter(q => !q.mta);
+  // letters: how the options are named; penalty: the part of its marks a wrong MCQ answer costs; limits:
+  // the parts in which only some questions may be answered (marks is then the most one can get)
+  papers: papers.map(({ paper: p, sections, questions: qs }) => {
+    const kept = qs.filter(q => !q.mta), limits = limitsOf(sections, kept), r = examRules(p.exam);
     return {
-      id: p.id, exam: p.exam, examName: p.examName, year: p.year, mock: p.mock, code: p.code, short: shortName(p),
-      title: plain(p.title), minutes: p.minutes, marks: kept.reduce((t, q) => t + q.marks, 0), count: kept.length,
+      id: p.id, exam: p.exam, examName: p.examName, year: p.year, ...(p.session ? { session: p.session } : {}), mock: p.mock, code: p.code,
+      short: shortName(p), title: plain(p.title), minutes: p.minutes, first: qs.length ? qs[0].no : 0, last: qs.length ? qs[qs.length - 1].no : 0,
+      marks: limits.length ? p.marks : kept.reduce((t, q) => t + q.marks, 0), count: kept.length,
+      letters: r.letters, penalty: r.penalty, ...(limits.length ? { limits } : {}), ...(p.unofficial ? { unofficial: true } : {}),
     };
   }),
   questions: papers.flatMap(p => p.questions.filter(q => !q.mta).map(({ line, section, ...q }) => q)),
@@ -141,8 +155,9 @@ const NAV = '<site-header><nav class="sl-static"><a href="/">Home</a> <a href="/
 
 // A question on the page of its paper. With paper.js the reader chooses options (or types the number)
 // and checks the answer before opening the solution; data-answer holds the official answer for that.
-function questionHTML(q, negative) {
-  const name = `ans-q${q.no}`;
+function questionHTML(q, rules) {
+  const name = `ans-q${q.no}`, LETTERS = rules.letters;
+  const negative = rules.penalty > 0 && q.type === 'mcq' && !q.mta;
   const body = q.options
     ? `<fieldset class="ep-opts"><legend class="ep-sr">Options</legend>${q.options.map((o, k) => {
       const right = q.mta ? false : [].concat(q.answer).includes(k);
@@ -152,11 +167,11 @@ function questionHTML(q, negative) {
   const answer = q.mta ? 'mta' : q.type !== 'nat' ? [].concat(q.answer).join(',')
     : [q.answer, ...(q.answer.or || [])].map(a => 'value' in a ? String(a.value) : `${a.min}:${a.max ?? 'Infinity'}`).join('|');   // | : any of these
   return `
-<article class="ep-qcard" id="q${q.no}" data-topic="${q.topic}" data-type="${q.type}" data-marks="${q.marks}" data-answer="${answer}"${negative && q.type === 'mcq' ? ' data-negative="1"' : ''}>
+<article class="ep-qcard" id="q${q.no}" data-topic="${q.topic}" data-type="${q.type}" data-marks="${q.marks}" data-answer="${answer}"${negative ? ` data-loss="${lossText(q.marks, rules.penalty)}"` : ''}>
   <div class="ep-qhead">
     <a class="ep-qno" href="#q${q.no}">Q.${q.no}</a>
     <span class="ep-tag ep-tag-type" title="${TYPE_TITLE[q.type]}">${TYPE_NAME[q.type]}</span>
-    <span class="ep-tag">${plural(q.marks, 'mark')}${negative && q.type === 'mcq' && !q.mta ? `, −${q.marks}/3 if wrong` : ''}</span>
+    <span class="ep-tag">${plural(q.marks, 'mark')}${negative ? `, −${lossText(q.marks, rules.penalty)} if wrong` : ''}</span>
     <span class="ep-tag">${TOPIC_NAME[q.topic]}</span>${q.mta ? '\n    <span class="ep-tag ep-tag-mta" title="The official key gives every candidate the marks for this question">Marks to all</span>' : ''}
     <button type="button" class="ep-star" data-star aria-pressed="false" aria-label="Star Q.${q.no}" hidden><i class="far fa-star" aria-hidden="true"></i></button>
   </div>
@@ -167,16 +182,25 @@ function questionHTML(q, negative) {
   </div>
   <details class="ep-sol">
     <summary>Answer and solution</summary>
-    <p class="ep-ans">${q.mta ? 'Answer: <b>none</b>; the official key gives <b>marks to all</b>.' : `Answer: <b>${escHTML(answerText(q))}</b>`}</p>
+    <p class="ep-ans">${q.mta ? 'Answer: <b>none</b>; the official key gives <b>marks to all</b>.' : `Answer: <b>${escHTML(answerText(q, LETTERS))}</b>`}</p>
     ${q.solution ? `<div class="ep-solution">${q.solution}</div>` : ''}
   </details>
 </article>`;
 }
 
+// the marking, under the questions of a paper
+function markingNote(p, sections) {
+  if (p.exam === 'NET') {
+    const att = k => (sections[k] && sections[k].attempt ? ` (answer at most ${sections[k].attempt})` : '');
+    return `Part B${att(0)}: one option is correct, and a wrong answer costs a quarter of its marks. Part C${att(1)}: one or more options are correct, and the marks need exactly the correct options; no negative marks.`;
+  }
+  return examRules(p.exam).penalty ? 'MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more options are correct, and the marks need exactly the correct options; no negative marks. NAT: the answer is a number; no negative marks.' : '';
+}
+
 function paperPage({ paper: p, sections, questions }) {
   const path = `${BASE}${p.id}/`;
   const name = shortName(p), title = plain(p.title);
-  const negative = p.exam === 'GATE' || p.exam === 'JAM';
+  const rules = examRules(p.exam);
   const topics = TOPICS.filter(t => questions.some(q => q.topic === t.id));
   const bySection = sections.map((s, k) => {
     const last = k + 1 < sections.length ? sections[k + 1].first : Infinity;
@@ -185,13 +209,13 @@ function paperPage({ paper: p, sections, questions }) {
   if (!bySection.length) bySection.push({ title: '', qs: questions });
   const keywords = [name, ...(p.mock
     ? [`${p.examName} mathematics mock test`, `${p.examName} MA practice paper`, `${p.examName} mathematics practice questions with solutions`]
-    : [`${p.examName} ${p.year} solutions`, `${p.examName} ${p.year} answer key`, `${p.examName} mathematics previous year questions`]),
+    : [`${name} solutions`, `${name} answer key`, `${p.examName} mathematics previous year questions`]),
     ...topics.filter(t => t.id !== 'ga').map(t => `${p.examName} ${t.name.toLowerCase()}`)].join(', ');
   return head({
     title: `${title}: Questions, Answers and Solutions`,
     description: p.mock
       ? `${title}: a practice paper in the ${p.examName} pattern with ${p.count} new questions, each with its answer and a worked solution. Take it as a timed mock test or read it question by question.`
-      : `All ${p.count} questions of ${title} with the official answers and a worked solution to each, sorted by topic. Practise them topic by topic or take the paper as a timed mock test.`,
+      : `All ${p.count} questions of ${title} with ${p.unofficial ? 'their answers' : 'the official answers'} and a worked solution to each, sorted by topic. Practise them topic by topic or take the paper as a timed mock test.`,
     path, up: '../../../', keywords,
   }) + `
 <body style="background: #edf2f7;">
@@ -212,7 +236,7 @@ function paperPage({ paper: p, sections, questions }) {
 ${p.mock ? '' : `            <a class="tl-btn" href="../practice/?paper=${p.id}"><i class="fas fa-list-check"></i> Practise by topic</a>
 `}          </div>
 
-          <div class="ep-paper" id="ep-paper" data-paper="${p.id}">
+          <div class="ep-paper" id="ep-paper" data-paper="${p.id}" data-letters="${rules.letters}">
             <aside class="ep-side" id="ep-side" aria-label="Questions of the paper">
               <div class="ep-side-top">
                 <label class="tl-label" for="ep-topic">Topic</label>
@@ -251,13 +275,13 @@ ${bySection.map(s => `                <div class="ep-list-group">
 ${bySection.map(s => `
               <section class="ep-section">
                 ${s.title ? `<h2 class="ep-sec">${s.title}</h2>` : ''}
-${s.qs.map(q => questionHTML(q, negative)).join('\n')}
+${s.qs.map(q => questionHTML(q, rules)).join('\n')}
               </section>`).join('\n')}
 
               <section class="tl-card ep-key" id="key" aria-labelledby="key-h">
                 <h2 class="tl-h2" id="key-h">Answer key</h2>
                 <div class="ep-keygrid">
-                  ${questions.map(q => `<a href="#q${q.no}"><span>Q.${q.no}</span> <b>${escHTML(answerText(q).replace(/^any number from /, ''))}</b></a>`).join('\n                  ')}
+                  ${questions.map(q => `<a href="#q${q.no}"><span>Q.${q.no}</span> <b>${escHTML(answerText(q, rules.letters).replace(/^any number from /, ''))}</b></a>`).join('\n                  ')}
                 </div>
               </section>
 
@@ -285,8 +309,8 @@ ${s.qs.map(q => questionHTML(q, negative)).join('\n')}
               </section>
 
               <p class="tl-note ep-note">
-            ${negative ? 'MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more options are correct, and the marks need exactly the correct options; no negative marks. NAT: the answer is a number; no negative marks.' : ''}
-            ${p.mock ? 'The questions, answers and solutions of this practice paper are written for this site; it is not an official paper.' : 'The answers are those of the official answer key.'} If you find a mistake in a solution, please write a comment under the question or
+            ${markingNote(p, sections)}
+            ${p.mock ? 'The questions, answers and solutions of this practice paper are written for this site; it is not an official paper.' : p.unofficial ? 'The official answer key of this paper is not public, so these answers are not official.' : 'The answers are those of the official answer key.'} If you find a mistake in a solution, please write a comment under the question or
             <a class="tl-link" href="/contact/">let me know</a>. More papers: <a class="tl-link" href="../">past exam papers</a>.
               </p>
             </div>
@@ -313,7 +337,7 @@ for (const p of papers) {
 // ---------------------------------------------------------------- the list of papers on index.html
 // One card per exam that opens and closes (closed at first; the menu's links #exam-GATE, #exam-JAM open
 // theirs), with a box for each paper: the year, its size, and links to the solutions and the mock test.
-const SUBJECT = { MA: 'Mathematics (MA)' };
+const SUBJECT = { MA: 'Mathematics (MA)', MS: 'Mathematical Sciences' };
 // exams with a mock test of random questions in their pattern (PATTERN in practice/practice.js)
 const RANDOM_MOCK = { GATE: '55 questions, 85 marks', JAM: '60 questions, 100 marks' };
 const groups = [...new Set(papers.map(p => p.paper.exam))];
@@ -328,8 +352,9 @@ const list = groups.map(exam => {
   const ps = all.filter(p => !p.mock), mocks = all.filter(p => p.mock);   // past papers; practice papers written for the site
   const years = ps.map(p => p.year);
   const codes = [...new Set(all.map(p => p.code))];
-  const same = p => ps.filter(x => x.year === p.year).length > 1;   // two papers in a year (e.g. NET June, December)
-  const meta = [ps.length ? `${plural(ps.length, 'paper')} · ${Math.min(...years)}–${Math.max(...years)}` : '', mocks.length ? plural(mocks.length, 'practice paper') : '']
+  const same = p => ps.filter(x => x.year === p.year).length > 1;   // two papers in a year with different codes
+  const span = Math.min(...years) === Math.max(...years) ? `${years[0]}` : `${Math.min(...years)}–${Math.max(...years)}`;
+  const meta = [ps.length ? `${plural(ps.length, 'paper')} · ${span}` : '', mocks.length ? plural(mocks.length, 'practice paper') : '']
     .filter(Boolean).join(' · ');
   return `
             <details class="ep-exam" id="exam-${exam}" data-exam="${exam}">
@@ -344,7 +369,7 @@ ${RANDOM_MOCK[exam] ? `                <li class="ep-year-rand">
                   <span class="ep-year-info"><span>${RANDOM_MOCK[exam].replace(', ', '</span><span>')}</span></span>
                   <a class="ep-year-mock" href="practice/?random=${exam.toLowerCase()}"><i class="fas fa-stopwatch" aria-hidden="true"></i> Random mock test</a>
                 </li>
-` : ''}${ps.map(p => tile(p, `${p.year}${same(p) ? ` <small>${escHTML(p.code)}</small>` : ''}`)).join('\n')}${mocks.length ? `
+` : ''}${ps.map(p => tile(p, `${p.year}${p.session ? ` <small>${escHTML(p.session)}</small>` : same(p) ? ` <small>${escHTML(p.code)}</small>` : ''}`)).join('\n')}${mocks.length ? `
                 <li class="ep-years-head"><b>Practice papers</b></li>
 ${mocks.map(p => tile(p, `Mock ${p.mock}`)).join('\n')}` : ''}
               </ul>

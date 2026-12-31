@@ -2,10 +2,11 @@
  * The progress page: what this browser keeps of the past papers.
  *   exam-papers-results   { question id: 1 (right) or 0 (wrong) }, the latest attempt at each question, on a
  *                         paper's page (paper.js) or on the practice page (practice.js)
- *   exam-papers-history   [{ at, exam, paper, random, got (thirds of a mark), total, right, wrong, blank, ms, why }],
- *                         one for each mock test taken (practice.js)
+ *   exam-papers-history   [{ at, exam, paper, random, score (marks), total, right, wrong, blank, ms, why }],
+ *                         one for each mock test taken (practice.js); older entries have got (thirds of a mark)
+ *                         in place of score
  *   exam-papers-stars     { question id: when it was starred } (paper.js, practice.js)
- * Shown: the results topic by topic (all papers, GATE or JAM), with the weakest topics first in a note; the
+ * Shown: the results topic by topic (all papers, GATE, JAM or CSIR NET), with the weakest topics first in a note; the
  * mock tests, latest first; and the starred questions, paper by paper.
  */
 (() => {
@@ -15,17 +16,15 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
-  const marksText = thirds => {
-    const v = thirds / 3, s = thirds % 3 === 0 ? String(Math.abs(v)) : Math.abs(v).toFixed(2);
-    return (v < 0 ? '−' : '') + s;
-  };
+  const marksText = v => (v < 0 ? '−' : '') + (Number.isInteger(v) ? String(Math.abs(v)) : Math.abs(v).toFixed(2).replace(/0$/, ''));
+  const scoreOf = m => ('score' in m ? m.score : m.got / 3);
   const clock = ms => {
     const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60;
     return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
   };
   const day = ms => new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const TYPE_NAME = { mcq: 'MCQ', msq: 'MSQ', nat: 'NAT' };
-  const EXAM_NAME = { GATE: 'GATE', JAM: 'IIT JAM' };
+  const EXAM_NAME = { GATE: 'GATE', JAM: 'IIT JAM', NET: 'CSIR NET' };
   const MIN_TRIED = 5;   // a topic is "worth practising" only after this many tries
 
   let QUESTIONS = [], PAPERS = [], PAPER = {}, TOPICS = [], exam = '';
@@ -83,7 +82,7 @@
     const lines = Object.keys(EXAM_NAME).map(e => {
       const ms = h.filter(m => m.exam === e);
       if (!ms.length) return '';
-      const p = m => pct(m.got / 3, m.total), last = ms[ms.length - 1], best = Math.max(...ms.map(p));
+      const p = m => pct(scoreOf(m), m.total), last = ms[ms.length - 1], best = Math.max(...ms.map(p));
       const before = ms.length > 1 ? `, the one before ${p(ms[ms.length - 2])}%` : '';
       return `${EXAM_NAME[e]}: ${plural(ms.length, 'mock test')}; the latest ${p(last)}%${before}; your best ${best}%.`;
     }).filter(Boolean);
@@ -91,9 +90,9 @@
       <div class="pg-table"><table>
         <thead><tr><th scope="col" class="pg-date">Date</th><th scope="col">Test</th><th scope="col">Marks</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Not answered</th><th scope="col">Time taken</th></tr></thead>
         <tbody>${h.slice().reverse().map(m => {
-          const p = pct(m.got / 3, m.total);
+          const p = pct(scoreOf(m), m.total);
           return `<tr><td class="pg-date">${day(m.at)}</td><td class="pg-test"><small class="pg-when">${day(m.at)}</small>${name(m)}${m.name ? ` <small class="tl-muted">· ${esc(m.name)}</small>` : ''}${m.why === 'time' ? ' <small class="tl-muted">(time ran out)</small>' : m.why === 'left' ? ' <small class="tl-muted">(submitted on leaving)</small>' : ''}</td>
-            <td><span class="pg-marks"><span>${marksText(m.got)} / ${m.total}</span><span class="pg-meter" role="img" aria-label="${p}%" title="${p}%"><span style="width: ${Math.max(0, p)}%"></span></span></span></td>
+            <td><span class="pg-marks"><span>${marksText(scoreOf(m))} / ${m.total}</span><span class="pg-meter" role="img" aria-label="${p}%" title="${p}%"><span style="width: ${Math.max(0, p)}%"></span></span></span></td>
             <td>${m.right}</td><td>${m.wrong}</td><td>${m.blank}</td><td>${clock(m.ms)}</td></tr>`;
         }).join('')}</tbody>
       </table></div>

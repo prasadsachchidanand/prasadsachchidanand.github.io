@@ -92,8 +92,8 @@
     v.innerHTML = html;
   };
 
-  // the options of a card in a random order, lettered from the top
-  const LETTERS = ['A', 'B', 'C', 'D'];
+  // the options of a card in a random order, lettered (or numbered, in CSIR NET) from the top
+  const LETTERS = [...(paper.dataset.letters || 'ABCD')];
   const reletter = (box, opts) => opts.forEach((o, i) => { o.querySelector('.ep-letter').textContent = `(${LETTERS[i]})`; box.append(o); });
   function shuffleOptions(card) {
     const box = card.querySelector('.ep-opts');
@@ -159,7 +159,7 @@
     close(card);
     if (right) verdict(card, 'ok', `<i class="fas fa-circle-check"></i> Right: +${marksText(marks)}.`);
     else {
-      const loss = card.dataset.negative ? ` In the exam this costs ${marks === 1 ? '1/3 mark' : `${marks}/3 marks`}.` : '';
+      const loss = card.dataset.loss ? ` In the exam this costs ${card.dataset.loss === '1/3' ? '1/3 mark' : `${card.dataset.loss} marks`}.` : '';
       verdict(card, 'err', `<i class="fas fa-circle-xmark"></i> Not right.${loss}`);
     }
     remember(card, right);

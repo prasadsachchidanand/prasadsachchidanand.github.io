@@ -53,6 +53,7 @@
       ['Past exam papers', 'miscellaneous/exam-papers/', [
         ['GATE', 'miscellaneous/exam-papers/#exam-GATE', { match: 'miscellaneous/exam-papers/gate-' }],
         ['IIT JAM', 'miscellaneous/exam-papers/#exam-JAM', { match: 'miscellaneous/exam-papers/jam-' }],
+        ['CSIR NET', 'miscellaneous/exam-papers/#exam-NET', { match: 'miscellaneous/exam-papers/net-' }],
       ]],
     ] },
     { heading: 'Linear algebra', col: 2, items: [

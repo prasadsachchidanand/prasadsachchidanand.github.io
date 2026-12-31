@@ -1,9 +1,10 @@
 /*
  * Past papers: practice, quizzes and mock tests from the questions of past papers (MCQ, MSQ, NAT), each with
  * its official answer and a worked solution. Practice mode checks each answer at once; a quiz (and a mock
- * test, which is a whole paper in its time) is marked at the end as in GATE: a wrong MCQ costs a third of
- * its marks; MSQ and NAT have no negative marks, and an MSQ needs exactly the correct options.
- * The options come in a new order each time, lettered (A), (B), … from the top; once an answer is checked
+ * test, which is a whole paper in its time) is marked at the end as in the exam: a wrong MCQ costs a third of
+ * its marks (a quarter in CSIR NET); MSQ and NAT have no negative marks, and an MSQ needs exactly the correct
+ * options. A CSIR NET mock test lets one answer only 25 questions of Part B and 20 of Part C (limits).
+ * The options come in a new order each time, lettered (A), (B), … (numbered in CSIR NET) from the top; once an answer is checked
  * they slide back to the order of the paper, whose letters the solutions use, and the review after a test
  * shows them in that order. In a mock test the questions of each type and marks also change places among themselves (mixWithin).
  * The questions come from ../questions.json, which build.mjs writes from the LaTeX papers. Results stay in
@@ -15,7 +16,6 @@
  * warnings, and the third time the answers are submitted.
  */
 const $ = id => document.getElementById(id);
-const LETTERS = ['A', 'B', 'C', 'D'];
 const TYPE_NAME = { mcq: 'MCQ', msq: 'MSQ', nat: 'NAT' };
 const TYPE_HELP = {
   mcq: 'Choose one option.',
@@ -69,11 +69,25 @@ const clock = ms => {
   return (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(s).padStart(2, '0')}`;
 };
 const hours = min => (min % 60 === 0 ? plural(min / 60, 'hour') : min % 60 === 30 && min > 60 ? `${(min - 30) / 60}½ hours` : `${min} minutes`);
-// marks are counted in thirds, so that 1/3 and 2/3 add up exactly
-const marksText = thirds => {
-  const v = thirds / 3, s = thirds % 3 === 0 ? String(Math.abs(v)) : Math.abs(v).toFixed(2);
+// marks are counted in twelfths, so that 1/3 and 2/3 (GATE, JAM), 0.75 and 4.75 (CSIR NET) add up exactly
+const U = 12;
+const marksText = units => {
+  const v = units / U, s = Number.isInteger(v) ? String(Math.abs(v)) : Math.abs(v).toFixed(2).replace(/0$/, '');
   return (v < 0 ? '−' : '') + s;
 };
+// how the options of a question are named, (A)–(D) or (1)–(4) in CSIR NET, and the part of its marks a wrong
+// MCQ answer costs: a third in GATE and JAM, a quarter in CSIR NET
+const lettersOf = q => [...((PAPER[q.paper] && PAPER[q.paper].letters) || 'ABCD')];
+const penaltyOf = q => (PAPER[q.paper] && PAPER[q.paper].penalty != null ? PAPER[q.paper].penalty : 1 / 3);
+const lossText = q => { const p = penaltyOf(q); return Math.abs(p - 1 / 3) < 1e-9 ? `${q.marks}/3` : String(Math.round(q.marks * p * 100) / 100); };
+const examLabel = e => ({ JAM: 'IIT JAM', NET: 'CSIR NET' }[e] || e);
+// the marking of a test, in words
+function markingText(qs) {
+  const exams = new Set(qs.map(q => PAPER[q.paper] && PAPER[q.paper].exam));
+  if (exams.size === 1 && exams.has('NET')) return 'Marked as in CSIR NET: a wrong answer in Part B costs a quarter of its marks; Part C has no negative marks.';
+  if (!exams.has('NET')) return 'Marked as in GATE and JAM: a wrong MCQ answer costs a third of its marks; MSQ and NAT have no negative marks.';
+  return 'Marked as in the exams: a wrong MCQ answer costs a third of its marks (a quarter in CSIR NET); MSQ and NAT have no negative marks.';
+}
 
 // "-2", "0.75", "3/4", "−1.5" → number; '' → null; anything else → NaN
 function parseNum(s) {
@@ -102,10 +116,11 @@ function grade(it) {
   return good ? 'right' : 'wrong';
 }
 
-const thirdsFor = (q, result, negative) =>
-  result === 'right' ? 3 * q.marks : result === 'wrong' && negative && q.type === 'mcq' ? -q.marks : 0;
+const unitsFor = (q, result, negative) =>
+  result === 'right' ? Math.round(U * q.marks) : result === 'wrong' && negative && q.type === 'mcq' ? -Math.round(U * q.marks * penaltyOf(q)) : 0;
 
 function answerHTML(q) {
+  const LETTERS = lettersOf(q);
   if (q.type === 'mcq') return [].concat(q.answer).map(k => `(${LETTERS[k]})`).join(' or ');
   if (q.type === 'msq') {
     const l = q.answer.map(k => `(${LETTERS[k]})`);
@@ -117,7 +132,7 @@ function answerHTML(q) {
 }
 
 function responseText(it) {
-  const q = it.q;
+  const q = it.q, LETTERS = lettersOf(q);
   if (!answered(it)) return 'not answered';
   if (q.type === 'mcq') return `(${LETTERS[it.resp]})`;
   if (q.type === 'msq') return it.resp.map(k => `(${LETTERS[k]})`).join(', ');
@@ -157,7 +172,7 @@ function renderPapers() {
   $('lp-papers').innerHTML = exams.map(e => {
     const ps = PRACTICE_PAPERS.filter(p => p.exam === e);
     return `<div class="lp-exam"><span class="lp-exam-name">${esc(ps[0].examName)}</span><div class="tl-chips">${ps.map(p =>
-      `<button type="button" class="tl-chip" data-paper="${p.id}" aria-pressed="${setup.papers.has(p.id)}" title="${esc(p.title)}">${esc(p.year + (p.code ? ` ${p.code}` : ''))}<small>${p.count}</small></button>`).join('')}</div></div>`;
+      `<button type="button" class="tl-chip" data-paper="${p.id}" aria-pressed="${setup.papers.has(p.id)}" title="${esc(p.title)}">${esc(p.session ? `${p.session.slice(0, 3)} ${p.year}` : p.year + (p.code ? ` ${p.code}` : ''))}<small>${p.count}</small></button>`).join('')}</div></div>`;
   }).join('');
 }
 
@@ -197,7 +212,7 @@ function setMode(mode) {
   document.querySelectorAll('#lp-mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
   $('lp-test-opts').hidden = mode !== 'test';
   $('lp-mode-help').innerHTML = mode === 'test'
-    ? 'Answer the questions in any order, then submit to see your marks and the solutions. Marking as in GATE and JAM: a wrong MCQ answer costs a third of its marks; MSQ and NAT have no negative marks, and an MSQ needs exactly the correct options.'
+    ? 'Answer the questions in any order, then submit to see your marks and the solutions. Marking as in the exams: a wrong MCQ answer costs a third of its marks (a quarter in CSIR NET); MSQ and NAT have no negative marks, and an MSQ needs exactly the correct options.'
     : 'Check each answer as you go and read the solution straight away.';
 }
 
@@ -223,8 +238,9 @@ function updateStatus() {
 function renderMock() {
   const p = PAPER[$('lp-mock-paper').value];
   if (!p) return;
-  $('lp-mock-help').textContent = `${p.count} questions, ${p.marks} marks, in a new order each time, with a time limit of ${hours(p.minutes || Math.round(p.marks * MIN_PER_MARK))}.`
-    + (p.exam === 'GATE' || p.exam === 'JAM' ? ` Marked as in ${p.exam}, with negative marks for wrong MCQ answers.` : '');
+  const lim = p.limits ? ` (answer ${p.limits.map(l => `${l.attempt} of ${l.name}`).join(' and ')})` : '';
+  $('lp-mock-help').textContent = `${p.count} questions${lim}, ${p.marks} marks, in a new order each time, with a time limit of ${hours(p.minutes || Math.round(p.marks * MIN_PER_MARK))}.`
+    + (p.penalty ? ` Marked as in ${examLabel(p.exam)}, with negative marks for wrong MCQ answers.` : '');
 }
 
 // Choose n questions: the topics take turns (so a mixed set covers them all); with "fresh",
@@ -316,7 +332,6 @@ function rememberMock(exam, questions) {
 }
 
 let randExam = 'GATE';
-const examLabel = e => (e === 'JAM' ? 'IIT JAM' : e);
 function renderRand() {
   document.querySelectorAll('#lp-rand-exam button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.exam === randExam)));
   const P = PATTERN[randExam], n = P.slots.reduce((t, x) => t + x[2], 0), marks = P.slots.reduce((t, x) => t + x[0] * x[2], 0);
@@ -336,13 +351,14 @@ let pending = null;   // { questions, opts } of the mock test whose instructions
 function paperFacts(questions, o) {
   const byMarks = {};
   questions.forEach((q, i) => {
-    const r = (byMarks[q.marks] = byMarks[q.marks] || []), n = i + 1, last = r[r.length - 1];
+    const r = (byMarks[q.marks] = byMarks[q.marks] || []), n = i + 1 + (o.offset || 0), last = r[r.length - 1];
     if (last && last[1] === n - 1) last[1] = n; else r.push([n, n]);
   });
-  const have = new Set(questions.map(q => q.no)), gone = [];
-  if (o.paper) for (let n = 1; n <= Math.max(...have); n++) if (!have.has(n)) gone.push(n);
+  const have = new Set(questions.map(q => q.no)), gone = [], P = o.paper && PAPER[o.paper];
+  // the paper's first and last questions (GATE from 2025 back starts at Q.11, CSIR NET here at Q.21)
+  if (P) for (let n = P.first || Math.min(...have); n <= (P.last || Math.max(...have)); n++) if (!have.has(n)) gone.push(n);
   const word = m => (m === 1 ? 'one mark' : m === 2 ? 'two marks' : `${m} marks`);
-  const ranges = Object.keys(byMarks).sort().map(m => `${byMarks[m].map(([a, b]) => (a === b ? `Q.${a}` : `Q.${a}–${b}`)).join(' and ')} carry ${word(Number(m))}`);
+  const ranges = Object.keys(byMarks).sort((a, b) => a - b).map(m => `${byMarks[m].map(([a, b]) => (a === b ? `Q.${a}` : `Q.${a}–${b}`)).join(' and ')} carry ${word(Number(m))}`);
   const types = ['mcq', 'msq', 'nat'].map(t => [t, questions.filter(q => q.type === t).length]).filter(x => x[1]).map(([t, k]) => `${k} ${TYPE_NAME[t]}`);
   const out = gone.length ? ` ${gone.map(n => `Q.${n}`).join(' and ')} of the paper ${gone.length === 1 ? 'is' : 'are'} left out: the official key gives marks to all for ${gone.length === 1 ? 'it' : 'them'}.` : '';
   return { ranges: ranges.join('; '), types: types.join(', '), out };
@@ -357,8 +373,8 @@ function mixWithin(questions) {
   return out;
 }
 
-// a dummy roll number for the mock tests, the same each time in this browser: G (GATE) or J (JAM), the year
-// of the next exam (they are in February), the paper code and six digits, e.g. J27MA482103
+// a dummy roll number for the mock tests, the same each time in this browser: G (GATE), J (JAM) or N (CSIR NET),
+// the year of the next exam, the paper code (MA, or MS for CSIR NET) and six digits, e.g. J27MA482103
 function rollNumber(exam) {
   let digits = '';
   try { digits = localStorage.getItem(ROLL) || ''; } catch { /* private window */ }
@@ -367,7 +383,7 @@ function rollNumber(exam) {
     try { localStorage.setItem(ROLL, digits); } catch { /* private window */ }
   }
   const now = new Date(), year = now.getFullYear() + (now.getMonth() >= 2 ? 1 : 0);
-  return `${String(exam || 'M')[0]}${String(year).slice(2)}MA${digits}`;
+  return `${String(exam || 'M')[0]}${String(year).slice(2)}${exam === 'NET' ? 'MS' : 'MA'}${digits}`;
 }
 const nameOk = () => $('lp-cand-input').value.trim().length >= 2;
 const canBegin = () => {
@@ -377,11 +393,15 @@ const canBegin = () => {
 
 function intro(questions, o) {
   if (o.exam) questions = mixWithin(questions);
+  // a paper whose parts let one answer only some questions (CSIR NET) keeps its numbers (Part B is Q.21–60)
+  const P0 = o.paper && PAPER[o.paper];
+  o.limits = P0 && P0.limits ? P0.limits : null;
+  o.offset = o.limits ? Math.min(...questions.map(q => q.no)) - 1 : 0;
   try { $('lp-cand-input').value = localStorage.getItem(NAME) || ''; } catch { /* private window */ }
   o.roll = rollNumber(o.paper ? PAPER[o.paper].exam : o.random);
   $('lp-roll').innerHTML = `Your roll number for the mock tests: <b>${o.roll}</b>. <span id="lp-name-need">Type your name to begin.</span>`;
   pending = { questions, opts: o };
-  const marks = questions.reduce((t, q) => t + q.marks, 0), f = paperFacts(questions, o);
+  const marks = o.limits ? P0.marks : questions.reduce((t, q) => t + q.marks, 0), f = paperFacts(questions, o);
   // JAM: its sections, each with the marks of its questions
   const P = o.random && PATTERN[o.random];
   let layout = `${f.ranges} (${f.types}).${f.out}`;
@@ -401,13 +421,26 @@ function intro(questions, o) {
         + (parts.length === 1 ? `, ${each(parts[0][2])}` : ` (${parts.map(([a, b, m]) => `${q(a, b)} ${each(m)}`).join(', ')})`);
     }).join('. ') + '.';
   }
+  if (o.limits) {
+    // CSIR NET: Part B, Q.21–60: 40 MCQ of 3 marks each; answer at most 25.
+    layout = o.limits.map(l => {
+      const qs = questions.filter(q => q.no >= l.from && q.no <= l.to), ms = [...new Set(qs.map(q => q.marks))];
+      const types = ['mcq', 'msq', 'nat'].map(t => [t, qs.filter(q => q.type === t).length]).filter(x => x[1]).map(([t, k]) => `${k} ${TYPE_NAME[t]}`).join(', ');
+      return `${esc(l.name)}, Q.${l.from}–${l.to}: ${types}${ms.length === 1 ? ` of ${ms[0]} marks each` : ''}; answer at most ${l.attempt}`;
+    }).join('. ') + `.${f.out}`;
+  }
+  const exam = o.paper ? PAPER[o.paper].exam : o.random;
+  const marking = exam === 'NET'
+    ? `<b>Marking, as in CSIR NET.</b> Part B: one option is correct, and a wrong answer costs a quarter of its marks. Part C: one or more
+      options are correct, and the marks need exactly the correct options; no negative marks.${o.limits ? ' Once you have answered as many questions of a part as allowed, clear one of those answers to answer another.' : ''}`
+    : `<b>Marking, as in GATE and JAM.</b> MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more
+      options are correct, and the marks need exactly the correct options. NAT: type a number. MSQ and NAT have no negative marks.`;
   const key = (k, t) => `<span><i class="lp-key" data-state="${k}"></i>${t}</span>`;
   $('lp-intro-h').textContent = o.title;
   $('lp-intro-body').innerHTML = `<ul class="lp-rules">
     <li><b>${plural(questions.length, 'question')}, ${marks} marks, ${hours(o.minutes)}.</b> ${layout}
       ${o.random ? ` The questions are from the ${examLabel(o.random)} papers of past years.` : ''}</li>
-    <li><b>Marking, as in GATE and JAM.</b> MCQ: one option is correct, and a wrong answer costs a third of its marks. MSQ: one or more
-      options are correct, and the marks need exactly the correct options. NAT: type a number. MSQ and NAT have no negative marks.</li>
+    <li>${marking}</li>
     <li><b>Answer in any order</b> and change your answers until you submit. The palette shows each question:
       <span class="lp-legend">${key('new', 'not visited')}${key('seen', 'not answered')}${key('answered', 'answered')}${key('review', 'marked for review')}</span></li>
     <li><b>As in the exam hall,</b> the test fills the screen (full screen where your browser allows it). Do not switch to another tab,
@@ -500,6 +533,7 @@ function begin(questions, o) {
   const test = o.mode === 'test';
   session = {
     mode: o.mode, opts: o, negative: test && o.negative, paper: o.paper || null, exam: Boolean(o.exam), leaves: 0,
+    limits: test && o.limits ? o.limits : null, offset: o.offset || 0,
     items: questions.map(q => ({ q, resp: q.type === 'msq' ? [] : q.type === 'nat' ? '' : null, review: false, seen: false, checked: false,
       order: q.options ? shuffle(q.options.map((_, k) => k)) : null })),   // the order the options are shown in
     cur: 0, started: Date.now(), deadline: null, timer: null,
@@ -539,7 +573,10 @@ const STATE_LABEL = { right: 'right', wrong: 'wrong', answered: 'answered', seen
 
 // the number of a question: its place in this test (a mock test of a paper mixes its questions; the review
 // links each to its number in the paper)
-const numberOf = (it, i) => i + 1;
+const numberOf = (it, i) => i + 1 + (session.offset || 0);
+// the part of a CSIR NET paper a question is in, if the part lets one answer only some of its questions
+const limitOf = it => (session.limits ? session.limits.find(l => it.q.no >= l.from && it.q.no <= l.to) || null : null);
+const answeredIn = l => session.items.filter(it => limitOf(it) === l && answered(it)).length;
 
 function renderPalette() {
   $('lp-palette').innerHTML = session.items.map((it, i) => {
@@ -552,6 +589,7 @@ function renderPalette() {
   if (s.mode === 'test') {
     const rev = s.items.filter(it => it.review).length;
     text += ` · ${done} answered${rev ? ` · ${rev} marked for review` : ''}`;
+    if (s.limits) text += s.limits.map(l => ` · ${esc(l.name)}: ${answeredIn(l)} of ${l.attempt}`).join('');
   } else {
     const checked = s.items.filter(it => it.checked), right = checked.filter(it => grade(it) === 'right').length;
     if (checked.length) text += ` · ${right} of ${checked.length} checked ${checked.length === 1 ? 'is' : 'are'} right`;
@@ -573,7 +611,7 @@ function optionMark(q, k, chosen) {
 // while answering, the options in this try's order, lettered from the top; once checked (and in the review)
 // in the order of the paper, whose letters the solution uses
 function optionsHTML(it, locked, name) {
-  const q = it.q, kind = q.type === 'mcq' ? 'radio' : 'checkbox';
+  const q = it.q, kind = q.type === 'mcq' ? 'radio' : 'checkbox', LETTERS = lettersOf(q);
   const ks = locked || !it.order ? q.options.map((_, k) => k) : it.order;
   return `<fieldset class="lp-options"><legend class="lp-sr">Options</legend>${ks.map((k, pos) => {
     const o = q.options[k];
@@ -610,7 +648,7 @@ function show(i) {
   $('lp-card').innerHTML = `
     <div class="lp-meta">
       <span class="lp-tag lp-tag-type" title="${esc(TYPE_HELP[q.type])}">${TYPE_NAME[q.type]}</span>
-      <span class="lp-tag">${plural(q.marks, 'mark')}${s.negative && q.type === 'mcq' ? `, −${q.marks}/3 if wrong` : ''}</span>
+      <span class="lp-tag">${plural(q.marks, 'mark')}${s.negative && q.type === 'mcq' && penaltyOf(q) ? `, −${lossText(q)} if wrong` : ''}</span>
       ${s.exam ? '' : `<span class="lp-tag">${esc(TOPIC[q.topic].name)}</span>`}
       ${s.paper || s.exam ? '' : sourceHTML(q)}
       ${s.exam ? '' : starHTML(q.id)}
@@ -651,7 +689,7 @@ function go(i) {
 }
 
 function readResponse() {
-  const it = session.items[session.cur], q = it.q;
+  const it = session.items[session.cur], q = it.q, before = answered(it);
   if (q.type === 'mcq') {
     const c = document.querySelector('#lp-card input[name="lp-opt"]:checked');
     it.resp = c ? Number(c.value) : null;
@@ -661,6 +699,16 @@ function readResponse() {
     it.resp = $('lp-nat').value;
     const x = parseNum(it.resp);
     $('lp-nat-err').textContent = Number.isNaN(x) ? 'This is not a number. Type, for example, 3, −2, 0.75 or 3/4.' : '';
+  }
+  // CSIR NET: no more answers in a part than it allows
+  const l = limitOf(it);
+  if (l && !before && answered(it) && answeredIn(l) > l.attempt) {
+    it.resp = q.type === 'msq' ? [] : q.type === 'nat' ? '' : null;
+    show(session.cur);
+    const fb = $('lp-feedback');
+    fb.hidden = false;
+    fb.innerHTML = `<p class="lp-verdict" data-kind="err"><i class="fas fa-circle-exclamation"></i> You have answered ${l.attempt} questions of ${esc(l.name)}, as many as allowed. To answer this one, first clear one of those answers.</p>`;
+    return;
   }
   renderPalette();
   renderButtons();
@@ -724,17 +772,17 @@ function finish(why) {
   if (s.timer) clearInterval(s.timer);
   window.removeEventListener('beforeunload', guard);
   if (s.exam) exitExam();
-  const rows = s.items.map(it => { const r = grade(it); return { it, r, thirds: thirdsFor(it.q, r, s.negative) }; });
+  const rows = s.items.map(it => { const r = grade(it); return { it, r, units: unitsFor(it.q, r, s.negative) }; });
   rows.forEach(({ it, r }) => { if (r !== 'blank') record[it.q.id] = r === 'right' ? 1 : 0; });
   saveRecord();
 
   const count = r => rows.filter(x => x.r === r).length;
-  const total = rows.reduce((t, x) => t + x.it.q.marks, 0);
-  const got = rows.reduce((t, x) => t + x.thirds, 0);
+  const total = s.limits ? PAPER[s.paper].marks : rows.reduce((t, x) => t + x.it.q.marks, 0);   // CSIR NET: the most one can get
+  const got = rows.reduce((t, x) => t + x.units, 0);
   const elapsed = Math.min(Date.now(), s.deadline || Infinity) - s.started;
   if (s.exam) {
     saveHistory({ at: Date.now(), exam: s.paper ? PAPER[s.paper].exam : s.opts.random, paper: s.paper, random: Boolean(s.opts.random),
-      got, total, right: count('right'), wrong: count('wrong'), blank: count('blank'), ms: elapsed, why: why || 'submitted', ...(s.opts.name ? { name: s.opts.name, roll: s.opts.roll } : {}) });
+      score: Math.round((100 * got) / U) / 100, total, right: count('right'), wrong: count('wrong'), blank: count('blank'), ms: elapsed, why: why || 'submitted', ...(s.opts.name ? { name: s.opts.name, roll: s.opts.roll } : {}) });
   }
   if ($('lp-progress-link')) $('lp-progress-link').hidden = !s.exam;
   $('lp-quiz').hidden = true;
@@ -746,7 +794,7 @@ function finish(why) {
     + (s.exam && s.leaves && why !== 'left' ? `You left the test ${s.leaves === 1 ? 'once' : `${s.leaves} times`}. ` : '')
     + (s.opts.random || s.paper ? 'Each question links to its paper. ' : '')
     + (s.mode === 'test'
-      ? (s.negative ? 'Marked as in GATE and JAM: a wrong MCQ answer costs a third of its marks; MSQ and NAT have no negative marks.' : 'Marked without negative marks.')
+      ? (s.negative ? markingText(s.items.map(it => it.q)) : 'Marked without negative marks.')
       : 'Practice mode: each question counts its full marks if right, with no negative marks.');
   const stat = (b, t) => `<div class="lp-stat"><b>${b}</b><span>${t}</span></div>`;
   $('lp-score').innerHTML = stat(`${marksText(got)}<small> / ${total}</small>`, 'marks')
@@ -757,16 +805,18 @@ function finish(why) {
   const trow = t => {
     const tr = rows.filter(x => x.it.q.topic === t.id);
     const c = r => tr.filter(x => x.r === r).length;
-    const m = tr.reduce((a, x) => a + x.thirds, 0), tot = tr.reduce((a, x) => a + x.it.q.marks, 0);
+    const m = tr.reduce((a, x) => a + x.units, 0), tot = tr.reduce((a, x) => a + x.it.q.marks, 0);
     return { t, n: tr.length, right: c('right'), wrong: c('wrong'), blank: c('blank'), m, tot };
   };
   const stats = topics.map(trow);
   $('lp-by-topic').innerHTML = `<table><thead><tr><th scope="col">Topic</th><th scope="col">Questions</th><th scope="col">Right</th><th scope="col">Wrong</th><th scope="col">Not answered</th><th scope="col">Marks</th></tr></thead><tbody>${stats.map(x =>
-    `<tr><th scope="row">${esc(x.t.name)}</th><td>${x.n}</td><td>${x.right}</td><td>${x.wrong}</td><td>${x.blank}</td><td>${marksText(x.m)} / ${x.tot}</td></tr>`).join('')}</tbody></table>`;
-  const weak = stats.filter(x => x.right / x.n < 0.6).map(x => esc(x.t.name));
+    `<tr><th scope="row">${esc(x.t.name)}</th><td>${x.n}</td><td>${x.right}</td><td>${x.wrong}</td><td>${x.blank}</td><td>${marksText(x.m)}${s.limits ? '' : ` / ${x.tot}`}</td></tr>`).join('')}</tbody></table>`;
+  // CSIR NET: only some questions may be answered, so a topic is judged by the questions answered
+  const base = x => (s.limits ? x.right + x.wrong : x.n);
+  const weak = stats.filter(x => base(x) && x.right / base(x) < 0.6).map(x => esc(x.t.name));
   $('lp-advice').innerHTML = weak.length
     ? `Worth revising: ${weak.map(w => `<b>${w}</b>`).join(', ')}. The solutions below show where each answer comes from.`
-    : 'Well done: you got at least 60% of the questions right in every topic.';
+    : `Well done: you got at least 60% of the questions${s.limits ? ' you answered' : ''} right in every topic.`;
 
   const missed = rows.filter(x => x.r !== 'right').map(x => x.it.q);
   $('lp-missed').hidden = !missed.length;
@@ -775,7 +825,7 @@ function finish(why) {
   $('lp-another').hidden = !s.opts.random;
 
   // every question with your answer and the solution
-  $('lp-review').innerHTML = rows.map(({ it, r, thirds }, i) => {
+  $('lp-review').innerHTML = rows.map(({ it, r, units }, i) => {
     const q = it.q;
     const badge = { right: ['ok', 'fa-circle-check', 'Right'], wrong: ['err', 'fa-circle-xmark', 'Wrong'], blank: ['', 'fa-circle-minus', 'Not answered'] }[r];
     const body = q.type === 'nat'
@@ -787,7 +837,7 @@ function finish(why) {
         <span class="lp-tag">Q${numberOf(it, i)} · ${TYPE_NAME[q.type]} · ${plural(q.marks, 'mark')}</span>
         <span class="lp-tag">${esc(TOPIC[q.topic].name)}</span>
         ${sourceHTML(q)}
-        <span class="lp-got">${marksText(thirds)} / ${q.marks}</span>
+        <span class="lp-got">${marksText(units)} / ${q.marks}</span>
         ${starHTML(q.id)}
       </div>
       <div class="lp-q">${q.q}</div>
@@ -828,6 +878,8 @@ function init() {
   const ps = listed('paper', PAPERS.map(x => x.id));
   const pps = ps.filter(id => PRACTICE_PAPERS.some(x => x.id === id));
   if (pps.length) setup.papers = new Set(pps);
+  // probability and statistics is in the CSIR NET syllabus
+  if (pps.length && pps.every(id => PAPER[id].exam === 'NET')) setup.topics = new Set(TOPICS.filter(t => t.id !== 'ga').map(t => t.id));
   const t = listed('topics', TOPICS.map(x => x.id));
   if (t.length) setup.topics = new Set(t);
   const ty = listed('types', ['mcq', 'msq', 'nat']);

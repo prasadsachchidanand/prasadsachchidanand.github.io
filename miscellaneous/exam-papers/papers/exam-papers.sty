@@ -7,9 +7,16 @@
 % the site (/miscellaneous/exam-papers/gate-ma-2026/).
 %
 % \paper[exam=GATE, year=2026, code=MA, minutes=180]{GATE 2026: Mathematics (MA)}
-%                                 exam is one of GATE, NET, NBHM, JAM, TIFR (see EXAMS in exam-tex.js)
+%                                 exam is one of GATE, JAM, NET, NBHM, TIFR (see EXAMS in exam-tex.js)
+%                                 session=June or December for an exam held twice a year (CSIR NET);
+%                                 unofficial: no official key is public, so the answers are our own
 % \about{A paragraph about the paper: who set it, marking, where the official key is.}
 % \section{Mathematics}           starts a part of the paper
+% \section[attempt=25]{Part B}    a part of which only 25 questions may be answered (CSIR NET)
+%
+% CSIR NET (exam=NET): the options are numbered (1)-(4), a wrong MCQ answer costs a quarter of its
+% marks, and Part A (aptitude) is left out, so the paper starts at Q.21. Part C has one or more
+% correct options and is written as type=msq throughout.
 %
 % From GATE 2025 back, the General Aptitude questions (Q.1-10) are left out: the paper starts at Q.11,
 % keeping the official numbers, and minutes= is the mock test's time for the marks included, about
@@ -28,8 +35,9 @@
 % \end{question}
 %
 %   no=      the number in the paper (required)
-%   topic=   calc, la, ra, ca, ode, alg, fa, num, pde, top, lp or ga (required; see \eptopic below)
-%   marks=   1 or 2 (1 if left out)
+%   topic=   calc, la, ra, ca, ode, alg, fa, num, pde, ie, cov, mech, top, lp, prob or ga (required;
+%            see \eptopic below)
+%   marks=   1 or 2 (1 if left out); in quarters for CSIR NET, such as 4.75
 %   type=msq only for a multiple-select question with just one \correct option
 %   type=mcq with two \correct options: an MCQ whose official key accepts either of them ("A or D")
 %   mta      the official key gives marks to all (the question was dropped): give the options with
@@ -69,6 +77,9 @@
 \def\ep@topic@fa{Functional Analysis}
 \def\ep@topic@num{Numerical Analysis}
 \def\ep@topic@pde{Partial Differential Equations}
+\def\ep@topic@ie{Integral Equations}
+\def\ep@topic@cov{Calculus of Variations}
+\def\ep@topic@mech{Classical Mechanics}
 \def\ep@topic@top{Topology}
 \def\ep@topic@lp{Linear Programming}
 \def\ep@topic@prob{Probability and Statistics}
@@ -76,11 +87,16 @@
 \newcommand\eptopic[1]{\ifcsname ep@topic@#1\endcsname\csname ep@topic@#1\endcsname\else #1\fi}
 
 % \paper[...]{title} and \about{...}
-\define@key{paper}{exam}{}
+% CSIR NET numbers its options (1)-(4); the others letter them (A)-(D)
+\def\ep@label{(\Alph*)}
+\def\ep@NET{NET}
+\define@key{paper}{exam}{\def\ep@exam{#1}\ifx\ep@exam\ep@NET\def\ep@label{(\arabic*)}\fi}
 \define@key{paper}{year}{}
+\define@key{paper}{session}{}
 \define@key{paper}{mock}{}
 \define@key{paper}{code}{}
 \define@key{paper}{minutes}{}
+\define@key{paper}{unofficial}[true]{}
 \newcommand\paper[2][]{\setkeys{paper}{#1}{\LARGE\bfseries #2\par}\medskip}
 \newcommand\about[1]{{\small #1\par}\medskip}
 
@@ -95,11 +111,11 @@
   \setkeys{question}{#1}%
   \par\bigskip\penalty-100
   \textbf{Q.\ep@no}\hfill{\small\color{gray}\eptopic{\ep@topic}\quad
-    \ep@marks~mark\ifnum\ep@marks>1 s\fi\ifx\ep@mta\empty\else\quad marks to all\fi}\par\nopagebreak\smallskip
+    \ep@marks~mark\ifdim\ep@marks pt>1pt s\fi\ifx\ep@mta\empty\else\quad marks to all\fi}\par\nopagebreak\smallskip
 }{\par}
 
 % options: \option for a wrong one, \correct for a right one
-\newenvironment{options}{\begin{enumerate}[label=(\Alph*), nosep, topsep=.4em]}{\end{enumerate}}
+\newenvironment{options}{\begin{enumerate}[label=\ep@label, nosep, topsep=.4em]}{\end{enumerate}}
 \newcommand\option{\item}
 \newcommand\correct{\item\ifshowanswers\textcolor{green!45!black}{$\checkmark$}\ \fi}
 

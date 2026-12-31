@@ -4,8 +4,10 @@
  * Based on the reader of the linear algebra practice page (../linear-algebra-practice/).
  *
  * parsePaper(source, { id, figBase }) → { paper, sections, questions, problems }
- *   paper:     { id, exam, examName, year, mock, code, title, about, minutes, marks, count }
- *   sections:  [{ title, first }]          first: number of the section's first question
+ *   paper:     { id, exam, examName, year, session, mock, code, unofficial, title, about, minutes, marks, count }
+ *              (marks: the most one can get, when a section lets one answer only some of its questions)
+ *   sections:  [{ title, first, attempt }]  first: number of the section's first question; attempt: how many
+ *              of its questions may be answered (\section[attempt=25]{Part B}), or 0 for all
  *   questions: [{ id, paper, no, section, topic, type, marks, q, options, answer, solution }]
  *              (a question the official key gives marks to all has mta: true and answer: null;
  *              an MCQ whose key accepts either of two options has the list of them as its answer)
@@ -26,14 +28,25 @@ export const TOPICS = [
   { id: 'fa', name: 'Functional Analysis', short: 'Functional Analysis' },
   { id: 'num', name: 'Numerical Analysis', short: 'Numerical Analysis' },
   { id: 'pde', name: 'Partial Differential Equations', short: 'PDE' },
+  { id: 'ie', name: 'Integral Equations', short: 'Integral Equations' },              // CSIR NET
+  { id: 'cov', name: 'Calculus of Variations', short: 'Calculus of Variations' },     // CSIR NET
+  { id: 'mech', name: 'Classical Mechanics', short: 'Mechanics' },                    // CSIR NET
   { id: 'top', name: 'Topology', short: 'Topology' },
   { id: 'lp', name: 'Linear Programming', short: 'Linear Programming' },
-  { id: 'prob', name: 'Probability and Statistics', short: 'Probability' },   // GATE syllabus until 2018
+  { id: 'prob', name: 'Probability and Statistics', short: 'Probability' },   // GATE until 2018; JAM; CSIR NET
   { id: 'ga', name: 'General Aptitude', short: 'General Aptitude' },
 ];
 
-// exam= in \paper[...]: the key and the name shown on the pages
-export const EXAMS = { GATE: 'GATE', NET: 'CSIR NET', NBHM: 'NBHM', JAM: 'IIT JAM', TIFR: 'TIFR' };
+// exam= in \paper[...]: the key and the name shown on the pages (in the order of the list of papers)
+export const EXAMS = { GATE: 'GATE', JAM: 'IIT JAM', NET: 'CSIR NET', NBHM: 'NBHM', TIFR: 'TIFR' };
+
+// how each exam numbers its options, and what part of its marks a wrong MCQ answer costs
+// (MSQ and NAT never cost marks)
+const RULES = { GATE: { letters: 'ABCD', penalty: 1 / 3 }, JAM: { letters: 'ABCD', penalty: 1 / 3 }, NET: { letters: '1234', penalty: 1 / 4 } };
+export const examRules = exam => RULES[exam] || { letters: 'ABCD', penalty: 0 };
+
+// session= in \paper[...], for an exam held twice a year (CSIR NET), in the order of the year
+export const SESSIONS = ['June', 'December'];
 
 const MATH_ENVS = ['equation', 'align', 'gather', 'multline', 'alignat', 'flalign', 'eqnarray', 'displaymath', 'math']
   .flatMap(e => [e, e + '*']);
@@ -418,7 +431,7 @@ function parseQuestion(body, opts, env) {
   }
 
   const marks = keys.marks ? Number(keys.marks) : 1;
-  if (!Number.isInteger(marks) || marks < 1) throw new Error(`marks=${keys.marks}: marks is a whole number such as 1 or 2`);
+  if (!(marks > 0) || !Number.isInteger(marks * 4)) throw new Error(`marks=${keys.marks}: marks is a number such as 1, 2 or 4.75 (in quarters)`);
   const q = texToHtml(rest, env);
   if (!q) throw new Error('the question has no text');
   if (solSrc == null || !solSrc.trim()) env.warn('there is no solution');
@@ -453,7 +466,7 @@ export function parsePaper(source, { id, figBase = '' }) {
   else { const e = findLive(s, '\\end{document}', from); if (e >= 0) to = e; }
 
   const problems = [], sections = [], questions = [], numbers = new Set();
-  const paper = { id, exam: '', examName: '', year: 0, mock: 0, code: '', title: '', about: '', minutes: 0 };
+  const paper = { id, exam: '', examName: '', year: 0, session: '', mock: 0, code: '', unofficial: false, title: '', about: '', minutes: 0 };
   let section = '', m;
   const re = /\\paper(?![a-zA-Z])|\\about(?![a-zA-Z])|\\section\*?(?![a-zA-Z])|\\begin\{question\}/g;
   re.lastIndex = from;
@@ -479,11 +492,23 @@ export function parsePaper(source, { id, figBase = '' }) {
         questions.push({ id: `${id}-q${q.no}`, paper: id, no: q.no, section, ...q, line: lineOf(m.index) });
       } catch (err) { report(err.message, true); }
     } else if (m[0].startsWith('\\section')) {
-      const g = nextGroup(s, m.index + m[0].length);
+      // \section[attempt=25]{Part B}: only 25 of the questions of the section may be answered
+      let i = m.index + m[0].length, attempt = 0;
+      const k = skipSpace(s, i);
+      if (s[k] === '[') {
+        const o = readOptional(s, k);
+        if (o) {
+          const keys = readKeys(stripComments(o[0]), ['attempt'], env.warn);
+          attempt = Number(keys.attempt) || 0;
+          if (keys.attempt && !(Number.isInteger(attempt) && attempt > 0)) report(`attempt=${keys.attempt}: give a whole number, as in \\section[attempt=25]{Part B}`, false);
+          i = o[1];
+        }
+      }
+      const g = nextGroup(s, i);
       if (!g) { report('write \\section{title}', false); continue; }
       re.lastIndex = g[1];
       try { section = texToHtml(stripComments(g[0]), env); } catch (err) { report(err.message, false); section = escHTML(g[0]); }
-      sections.push({ title: section, first: null });
+      sections.push({ title: section, first: null, attempt });
     } else if (m[0] === '\\paper') {
       let i = m.index + 6, opts = '';
       const k = skipSpace(s, i);
@@ -491,7 +516,7 @@ export function parsePaper(source, { id, figBase = '' }) {
       const g = nextGroup(s, i);
       if (!g) { report('write \\paper[exam=GATE, year=2026, code=MA, minutes=180]{title}', true); continue; }
       re.lastIndex = g[1];
-      const keys = readKeys(opts, ['exam', 'year', 'mock', 'code', 'minutes'], env.warn);
+      const keys = readKeys(opts, ['exam', 'year', 'session', 'mock', 'code', 'minutes', 'unofficial'], env.warn);
       paper.exam = keys.exam || '';
       paper.examName = EXAMS[paper.exam] || paper.exam;
       if (!(paper.exam in EXAMS)) report(`exam=${paper.exam}: use one of ${Object.keys(EXAMS).join(', ')} (or add it to EXAMS in exam-tex.js)`, false);
@@ -500,6 +525,11 @@ export function parsePaper(source, { id, figBase = '' }) {
       paper.year = Number(keys.year) || 0;
       if (!paper.mock && !Number.isInteger(Number(keys.year))) report('give the year, as in year=2026 (or mock=1 for a practice paper)', false);
       paper.code = keys.code || '';
+      // session=June or December, for an exam held twice a year; unofficial: no official key is public, so
+      // the answers are the site's own
+      paper.session = keys.session || '';
+      if (paper.session && !SESSIONS.includes(paper.session)) report(`session=${paper.session}: use one of ${SESSIONS.join(', ')}`, false);
+      paper.unofficial = 'unofficial' in keys && keys.unofficial !== 'false';
       paper.minutes = Number(keys.minutes) || 0;
       try { paper.title = texToHtml(stripComments(g[0]), env); } catch (err) { report(err.message, false); paper.title = escHTML(g[0]); }
     } else {
@@ -520,9 +550,19 @@ export function parsePaper(source, { id, figBase = '' }) {
   for (let k = 1; k < nos.length; k++) {
     if (nos[k] !== nos[k - 1] + 1) problems.push({ where: `After Q.${nos[k - 1]}`, message: `the next question is Q.${nos[k]}; check the numbering`, fatal: false });
   }
-  paper.marks = questions.reduce((t, q) => t + q.marks, 0);
+  const kept = sections.filter(x => x.first != null);
+  paper.marks = sectionMarks(questions, kept);
   paper.count = questions.length;
-  return { paper, sections: sections.filter(x => x.first != null), questions, problems };
+  return { paper, sections: kept, questions, problems };
+}
+
+// the most marks the questions can give: in a section with attempt=N, the N questions of most marks
+export function sectionMarks(questions, sections) {
+  const of = sec => questions.filter(q => q.section === sec.title);
+  const limited = sections.filter(x => x.attempt);
+  const free = questions.filter(q => !limited.some(sec => q.section === sec.title));
+  return free.reduce((t, q) => t + q.marks, 0)
+    + limited.reduce((t, sec) => t + of(sec).map(q => q.marks).sort((a, b) => b - a).slice(0, sec.attempt).reduce((a, b) => a + b, 0), 0);
 }
 
 // the answer as text: (B); (A) or (D); (A), (C) and (D); 5; any number from 1.00 to 1.10 (or from 2.00 to 2.10)
