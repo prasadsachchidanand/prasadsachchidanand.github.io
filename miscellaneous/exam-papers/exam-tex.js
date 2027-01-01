@@ -160,7 +160,7 @@ function cssLength(len) {
 // LaTeX text (maths swapped for placeholders) → HTML. env: { warn, figBase }
 function convertText(s, env) {
   const { warn } = env;
-  let out = '', i = 0;
+  let out = '', i = 0, quote = 0;
   while (i < s.length) {
     const c = s[i];
     if (c === '\\') {
@@ -258,6 +258,9 @@ function convertText(s, env) {
     if (s.startsWith('--', i)) { out += '–'; i += 2; continue; }
     if (s.startsWith('``', i)) { out += '“'; i += 2; continue; }
     if (s.startsWith("''", i)) { out += '”'; i += 2; continue; }
+    // `single quotes': ‘ and the ’ that closes it (a ' followed by a letter stays an apostrophe)
+    if (c === '`') { out += '‘'; quote++; i++; continue; }
+    if (c === "'" && quote && !/[a-zA-Z]/.test(s[i + 1] || '')) { out += '’'; quote--; i++; continue; }
     out += escHTML(c); i++;
   }
   return out.replace(/(<(?:ul|ol)[^>]*>)\s*<\/li>/g, '$1');
