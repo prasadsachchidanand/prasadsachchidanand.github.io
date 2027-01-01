@@ -600,7 +600,8 @@ function renderPalette() {
     const rest = all.filter(i => !limitOf(s.items[i]));
     $('lp-palette').innerHTML = (rest.length ? `<div class="lp-pal-grid">${rest.map(button).join('')}</div>` : '') + parts.join('');
   } else $('lp-palette').innerHTML = all.map(button).join('');
-  let text = `Question <b>${numberOf(s.items[s.cur], s.cur)}</b> of ${n}`;
+  // a paper that starts after Q.1 (some parts not yet written) shows its range, not a count below the numbers
+  let text = `Question <b>${numberOf(s.items[s.cur], s.cur)}</b> of ${s.offset ? `Q.${numberOf(null, 0)}–${numberOf(null, n - 1)}` : n}`;
   if (s.mode === 'test') {
     const rev = s.items.filter(it => it.review).length;
     text += ` · ${done} answered${rev ? ` · ${rev} marked for review` : ''}`;
