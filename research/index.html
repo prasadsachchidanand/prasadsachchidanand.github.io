@@ -72,6 +72,9 @@
     .rs-cite { white-space: nowrap; font-size: .9rem; color: var(--rs-muted); }
     .rs-more { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1.1rem; padding: .5rem 1rem; border-radius: .55rem; border: 1px solid var(--rs-accent-line); background: var(--rs-accent-soft); color: var(--rs-accent); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
     .rs-more:hover { filter: brightness(.97); }
+    a.rs-more { text-decoration: none; }
+    .rs-more-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+    .rs-more-row .rs-more { margin-top: 0; }
     .rs-trio { display: grid; gap: 1.25rem; margin-top: 1.25rem; }
     @media (min-width: 768px) { .rs-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .rs-trio .rs-card { display: flex; flex-direction: column; }
@@ -186,7 +189,10 @@
                     critical set is $S^k \sqcup S^l$ ($k \neq l$) is homeomorphic, though not necessarily diffeomorphic,
                     to $S^{k+l+1}$. <span class="rs-cite">Preprint (2025)</span></li>
                 </ul>
-                <button type="button" class="rs-more" data-show-theme="geometry"><i class="fas fa-list"></i>Papers on this theme</button>
+                <div class="rs-more-row">
+                  <button type="button" class="rs-more" data-show-theme="geometry"><i class="fas fa-list"></i>Papers on this theme</button>
+                  <a class="rs-more" href="cut-locus/"><i class="fas fa-book-open"></i>Reading list on the cut locus</a>
+                </div>
               </div>
               <figure class="rs-figure">
                 <img src="../assets/img/sphere-cut-locus.svg" alt="A sphere with geodesics through the north pole N meeting again at the south pole S">

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-CVGSV7Y2CE"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-CVGSV7Y2CE');
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cut locus: a reading list - Sachchidanand Prasad</title>
+  <link rel="canonical" href="https://prasadsachchidanand.github.io/research/cut-locus/" />
+  <meta name="description"
+    content="A reading list on the cut locus in Riemannian and Finsler geometry: surveys and books, the classical papers, the cut locus of a submanifold, its size and structure, and worked examples, with links to each paper.">
+  <meta name="keywords" content="cut locus, cut loci, conjugate locus, focal locus, distance function, Riemannian geometry, Finsler geometry, reading list">
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.png" />
+  <link rel="stylesheet" href="../../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="../../assets/pub-list.css">
+  <style>
+    /* Cut locus reading list. Colours come from pub-list.css (--rs-*), so dark mode follows the site. */
+    .cl-lead { font-size: 1.1rem; line-height: 1.75; text-align: center; max-width: 760px; margin: .5rem auto 0; }
+    /* Section bar: sticks under the site header; the part being read is highlighted (script at the end) */
+    .cl-jump-wrap { position: sticky; top: var(--cl-top, 60px); z-index: 9; margin: 1.5rem -1.25rem 0; padding: .6rem 1.25rem;
+      background: rgba(237, 242, 247, .94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: box-shadow .2s; }
+    html.dark .cl-jump-wrap { background: rgba(15, 23, 42, .94); }
+    .cl-jump-wrap.is-stuck { box-shadow: 0 1px 0 var(--rs-line), 0 8px 14px -12px rgba(15, 23, 42, .4); }
+    .cl-jump { position: relative; display: flex; gap: .5rem; margin: 0; padding: .1rem 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+    .cl-jump::-webkit-scrollbar { display: none; }
+    .cl-jump li { flex: none; }
+    .cl-jump li:first-child { margin-left: auto; }
+    .cl-jump li:last-child { margin-right: auto; }
+    .cl-jump a { display: inline-block; padding: .35rem .85rem; border-radius: 999px; border: 1px solid var(--rs-line); background: var(--rs-card); color: var(--rs-text); font-size: .9rem; text-decoration: none; white-space: nowrap; transition: background .15s, color .15s, border-color .15s; }
+    .cl-jump a:hover { border-color: var(--rs-accent); color: var(--rs-accent); }
+    .cl-jump a.is-active { border-color: #4f46e5; background: #4f46e5; color: #ffffff; font-weight: 600; }
+    html.dark .cl-jump a.is-active { border-color: #a5b4fc; background: #a5b4fc; color: #1e1b4b; }
+    .rs-section { scroll-margin-top: calc(var(--cl-top, 60px) + var(--cl-bar, 56px) + .75rem); }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+    .rs-section { margin-top: 3rem; }
+    .cl-list { list-style: none; margin: 0; padding: .5rem 1.75rem; }
+    .cl-item { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--rs-line); }
+    .cl-item:first-child { border-top: 0; }
+    .cl-year { font-weight: 600; color: var(--rs-muted); font-variant-numeric: tabular-nums; padding-top: .1rem; }
+    .cl-title { font-size: 1.05rem; font-weight: 600; line-height: 1.45; color: var(--rs-ink); text-decoration: none; }
+    .cl-title:hover { color: var(--rs-accent); text-decoration: underline; text-underline-offset: 3px; }
+    .cl-by { margin-top: .3rem; font-size: .95rem; line-height: 1.6; color: var(--rs-muted); }
+    .cl-by em { color: var(--rs-text); }
+    .cl-by a { color: var(--rs-accent); }
+    .cl-note { margin: .4rem 0 0; line-height: 1.65; color: var(--rs-text); }
+    .cl-more { display: grid; gap: .75rem; }
+    .cl-more a { color: var(--rs-accent); }
+    @media (max-width: 560px) {
+      .cl-lead { font-size: 1rem; text-align: left; }
+      .cl-list { padding: .25rem 1.1rem; }
+      .cl-item { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+    }
+  </style>
+
+  <script>
+    MathJax = { tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] } };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <!-- Shared header and footer (edit assets/js/site-layout.js) -->
+  <script src="../../assets/js/site-layout.js?v=2"></script>
+</head>
+
+<body style="background: #edf2f7;">
+  <div class="flex flex-col h-screen">
+    <site-header><nav class="sl-static"><a href="/">Home</a> <a href="/research/">Research</a> <a href="/teaching/">Teaching</a> <a href="/resume/">CV</a> <a href="/publications/">Publications</a> <a href="/miscellaneous/">Miscellaneous</a> <a href="/contact/">Contact</a></nav></site-header>
+
+    <main class="rs text-gray-600 body-font">
+      <div class="container px-5 py-24 mx-auto">
+        <div class="rs-wrap">
+
+          <div class="flex flex-col items-center text-center justify-center">
+            <h1 class="text-gray-900 text-3xl title-font font-medium">Cut locus: a reading list</h1>
+            <div class="w-24 h-1 bg-indigo-500 rounded mt-2 mb-4" aria-hidden="true"></div>
+          </div>
+          <p class="cl-lead">
+            Papers and books on the cut locus that I have found useful, oldest first in each part.
+            Titles link to the publisher; an arXiv link is given where there is one.
+            For what the cut locus is and what I work on, see my <a class="rs-link" href="../">research page</a>.
+          </p>
+          <nav class="cl-jump-wrap" aria-label="Parts of this list">
+          <ul class="cl-jump">
+            <li><a href="#start">Start here</a></li>
+            <li><a href="#classical">Cut locus of a point</a></li>
+            <li><a href="#submanifolds">Of a submanifold</a></li>
+            <li><a href="#structure">Size and structure</a></li>
+            <li><a href="#examples">Examples</a></li>
+            <li><a href="#mine">My papers</a></li>
+            <li><a href="#more">Find more</a></li>
+          </ul>
+          </nav>
+
+          <section class="rs-section" id="start" aria-labelledby="start-h">
+            <h2 class="rs-h2" id="start-h">Start here <small>Surveys, books and notes</small></h2>
+            <ol class="cl-list rs-card">
+      <li class="cl-item"><span class="cl-year">1967</span><div>
+        <a class="cl-title" href="https://archive.org/details/studiesinglobalg0000cher/page/95/mode/1up" target="_blank" rel="noopener noreferrer">On conjugate and cut loci</a>
+        <div class="cl-by">S. Kobayashi &middot; in <em>Studies in Global Geometry and Analysis</em> (S.&nbsp;S. Chern, ed.), MAA Studies in Math. 4 (1967), 96&ndash;122</div>
+        <p class="cl-note">The classic survey, and still the best place to start. (Internet Archive, borrow to read.)</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1975</span><div>
+        <a class="cl-title" href="https://doi.org/10.1090/chel/365" target="_blank" rel="noopener noreferrer">Comparison Theorems in Riemannian Geometry</a>
+        <div class="cl-by">J. Cheeger, D.&nbsp;G. Ebin &middot; North-Holland, 1975; AMS Chelsea reprint, 2008</div>
+        <p class="cl-note">Cut locus and injectivity radius, as tools for the comparison and sphere theorems.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1996</span><div>
+        <a class="cl-title" href="https://doi.org/10.1090/mmono/149" target="_blank" rel="noopener noreferrer">Riemannian Geometry</a>
+        <div class="cl-by">T. Sakai &middot; Transl. Math. Monographs 149, AMS, 1996</div>
+        <p class="cl-note">A textbook that treats the cut locus in detail.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2000</span><div>
+        <a class="cl-title" href="https://doi.org/10.1007/978-1-4612-1268-3" target="_blank" rel="noopener noreferrer">An Introduction to Riemann&ndash;Finsler Geometry</a>
+        <div class="cl-by">D. Bao, S.-S. Chern, Z. Shen &middot; Grad. Texts in Math. 200, Springer, 2000</div>
+        <p class="cl-note">The Finsler setting, with a chapter on cut and conjugate loci.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2006</span><div>
+        <a class="cl-title" href="https://doi.org/10.1017/CBO9780511616822" target="_blank" rel="noopener noreferrer">Riemannian Geometry: A Modern Introduction</a>
+        <div class="cl-by">I. Chavel &middot; 2nd ed., Cambridge University Press, 2006</div>
+        <p class="cl-note">Includes a proof that the cut locus of a point has measure zero.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2023</span><div>
+        <a class="cl-title" href="https://arxiv.org/abs/2303.14931" target="_blank" rel="noopener noreferrer">Cut Locus of Submanifolds: A Geometric and Topological Viewpoint</a>
+        <div class="cl-by">S. Prasad &middot; PhD thesis, IISER Kolkata, 2023</div>
+        <p class="cl-note">My thesis, on the cut locus of a submanifold.</p>
+      </div></li>
+            </ol>
+          </section>
+          <section class="rs-section" id="classical" aria-labelledby="classical-h">
+            <h2 class="rs-h2" id="classical-h">Cut locus of a point <small>The classical papers</small></h2>
+            <ol class="cl-list rs-card">
+      <li class="cl-item"><span class="cl-year">1905</span><div>
+        <a class="cl-title" href="https://doi.org/10.1090/S0002-9947-1905-1500710-4" target="_blank" rel="noopener noreferrer">Sur les lignes géodésiques des surfaces convexes</a>
+        <div class="cl-by">H. Poincaré &middot; <em>Trans. Amer. Math. Soc.</em> 6 (1905), 237&ndash;274</div>
+        <p class="cl-note">Where the cut locus first appears, as the <i>ligne de partage</i> on a convex surface.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1935</span><div>
+        <a class="cl-title" href="https://doi.org/10.1215/S0012-7094-35-00126-0" target="_blank" rel="noopener noreferrer">Connections between differential geometry and topology I. Simply connected surfaces</a>
+        <div class="cl-by">S.&nbsp;B. Myers &middot; <em>Duke Math. J.</em> 1 (1935), 376&ndash;391</div>
+        <p class="cl-note">On an analytic sphere the cut locus of a point is a tree.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1935</span><div>
+        <a class="cl-title" href="https://doi.org/10.2307/1968651" target="_blank" rel="noopener noreferrer">On the covering of a complete space by the geodesics through a point</a>
+        <div class="cl-by">J.&nbsp;H.&nbsp;C. Whitehead &middot; <em>Ann. of Math.</em> 36 (1935), 679&ndash;704</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1936</span><div>
+        <a class="cl-title" href="https://doi.org/10.1215/S0012-7094-36-00208-9" target="_blank" rel="noopener noreferrer">Connections between differential geometry and topology II. Closed surfaces</a>
+        <div class="cl-by">S.&nbsp;B. Myers &middot; <em>Duke Math. J.</em> 2 (1936), 95&ndash;102</div>
+        <p class="cl-note">On a closed analytic surface it is a finite graph.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1959</span><div>
+        <a class="cl-title" href="https://doi.org/10.2307/1970029" target="_blank" rel="noopener noreferrer">Contributions to Riemannian geometry in the large</a>
+        <div class="cl-by">W. Klingenberg &middot; <em>Ann. of Math.</em> 69 (1959), 654&ndash;666</div>
+        <p class="cl-note">Klingenberg&rsquo;s lemma: a nearest cut point is conjugate, or the midpoint of a geodesic loop.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1965</span><div>
+        <a class="cl-title" href="https://doi.org/10.2307/2373064" target="_blank" rel="noopener noreferrer">The conjugate locus of a Riemannian manifold</a>
+        <div class="cl-by">F.&nbsp;W. Warner &middot; <em>Amer. J. Math.</em> 87 (1965), 575&ndash;604</div>
+        <p class="cl-note">Structure of the conjugate locus and regularity of the exponential map.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1968</span><div>
+        <a class="cl-title" href="https://doi.org/10.2307/1970592" target="_blank" rel="noopener noreferrer">The cut locus and conjugate locus of a Riemannian manifold</a>
+        <div class="cl-by">A.&nbsp;D. Weinstein &middot; <em>Ann. of Math.</em> 87 (1968), 29&ndash;41</div>
+        <p class="cl-note">Every compact manifold other than $S^2$ has a metric and a point whose cut locus and first conjugate locus are disjoint.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1977</span><div>
+        <a class="cl-title" href="https://doi.org/10.1090/S0002-9939-1977-0478066-X" target="_blank" rel="noopener noreferrer">Decomposition of cut loci</a>
+        <div class="cl-by">R.&nbsp;L. Bishop &middot; <em>Proc. Amer. Math. Soc.</em> 65 (1977), 133&ndash;136</div>
+        <p class="cl-note">The cut locus is the closure of the set of points joined to $p$ by two or more minimal geodesics.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1977</span><div>
+        <a class="cl-title" href="https://doi.org/10.1090/S0002-9939-1977-0474133-5" target="_blank" rel="noopener noreferrer">Simplicial structure of the real analytic cut locus</a>
+        <div class="cl-by">M.&nbsp;A. Buchner &middot; <em>Proc. Amer. Math. Soc.</em> 64 (1977), 118&ndash;121</div>
+        <p class="cl-note">For a real analytic metric the cut locus is triangulable.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1977</span><div>
+        <a class="cl-title" href="https://doi.org/10.1007/BF01390080" target="_blank" rel="noopener noreferrer">Stability of the cut locus in dimensions less than or equal to 6</a>
+        <div class="cl-by">M.&nbsp;A. Buchner &middot; <em>Invent. Math.</em> 43 (1977), 199&ndash;231</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1977</span><div>
+        <a class="cl-title" href="https://doi.org/10.1007/BFb0085382" target="_blank" rel="noopener noreferrer">Geometric properties of generic differentiable manifolds</a>
+        <div class="cl-by">C.&nbsp;T.&nbsp;C. Wall &middot; Lecture Notes in Math. 597, Springer, 707&ndash;774, 1977</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1978</span><div>
+        <a class="cl-title" href="https://doi.org/10.2307/1971170" target="_blank" rel="noopener noreferrer">Scattering of geodesic fields, I</a>
+        <div class="cl-by">H. Gluck, D. Singer &middot; <em>Ann. of Math.</em> 108 (1978), 347&ndash;372</div>
+        <p class="cl-note">A smooth metric can have a point whose cut locus is not triangulable, unlike the analytic case.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1979</span><div>
+        <a class="cl-title" href="https://doi.org/10.2307/1971259" target="_blank" rel="noopener noreferrer">Scattering of geodesic fields, II</a>
+        <div class="cl-by">H. Gluck, D. Singer &middot; <em>Ann. of Math.</em> 110 (1979), 205&ndash;225</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1983</span><div>
+        <a class="cl-title" href="https://doi.org/10.2748/tmj/1178229100" target="_blank" rel="noopener noreferrer">The local homology of cut loci in Riemannian manifolds</a>
+        <div class="cl-by">J.&nbsp;J. Hebda &middot; <em>Tohoku Math. J.</em> 35 (1983), 45&ndash;52</div>
+      </div></li>
+            </ol>
+          </section>
+          <section class="rs-section" id="submanifolds" aria-labelledby="submanifolds-h">
+            <h2 class="rs-h2" id="submanifolds-h">Cut locus of a submanifold <small>Riemannian and Finsler</small></h2>
+            <ol class="cl-list rs-card">
+      <li class="cl-item"><span class="cl-year">1963</span><div>
+        <a class="cl-title" href="https://doi.org/10.1016/S1385-7258(63)50061-4" target="_blank" rel="noopener noreferrer">Focal points of closed submanifolds of Riemannian spaces</a>
+        <div class="cl-by">R. Hermann &middot; <em>Indag. Math. (Proc.)</em> 66 (1963), 613&ndash;628</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1968</span><div>
+        <a class="cl-title" href="https://doi.org/10.4310/jdg/1214428438" target="_blank" rel="noopener noreferrer">A class of Riemannian metrics on a manifold</a>
+        <div class="cl-by">H. Omori &middot; <em>J. Differential Geom.</em> 2 (1968), 233&ndash;252</div>
+        <p class="cl-note">Studies $N$-geodesics: geodesics that start and end on a submanifold $N$.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1972</span><div>
+        <a class="cl-title" href="https://doi.org/10.4310/jdg/1214430644" target="_blank" rel="noopener noreferrer">Sur le cut-locus d&rsquo;une variété plongée</a>
+        <div class="cl-by">R. Thom &middot; <em>J. Differential Geom.</em> 6 (1972), 577&ndash;586</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1995</span><div>
+        <a class="cl-title" href="https://doi.org/10.1007/BF02179087" target="_blank" rel="noopener noreferrer">Cut loci of submanifolds in space forms and in the geometries of Möbius and Lie</a>
+        <div class="cl-by">J.&nbsp;J. Hebda &middot; <em>Geom. Dedicata</em> 55 (1995), 75&ndash;93</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2001</span><div>
+        <a class="cl-title" href="https://doi.org/10.1090/S0002-9947-00-02564-2" target="_blank" rel="noopener noreferrer">The Lipschitz continuity of the distance function to the cut locus</a>
+        <div class="cl-by">J. Itoh, M. Tanaka &middot; <em>Trans. Amer. Math. Soc.</em> 353 (2001), 21&ndash;40</div>
+        <p class="cl-note">Along the normal geodesics of a submanifold, the distance to the cut locus is Lipschitz.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2003</span><div>
+        <a class="cl-title" href="https://doi.org/10.2969/jmsj/1196890851" target="_blank" rel="noopener noreferrer">Characterization of a differentiable point of the distance function to the cut locus</a>
+        <div class="cl-by">M. Tanaka &middot; <em>J. Math. Soc. Japan</em> 55 (2003), 231&ndash;241</div>
+        <p class="cl-note">When that distance function is differentiable.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2003</span><div>
+        <a class="cl-title" href="https://doi.org/10.1007/s00245-002-0736-4" target="_blank" rel="noopener noreferrer">Hamilton&ndash;Jacobi equations and distance functions on Riemannian manifolds</a>
+        <div class="cl-by">C. Mantegazza, A.&nbsp;C. Mennucci &middot; <em>Appl. Math. Optim.</em> 47 (2003), 1&ndash;25 &middot; <a href="https://arxiv.org/abs/math/0201296" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+        <p class="cl-note">Distance functions as solutions of Hamilton&ndash;Jacobi equations, and their singular sets.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2004</span><div>
+        <a class="cl-title" href="https://doi.org/10.1007/s00229-003-0436-7" target="_blank" rel="noopener noreferrer">A Morse&ndash;Sard theorem for the distance function on Riemannian manifolds</a>
+        <div class="cl-by">L. Rifford &middot; <em>Manuscripta Math.</em> 113 (2004), 251&ndash;265</div>
+        <p class="cl-note">The critical values of the distance function from a submanifold form a set of measure zero.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2005</span><div>
+        <a class="cl-title" href="https://doi.org/10.1002/cpa.20051" target="_blank" rel="noopener noreferrer">The distance function to the boundary, Finsler geometry, and the singular set of viscosity solutions of some Hamilton&ndash;Jacobi equations</a>
+        <div class="cl-by">Y. Li, L. Nirenberg &middot; <em>Comm. Pure Appl. Math.</em> 58 (2005), 85&ndash;146 &middot; <a href="https://arxiv.org/abs/math/0306122" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+        <p class="cl-note">For the boundary of a domain, the distance to the cut locus is Lipschitz, in a Finsler setting too.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2010</span><div>
+        <a class="cl-title" href="https://d-nb.info/1010970143/34" target="_blank" rel="noopener noreferrer">On the distance function to the cut locus of a submanifold in Finsler geometry</a>
+        <div class="cl-by">N. Winter &middot; PhD thesis, RWTH Aachen, 2010</div>
+        <p class="cl-note">The Finsler version for submanifolds: the distance to the cut locus is locally Lipschitz, assuming no conjugate points.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2011</span><div>
+        <a class="cl-title" href="https://doi.org/10.5802/aif.2655" target="_blank" rel="noopener noreferrer">Cut and singular loci up to codimension 3</a>
+        <div class="cl-by">P. Angulo Ardoy, L. Guijarro &middot; <em>Ann. Inst. Fourier</em> 61 (2011), 1655&ndash;1681 &middot; <a href="https://arxiv.org/abs/0806.2229" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+        <p class="cl-note">Classifies the points of a cut locus, except for a set of Hausdorff dimension $n-3$.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2016</span><div>
+        <a class="cl-title" href="https://www.math.uh.edu/~hjm/Vol42-4.html" target="_blank" rel="noopener noreferrer">The cut locus and distance function from a closed subset of a Finsler manifold</a>
+        <div class="cl-by">S.&nbsp;V. Sabau, M. Tanaka &middot; <em>Houston J. Math.</em> 42 (2016), 1157&ndash;1197 &middot; <a href="https://arxiv.org/abs/1207.0918" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+        <p class="cl-note">For a closed subset of a Finsler surface, the cut locus is a local tree.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2019</span><div>
+        <a class="cl-title" href="https://doi.org/10.1090/proc/14229" target="_blank" rel="noopener noreferrer">A note on the existence of tubular neighbourhoods on Finsler manifolds and minimization of orthogonal geodesics to a submanifold</a>
+        <div class="cl-by">B. Alves, M.&nbsp;A. Javaloyes &middot; <em>Proc. Amer. Math. Soc.</em> 147 (2019), 369&ndash;376 &middot; <a href="https://arxiv.org/abs/1710.01699" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+        <p class="cl-note">Geodesics orthogonal to a submanifold minimize for a while, and tubular neighbourhoods exist.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2019</span><div>
+        <a class="cl-title" href="https://doi.org/10.1090/tran/7603" target="_blank" rel="noopener noreferrer">Blaschke Finsler manifolds and actions of projective Randers changes on cut loci</a>
+        <div class="cl-by">N. Innami, Y. Itokawa, T. Nagano, K. Shiohama &middot; <em>Trans. Amer. Math. Soc.</em> 371 (2019), 7433&ndash;7450</div>
+      </div></li>
+            </ol>
+          </section>
+          <section class="rs-section" id="structure" aria-labelledby="structure-h">
+            <h2 class="rs-h2" id="structure-h">Size and structure <small>Length, dimension, fractals, convexity</small></h2>
+            <ol class="cl-list rs-card">
+      <li class="cl-item"><span class="cl-year">1994</span><div>
+        <a class="cl-title" href="https://doi.org/10.4310/jdg/1214455780" target="_blank" rel="noopener noreferrer">Metric structure of cut loci in surfaces and Ambrose&rsquo;s problem</a>
+        <div class="cl-by">J.&nbsp;J. Hebda &middot; <em>J. Differential Geom.</em> 40 (1994), 621&ndash;642</div>
+        <p class="cl-note">On a surface the cut locus of a point has locally finite length; with Itoh&rsquo;s paper below, this settles Ambrose&rsquo;s problem for surfaces.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1996</span><div>
+        <a class="cl-title" href="https://doi.org/10.4310/jdg/1214458326" target="_blank" rel="noopener noreferrer">The length of a cut locus on a surface and Ambrose&rsquo;s problem</a>
+        <div class="cl-by">J. Itoh &middot; <em>J. Differential Geom.</em> 43 (1996), 642&ndash;651</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1997</span><div>
+        <a class="cl-title" href="https://doi.org/10.1112/S002461079700553X" target="_blank" rel="noopener noreferrer">Some consequences of the nature of the distance function on the cut locus in a Riemannian manifold</a>
+        <div class="cl-by">D. Barden, H. Le &middot; <em>J. London Math. Soc.</em> 56 (1997), 369&ndash;383</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1998</span><div>
+        <a class="cl-title" href="https://doi.org/10.2748/tmj/1178224899" target="_blank" rel="noopener noreferrer">The dimension of a cut locus on a smooth Riemannian manifold</a>
+        <div class="cl-by">J. Itoh, M. Tanaka &middot; <em>Tohoku Math. J.</em> 50 (1998), 571&ndash;575</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2011</span><div>
+        <a class="cl-title" href="https://doi.org/10.1016/j.difgeo.2011.02.002" target="_blank" rel="noopener noreferrer">Tangent cut loci on surfaces</a>
+        <div class="cl-by">A. Figalli, L. Rifford, C. Villani &middot; <em>Differential Geom. Appl.</em> 29 (2011), 154&ndash;159</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2012</span><div>
+        <a class="cl-title" href="https://doi.org/10.1007/s00039-012-0177-4" target="_blank" rel="noopener noreferrer">The cut loci, conjugate loci and poles in a complete Riemannian manifold</a>
+        <div class="cl-by">N. Innami, K. Shiohama, T. Soga &middot; <em>Geom. Funct. Anal.</em> 22 (2012), 1400&ndash;1406</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2012</span><div>
+        <a class="cl-title" href="https://doi.org/10.1353/ajm.2012.0000" target="_blank" rel="noopener noreferrer">Nearly round spheres look convex</a>
+        <div class="cl-by">A. Figalli, L. Rifford, C. Villani &middot; <em>Amer. J. Math.</em> 134 (2012), 109&ndash;139</div>
+        <p class="cl-note">Metrics close to the round sphere have convex tangent cut loci, which matters for optimal transport.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2015</span><div>
+        <a class="cl-title" href="https://doi.org/10.2969/jmsj/06731227" target="_blank" rel="noopener noreferrer">Every graph is a cut locus</a>
+        <div class="cl-by">J. Itoh, C. Vîlcu &middot; <em>J. Math. Soc. Japan</em> 67 (2015), 1227&ndash;1238 &middot; <a href="https://arxiv.org/abs/1103.1759" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+        <p class="cl-note">Every connected graph is the cut locus of some point on some surface.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2016</span><div>
+        <a class="cl-title" href="https://doi.org/10.1016/j.difgeo.2016.07.004" target="_blank" rel="noopener noreferrer">Riemannian and Finslerian spheres with fractal cut loci</a>
+        <div class="cl-by">J. Itoh, S.&nbsp;V. Sabau &middot; <em>Differential Geom. Appl.</em> 49 (2016), 43&ndash;64 &middot; <a href="https://arxiv.org/abs/1305.5028" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+        <p class="cl-note">For each $k > 2$, a $C^k$ metric on a sphere (of a suitable dimension) in which the cut locus of a point is a fractal; Finsler spheres too.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2020</span><div>
+        <a class="cl-title" href="https://doi.org/10.1088/1361-6544/ab7d23" target="_blank" rel="noopener noreferrer">Laplacian of the distance function on the cut locus on a Riemannian manifold</a>
+        <div class="cl-by">F. Générau &middot; <em>Nonlinearity</em> 33 (2020), 3928&ndash;3939 &middot; <a href="https://arxiv.org/abs/1911.07479" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+        <p class="cl-note">The Laplacian of the distance to a point is $-\infty$ at every cut point, in the sense of barriers.</p>
+      </div></li>
+            </ol>
+          </section>
+          <section class="rs-section" id="examples" aria-labelledby="examples-h">
+            <h2 class="rs-h2" id="examples-h">Examples <small>Symmetric spaces, ellipsoids, surfaces of revolution</small></h2>
+            <ol class="cl-list rs-card">
+      <li class="cl-item"><span class="cl-year">1962</span><div>
+        <a class="cl-title" href="https://doi.org/10.4153/CJM-1962-024-8" target="_blank" rel="noopener noreferrer">Minimum and conjugate points in symmetric spaces</a>
+        <div class="cl-by">R. Crittenden &middot; <em>Canad. J. Math.</em> 14 (1962), 320&ndash;328</div>
+        <p class="cl-note">In a simply connected compact symmetric space, the cut locus of a point is its first conjugate locus.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1977</span><div>
+        <a class="cl-title" href="https://doi.org/10.14492/hokmj/1381758526" target="_blank" rel="noopener noreferrer">On cut loci and first conjugate loci of the irreducible symmetric $R$-spaces and the irreducible compact Hermitian symmetric spaces</a>
+        <div class="cl-by">H. Naitoh &middot; <em>Hokkaido Math. J.</em> 6 (1977), 230&ndash;242</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1977</span><div>
+        <a class="cl-title" href="https://doi.org/10.14492/hokmj/1381758555" target="_blank" rel="noopener noreferrer">On cut loci of compact symmetric spaces</a>
+        <div class="cl-by">T. Sakai &middot; <em>Hokkaido Math. J.</em> 6 (1977), 136&ndash;161</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">1981</span><div>
+        <a class="cl-title" href="https://doi.org/10.14492/hokmj/1381758107" target="_blank" rel="noopener noreferrer">Cut loci of Berger&rsquo;s spheres</a>
+        <div class="cl-by">T. Sakai &middot; <em>Hokkaido Math. J.</em> 10 (1981), 143&ndash;155</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2004</span><div>
+        <a class="cl-title" href="https://doi.org/10.1007/s00229-004-0455-z" target="_blank" rel="noopener noreferrer">The cut loci and the conjugate loci on ellipsoids</a>
+        <div class="cl-by">J. Itoh, K. Kiyohara &middot; <em>Manuscripta Math.</em> 114 (2004), 247&ndash;264</div>
+        <p class="cl-note">On a two-dimensional ellipsoid the cut locus of a general point is a segment of a curvature line, and the conjugate locus has exactly four cusps (Jacobi&rsquo;s last geometric statement).</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2005</span><div>
+        <a class="cl-title" href="https://doi.org/10.4310/AJM.2005.v9.n1.a8" target="_blank" rel="noopener noreferrer">The cut locus of a torus of revolution</a>
+        <div class="cl-by">J. Gravesen, S. Markvorsen, R. Sinclair, M. Tanaka &middot; <em>Asian J. Math.</em> 9 (2005), 103&ndash;120</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2007</span><div>
+        <a class="cl-title" href="https://doi.org/10.2748/tmj/1192117984" target="_blank" rel="noopener noreferrer">The cut locus of a two-sphere of revolution and Toponogov&rsquo;s comparison theorem</a>
+        <div class="cl-by">R. Sinclair, M. Tanaka &middot; <em>Tohoku Math. J.</em> 59 (2007), 379&ndash;399</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2010</span><div>
+        <a class="cl-title" href="https://doi.org/10.4310/AJM.2010.v14.n2.a6" target="_blank" rel="noopener noreferrer">The cut loci on ellipsoids and certain Liouville manifolds</a>
+        <div class="cl-by">J. Itoh, K. Kiyohara &middot; <em>Asian J. Math.</em> 14 (2010), 257&ndash;290 &middot; <a href="https://arxiv.org/abs/0904.4743" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+        <p class="cl-note">On certain metrics on the sphere, ellipsoids with distinct axes among them, the cut locus of a general point is a smoothly embedded closed disc of codimension one.</p>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2023</span><div>
+        <a class="cl-title" href="https://doi.org/10.2969/jmsj/88838883" target="_blank" rel="noopener noreferrer">Generalized von Mangoldt surfaces of revolution and asymmetric two-spheres of revolution with simple cut locus structure</a>
+        <div class="cl-by">M. Tanaka, T. Akamatsu, R. Sinclair, M. Yamaguchi &middot; <em>J. Math. Soc. Japan</em> 75 (2023), 881&ndash;908 &middot; <a href="https://arxiv.org/abs/2202.00853" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+        <p class="cl-note">Surfaces of revolution on which the cut locus of a point on a meridian is empty or an arc of the opposite meridian.</p>
+      </div></li>
+            </ol>
+          </section>
+
+          <section class="rs-section" id="mine" aria-labelledby="mine-h">
+            <h2 class="rs-h2" id="mine-h">My papers</h2>
+            <ol class="cl-list rs-card">
+<!-- visible:cut-locus-papers:start -->
+      <li class="cl-item"><span class="cl-year">2023</span><div>
+        <a class="cl-title" href="https://msp.org/agt/2023/23-9/p06.xhtml" target="_blank" rel="noopener noreferrer">A connection between cut locus, Thom space and Morse-Bott functions</a>
+        <div class="cl-by">S. Basu, S. Prasad &middot; <em>Algebraic &amp; Geometric Topology</em> 23 (2023) &middot; <a href="https://arxiv.org/abs/2011.02972" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2024</span><div>
+        <a class="cl-title" href="https://link.springer.com/article/10.1007/s12220-024-01751-1" target="_blank" rel="noopener noreferrer">On the cut locus of submanifolds of a Finsler manifold</a>
+        <div class="cl-by">A. Bhowmick, S. Prasad &middot; <em>Journal of Geometric Analysis</em> 34 (2024) &middot; <a href="https://arxiv.org/abs/2307.11045" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2024</span><div>
+        <a class="cl-title" href="https://arxiv.org/abs/2411.01185" target="_blank" rel="noopener noreferrer">Distance from a Finsler submanifold to its cut locus and the existence of a tubular neighborhood</a>
+        <div class="cl-by">A. Bhowmick, S. Prasad &middot; Preprint, November 2024</div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2026</span><div>
+        <a class="cl-title" href="https://link.springer.com/article/10.1007/s12220-026-02343-x" target="_blank" rel="noopener noreferrer">On the focal locus of submanifolds of a Finsler manifold</a>
+        <div class="cl-by">A. Bhowmick, S. Prasad &middot; <em>Journal of Geometric Analysis</em> 36 (2026) &middot; <a href="https://arxiv.org/abs/2409.02643" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+      </div></li>
+      <li class="cl-item"><span class="cl-year">2026</span><div>
+        <a class="cl-title" href="https://doi.org/10.1016/j.jmaa.2025.130324" target="_blank" rel="noopener noreferrer">Hausdorff Stability of the Cut Locus Under $C^2$-Perturbations of the Metric</a>
+        <div class="cl-by">A. Bhowmick, J. Itoh, S. Prasad &middot; <em>Journal of Mathematical Analysis and Applications</em> 557 (2026) &middot; <a href="https://arxiv.org/abs/2503.19413" target="_blank" rel="noopener noreferrer">arXiv</a></div>
+      </div></li>
+<!-- visible:cut-locus-papers:end -->
+            </ol>
+          </section>
+
+          <section class="rs-section" id="more" aria-labelledby="more-h">
+            <h2 class="rs-h2" id="more-h">Find more</h2>
+            <div class="rs-card cl-more">
+              <p><i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <a href="https://arxiv.org/search/?query=%22cut+locus%22+OR+%22cut+loci%22&amp;searchtype=all&amp;abstracts=show&amp;order=-announced_date_first&amp;size=50" target="_blank" rel="noopener noreferrer">Newest arXiv preprints on the cut locus</a>,
+                always up to date.</p>
+              <p><i class="fas fa-database" aria-hidden="true"></i>
+                <a href="https://zbmath.org/?q=%22cut+locus%22" target="_blank" rel="noopener noreferrer">Everything reviewed in zbMATH Open</a>
+                with &ldquo;cut locus&rdquo; in it, free to search.</p>
+              <p><i class="fas fa-comments" aria-hidden="true"></i> Two good questions online:
+                <a href="https://mathoverflow.net/questions/43709/is-the-cut-locus-of-a-generic-point-in-a-hyperbolic-manifold-a-generic-polyhedro" target="_blank" rel="noopener noreferrer">is the cut locus of a generic point in a hyperbolic manifold a generic polyhedron?</a> (MathOverflow) and
+                <a href="https://math.stackexchange.com/questions/4385747/continuous-image-of-sphere-chavels-proof-that-cut-loci-have-zero-measure" target="_blank" rel="noopener noreferrer">Chavel&rsquo;s proof that cut loci have measure zero</a> (Mathematics Stack Exchange).</p>
+            </div>
+          </section>
+
+        </div>
+      </div>
+    </main>
+
+    <site-footer></site-footer>
+  </div>
+
+  <script>
+    // Section bar: keep it under the fixed site header and highlight the part being read
+    (() => {
+      const root = document.documentElement, bar = document.querySelector('.cl-jump-wrap'), list = bar.querySelector('.cl-jump');
+      const links = [...list.querySelectorAll('a')], parts = links.map(a => document.querySelector(a.getAttribute('href')));
+      let top = 60, current = null, chosen = -1, queued = false;
+      const measure = () => {
+        const h = document.querySelector('.sl-header');
+        top = h ? h.offsetHeight : 0;
+        root.style.setProperty('--cl-top', top + 'px');
+        root.style.setProperty('--cl-bar', bar.offsetHeight + 'px');
+      };
+      const update = () => {
+        queued = false;
+        const line = top + bar.offsetHeight + Math.min(160, innerHeight / 4);
+        let i = -1;
+        parts.forEach((p, k) => { if (p.getBoundingClientRect().top <= line) i = k; });
+        // at the very bottom the last parts cannot reach the line: show the one that was clicked, else the last
+        if (innerHeight + scrollY >= root.scrollHeight - 2) i = chosen >= 0 ? chosen : parts.length - 1;
+        bar.classList.toggle('is-stuck', scrollY > 0 && bar.getBoundingClientRect().top <= top + 1);
+        const a = links[i] || null;
+        if (a === current) return;
+        if (current) { current.classList.remove('is-active'); current.removeAttribute('aria-current'); }
+        current = a;
+        if (a) {
+          a.classList.add('is-active'); a.setAttribute('aria-current', 'location');
+          // instant: a smooth scroll here would stop the page's own smooth scroll in Chrome
+          if (list.scrollWidth > list.clientWidth) list.scrollLeft = a.offsetLeft - (list.clientWidth - a.offsetWidth) / 2;
+        }
+      };
+      const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+      links.forEach((a, k) => a.addEventListener('click', () => { chosen = k; }));
+      ['wheel', 'touchstart', 'keydown'].forEach(e => addEventListener(e, () => { chosen = -1; }, { passive: true }));
+      addEventListener('scroll', ask, { passive: true });
+      addEventListener('resize', () => { measure(); ask(); });
+      addEventListener('load', () => { measure(); update(); });
+      measure(); update();
+    })();
+  </script>
+</body>
+</html>
