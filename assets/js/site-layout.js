@@ -27,7 +27,7 @@
   // Menu entries, in order. `path` is relative to the site root.
   const NAV_LINKS = [
     { label: 'Home', path: '' },
-    { label: 'Research', path: 'research/' },
+    { label: 'Research', path: 'research/', menu: 'research' },
     { label: 'Teaching', path: 'teaching/', menu: 'teaching' },
     { label: 'CV', path: 'resume/' },
     { label: 'Publications', path: 'publications/' },
@@ -42,6 +42,13 @@
   // on every page whose address starts that way; a path may also be a full https:// address). Children open in a
   // small side menu on hover (wide screens) or with the arrow next to the entry (phones).
   // Pages not listed here are still reachable from the Miscellaneous page itself.
+  // Research: [label, path, one-line description]
+  const RESEARCH_MENU = [
+    ['Research themes', 'research/#themes', 'Cut loci, matrix algebras, graphs'],
+    ['Cut locus reading list', 'research/cut-locus/', 'Papers and books'],
+    ['Research group', 'research/#group', 'Students and postdocs'],
+  ];
+
   const MISC_MENU = [
     { heading: 'Problems', items: [
       ['Daily problems', 'miscellaneous/daily-problems/'],
@@ -403,8 +410,10 @@
 
   function panelHtml(link) {
     const id = 'sl-dd-' + link.menu;
-    const list = link.menu === 'misc' ? miscHtml() : '<div class="sl-loading">Loading courses…</div>';
-    const all = link.menu === 'misc' ? 'All of Miscellaneous' : 'All courses';
+    const list = link.menu === 'misc' ? miscHtml()
+      : link.menu === 'research' ? itemsHtml(RESEARCH_MENU.map(([title, path, sub]) => ({ title, path, sub })))
+      : '<div class="sl-loading">Loading courses…</div>';
+    const all = { misc: 'All of Miscellaneous', research: 'All of Research' }[link.menu] || 'All courses';
     return `<div class="sl-panel${link.menu === 'misc' ? ' sl-right sl-wide' : ''}" id="${id}">` +
       `<div class="sl-panel-list">${list}</div>` +
       `<div class="sl-panel-foot"><a class="sl-item sl-all" href="${ROOT}${link.path}">${all} →</a></div></div>`;
