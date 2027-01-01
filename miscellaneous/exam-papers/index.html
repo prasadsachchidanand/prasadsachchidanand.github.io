@@ -21,7 +21,7 @@
   <link rel="icon" type="image/png" href="../../assets/img/favicon.png" />
   <link rel="stylesheet" href="../../assets/style.css">
   <link rel="stylesheet" href="../../assets/tools.css">
-  <link rel="stylesheet" href="exam-papers.css?v=c161d91d">
+  <link rel="stylesheet" href="exam-papers.css?v=a6bab9ec">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
     integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -53,17 +53,104 @@
 
           <section class="tl-card ep-practice" aria-labelledby="practice-h">
             <div>
-              <h2 class="tl-h2" id="practice-h">Practice and quizzes</h2>
+              <h2 class="tl-h2" id="practice-h">Practice, quizzes and mock tests</h2>
               <p>
                 Choose the papers, the topics and the number of questions. In practice mode you check each answer
                 and read its solution at once; in a quiz you answer them all and then see your marks, topic by topic.
+                A mock test is a whole paper, timed and marked as in the exam.
               </p>
             </div>
             <div class="ep-practice-go">
               <a class="tl-primary" href="practice/"><i class="fas fa-list-check"></i> Start practising</a>
+              <a class="tl-btn ep-mock-open" id="ep-mock-open" href="practice/#lp-mock-card"><i class="fas fa-stopwatch"></i> Mock test</a>
               <a class="tl-btn" href="progress/"><i class="fas fa-chart-line"></i> My progress</a>
             </div>
           </section>
+          <!-- mock -->
+          <dialog class="ep-mk" id="ep-mock" aria-labelledby="ep-mk-h">
+            <div class="ep-mk-top">
+              <button type="button" class="ep-mk-icon" id="ep-mk-back" aria-label="Back to the exams" hidden><i class="fas fa-arrow-left" aria-hidden="true"></i></button>
+              <h2 id="ep-mk-h"><i class="fas fa-stopwatch" aria-hidden="true"></i> Mock test</h2>
+              <button type="button" class="ep-mk-icon" id="ep-mk-close" aria-label="Close"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </div>
+            <div class="ep-mk-step" data-step="exam">
+              <p class="ep-mk-lead">A whole paper, timed and marked as in the exam. Answer in any order, then submit to see your marks and the solutions.</p>
+              <h3>Which exam?</h3>
+              <div class="ep-mk-exams">
+                <button type="button" class="ep-mk-exam" data-exam="GATE"><b>GATE</b><span>Mathematics (MA)</span><small>10 past papers · 6 practice papers · random questions</small><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                <button type="button" class="ep-mk-exam" data-exam="JAM"><b>IIT JAM</b><span>Mathematics (MA)</span><small>10 past papers · 6 practice papers · random questions</small><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                <button type="button" class="ep-mk-exam" data-exam="NET"><b>CSIR NET</b><span>Mathematical Sciences</span><small>3 past papers</small><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+              </div>
+            </div>
+            <div class="ep-mk-step" data-step="GATE" data-exam="GATE" hidden>
+              <h3>Which GATE paper?</h3>
+                <h4>A new paper of random questions</h4>
+                <ul class="ep-mk-papers">
+                  <li><a href="practice/?random=gate&amp;start=1"><b><i class="fas fa-shuffle" aria-hidden="true"></i> Random</b><span>from the past GATE papers</span><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                </ul>
+                <h4>Past papers</h4>
+                <ul class="ep-mk-papers">
+                  <li><a href="practice/?paper=gate-ma-2026&amp;start=1"><b>2026</b><small>65 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-2025&amp;start=1"><b>2025</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-2024&amp;start=1"><b>2024</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-2023&amp;start=1"><b>2023</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-2022&amp;start=1"><b>2022</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-2021&amp;start=1"><b>2021</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-2020&amp;start=1"><b>2020</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-2019&amp;start=1"><b>2019</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-2018&amp;start=1"><b>2018</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-2017&amp;start=1"><b>2017</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                </ul>
+                <h4>Practice papers <small>written for this site</small></h4>
+                <ul class="ep-mk-papers">
+                  <li><a href="practice/?paper=gate-ma-mock-1&amp;start=1"><b>Mock 1</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-mock-2&amp;start=1"><b>Mock 2</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-mock-3&amp;start=1"><b>Mock 3</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-mock-4&amp;start=1"><b>Mock 4</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-mock-5&amp;start=1"><b>Mock 5</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                  <li><a href="practice/?paper=gate-ma-mock-6&amp;start=1"><b>Mock 6</b><small>55 questions</small><small>85 marks · 2½ h</small></a></li>
+                </ul>
+            </div>
+            <div class="ep-mk-step" data-step="JAM" data-exam="JAM" hidden>
+              <h3>Which IIT JAM paper?</h3>
+                <h4>A new paper of random questions</h4>
+                <ul class="ep-mk-papers">
+                  <li><a href="practice/?random=jam&amp;start=1"><b><i class="fas fa-shuffle" aria-hidden="true"></i> Random</b><span>from the past IIT JAM papers</span><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                </ul>
+                <h4>Past papers</h4>
+                <ul class="ep-mk-papers">
+                  <li><a href="practice/?paper=jam-ma-2026&amp;start=1"><b>2026</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-2025&amp;start=1"><b>2025</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-2024&amp;start=1"><b>2024</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-2023&amp;start=1"><b>2023</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-2022&amp;start=1"><b>2022</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-2021&amp;start=1"><b>2021</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-2020&amp;start=1"><b>2020</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-2019&amp;start=1"><b>2019</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-2018&amp;start=1"><b>2018</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-2017&amp;start=1"><b>2017</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                </ul>
+                <h4>Practice papers <small>written for this site</small></h4>
+                <ul class="ep-mk-papers">
+                  <li><a href="practice/?paper=jam-ma-mock-1&amp;start=1"><b>Mock 1</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-mock-2&amp;start=1"><b>Mock 2</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-mock-3&amp;start=1"><b>Mock 3</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-mock-4&amp;start=1"><b>Mock 4</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-mock-5&amp;start=1"><b>Mock 5</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=jam-ma-mock-6&amp;start=1"><b>Mock 6</b><small>60 questions</small><small>100 marks · 3 h</small></a></li>
+                </ul>
+            </div>
+            <div class="ep-mk-step" data-step="NET" data-exam="NET" hidden>
+              <h3>Which CSIR NET paper?</h3>
+                <h4>Past papers</h4>
+                <ul class="ep-mk-papers">
+                  <li><a href="practice/?paper=net-ms-2026-jun&amp;start=1"><b>2026</b><span>June</span><small>120 questions</small><small>200 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=net-ms-2025-dec&amp;start=1"><b>2025</b><span>December</span><small>120 questions</small><small>200 marks · 3 h</small></a></li>
+                  <li><a href="practice/?paper=net-ms-2025-jun&amp;start=1"><b>2025</b><span>June</span><small>120 questions</small><small>200 marks · 3 h</small></a></li>
+                </ul>
+            </div>
+          </dialog>
+          <!-- /mock -->
 
           <!-- papers -->
             <details class="ep-exam" id="exam-GATE" data-exam="GATE">
@@ -345,6 +432,40 @@
   </div>
 
   <script>
+    // The mock test chooser (written by build.mjs): the exam first, then its papers. #mock opens it, and
+    // #mock-GATE opens it at the GATE papers (the Back button of a test's instructions comes back there).
+    (() => {
+      const dlg = document.getElementById('ep-mock'), openBtn = document.getElementById('ep-mock-open');
+      if (!dlg || typeof dlg.showModal !== 'function') return;   // then the button is a link to the practice page
+      const back = document.getElementById('ep-mk-back');
+      const go = step => {
+        dlg.querySelectorAll('.ep-mk-step').forEach(s => { s.hidden = s.dataset.step !== step; });
+        back.hidden = step === 'exam';
+        const first = dlg.querySelector(`.ep-mk-step[data-step="${step}"] a, .ep-mk-step[data-step="${step}"] button`);
+        if (first) first.focus();
+        dlg.scrollTop = 0;
+      };
+      const open = step => { if (!dlg.open) dlg.showModal(); go(step); };
+      openBtn.addEventListener('click', e => { e.preventDefault(); open('exam'); });
+      back.addEventListener('click', () => go('exam'));
+      document.getElementById('ep-mk-close').addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', e => {
+        if (e.target === dlg) return dlg.close();   // a click outside the box
+        const b = e.target.closest('.ep-mk-exam');
+        if (b) go(b.dataset.exam);
+      });
+      dlg.addEventListener('close', () => {
+        if (/^#mock/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+        openBtn.focus();
+      });
+      const fromHash = () => {
+        const m = location.hash.match(/^#mock(?:-([A-Z]+))?$/);
+        if (m) open(m[1] && dlg.querySelector(`.ep-mk-step[data-step="${m[1]}"]`) ? m[1] : 'exam');
+      };
+      fromHash();
+      addEventListener('hashchange', fromHash);
+    })();
+
     // The exams are cards that open and close; a link to one (the menu's #exam-GATE, #exam-JAM) opens it
     (() => {
       const show = hash => {

@@ -19,8 +19,11 @@ sitemapGen.py
 *.wps
 *.DS_Store
 *.py
-ads.txt
-**/*.typ  # Ignores all .typ files
+# the Typst sources of the homework sheets (the PDFs are on the website)
+*.typ
+# needed by the website, although *.txt is ignored
+!ads.txt
+!robots.txt
 
 # Ignore specific files
 template.pdf
@@ -41,3 +44,22 @@ miscellaneous/exam-papers/papers/*.fls
 miscellaneous/exam-papers/papers/*.fdb_latexmk
 miscellaneous/exam-papers/papers/*.synctex.gz
 miscellaneous/exam-papers/papers/*.pdf
+
+# LaTeX build files, anywhere
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Sources, build tools and notes that the website does not use (they stay local)
+miscellaneous/quiz/questions.tex
+miscellaneous/exam-papers/build.mjs
+miscellaneous/exam-papers/exam-tex.js
+miscellaneous/exam-papers/papers/exam-papers.sty
+miscellaneous/linear-algebra-practice/check-questions.mjs
+miscellaneous/linear-algebra-practice/practice-questions.sty
+miscellaneous/command.md
+teaching/HOW-TO-EDIT-COURSES.md
+firestore.rules
+# an old test page of Firebase sign-in
+test/

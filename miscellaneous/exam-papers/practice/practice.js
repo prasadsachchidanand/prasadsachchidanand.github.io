@@ -295,6 +295,7 @@ const OFF_SYLLABUS = new Set(['ga', 'prob']);
 const examPool = exam => QUESTIONS.filter(q => PAPER[q.paper] && PAPER[q.paper].exam === exam && !PAPER[q.paper].mock && !OFF_SYLLABUS.has(q.topic));
 
 // { GATE: { n: random mock tests taken, used: { question id: the number of the last mock test it was in } } }
+let fromChooser = '';   // the exam, when the page was opened from the mock test chooser of the list of papers
 let mocks = {};
 try { mocks = JSON.parse(localStorage.getItem(MOCKS)) || {}; } catch { mocks = {}; }
 
@@ -917,7 +918,12 @@ function init() {
   renderRand();
   const starredQs = p.get('starred') === '1' ? QUESTIONS.filter(q => q.id in readStars()) : [];
   if (starredQs.length) begin(shuffle(starredQs), { mode: 'practice', title: 'Starred questions' });
-  if (PATTERN[r]) {
+  // from the mock test chooser on the list of papers (?paper=…&start=1, ?random=gate&start=1): straight to the
+  // test's instructions, whose Back button then returns to the chooser
+  if (p.get('start') === '1' && (PATTERN[r] || ps.length)) {
+    fromChooser = PATTERN[r] ? r : PAPER[ps[0]].exam;
+    if (PATTERN[r]) startRandom(r); else startMock();
+  } else if (PATTERN[r]) {
     $('lp-rand-card').dataset.focus = '1';
     $('lp-rand-card').scrollIntoView({ block: 'center' });
     $('lp-rand').focus({ preventScroll: true });
@@ -976,7 +982,8 @@ function init() {
   $('lp-intro-ok').addEventListener('change', canBegin);
   $('lp-cand-input').addEventListener('input', canBegin);
   $('lp-begin').addEventListener('click', beginExam);
-  $('lp-intro-back').addEventListener('click', backToSetup);
+  $('lp-intro-back').addEventListener('click', () => (fromChooser ? location.assign(`../#mock-${fromChooser}`) : backToSetup()));
+  $('lp-begin').addEventListener('click', () => { fromChooser = ''; });
   $('lp-away-back').addEventListener('click', () => { $('lp-away').hidden = true; if (examLive() && !fullscreenEl()) askFullscreen(); });
   $('lp-pal-btn').addEventListener('click', () => {
     const open = $('lp-quiz').dataset.pal !== 'open';

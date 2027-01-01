@@ -47,6 +47,53 @@ html.dark .ep-fig-inline { padding: .2rem; }
 html.dark .ep-exam { --ep-c: #818cf8; --ep-soft: #1e1b4b; box-shadow: none; }
 html.dark .ep-exam[data-exam="JAM"] { --ep-c: #2dd4bf; --ep-soft: #042f2e; }
 .ep-practice + .ep-exam { margin-top: 2rem; }
+/* the mock test chooser on index.html: a dialog with the exam first, then its papers (written by build.mjs) */
+.ep-mock-open { border-color: var(--tl-accent); color: var(--tl-accent); }
+.ep-mk { --ep-c: #4f46e5; width: min(40rem, calc(100vw - 1.5rem)); max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); padding: 0;
+  border: 1px solid var(--tl-line); border-radius: 1rem; background: var(--tl-card); color: var(--tl-text); box-shadow: 0 24px 60px -12px rgba(15,23,42,.5); overflow: auto; }
+.ep-mk::backdrop { background: rgba(15, 23, 42, .55); }
+.ep-mk [data-exam="JAM"] { --ep-c: #0d9488; }
+html.dark .ep-mk { --ep-c: #818cf8; }
+html.dark .ep-mk [data-exam="JAM"] { --ep-c: #2dd4bf; }
+html.dark .ep-mk::backdrop { background: rgba(2, 6, 23, .75); }
+.ep-mk-top { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: .6rem; padding: .75rem 1rem; border-bottom: 1px solid var(--tl-line); background: var(--tl-card); }
+.ep-mk-top h2 { flex: 1; margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--tl-ink); }
+.ep-mk-top h2 i { margin-right: .3rem; color: var(--tl-accent); }
+.ep-mk-icon { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 2.3rem; height: 2.3rem; border: 1px solid var(--tl-line);
+  border-radius: .55rem; background: none; color: var(--tl-text); cursor: pointer; }
+.ep-mk-icon:hover, .ep-mk-icon:focus-visible { border-color: var(--tl-accent); color: var(--tl-accent); outline: none; }
+.ep-mk-step { padding: 1rem 1.1rem 1.3rem; }
+.ep-mk-lead { margin: 0 0 1rem; line-height: 1.6; }
+.ep-mk-step h3 { margin: 0 0 .75rem; font-size: 1.05rem; font-weight: 700; color: var(--tl-ink); }
+.ep-mk-exams { display: grid; gap: .6rem; }
+.ep-mk-exam { display: grid; grid-template-columns: 1fr auto; column-gap: .75rem; row-gap: .1rem; align-items: center; width: 100%; padding: .85rem 1rem;
+  border: 1px solid var(--tl-line); border-left: 5px solid var(--ep-c); border-radius: .75rem; background: var(--tl-soft); color: var(--tl-text);
+  font: inherit; text-align: left; cursor: pointer; }
+.ep-mk-exam > :not(i) { grid-column: 1; }
+.ep-mk-exam b { font-size: 1.2rem; color: var(--tl-ink); }
+.ep-mk-exam span { font-size: .92rem; }
+.ep-mk-exam small { font-size: .8rem; color: var(--tl-muted); }
+.ep-mk-exam i { grid-column: 2; grid-row: 1 / 4; color: var(--ep-c); }
+.ep-mk-exam:hover, .ep-mk-exam:focus-visible { border-color: var(--ep-c); outline: none; }
+.ep-mk-exam:hover b, .ep-mk-exam:focus-visible b { color: var(--ep-c); }
+.ep-mk-step h4 { margin: 1.1rem 0 .5rem; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tl-muted); }
+.ep-mk-step h3 + h4 { margin-top: 0; }
+.ep-mk-step h4 small { font-size: .8rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.ep-mk-papers { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr)); margin: 0; padding: 0; list-style: none; }
+.ep-mk-papers li:only-child { grid-column: 1 / -1; }
+.ep-mk-papers a { display: flex; flex-direction: column; gap: .1rem; height: 100%; padding: .6rem .75rem; border: 1px solid var(--tl-line); border-top: 3px solid var(--ep-c);
+  border-radius: .6rem; background: var(--tl-soft); color: var(--tl-text); text-decoration: none; }
+.ep-mk-papers b { font-size: 1.25rem; font-weight: 800; line-height: 1.2; color: var(--tl-ink); }
+.ep-mk-papers b i { font-size: 1rem; color: var(--ep-c); }
+.ep-mk-papers span { font-size: .85rem; font-weight: 600; color: var(--tl-muted); }
+.ep-mk-papers small { font-size: .78rem; line-height: 1.35; color: var(--tl-muted); }
+.ep-mk-papers b + small, .ep-mk-papers span + small { margin-top: .2rem; }
+.ep-mk-papers a:hover, .ep-mk-papers a:focus-visible { border-color: var(--ep-c); outline: none; }
+.ep-mk-papers a:hover b, .ep-mk-papers a:focus-visible b { color: var(--ep-c); }
+@media (max-width: 400px) {
+  .ep-mk-step { padding: .9rem .85rem 1.1rem; }
+  .ep-mk-papers { grid-template-columns: 1fr 1fr; }
+}
 .ep-exam > summary { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none; }
 .ep-exam > summary::-webkit-details-marker { display: none; }
 .ep-exam > summary:focus-visible { outline: 2px solid #6366f1; outline-offset: -2px; }
