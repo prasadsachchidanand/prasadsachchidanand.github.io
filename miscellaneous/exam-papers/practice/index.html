@@ -21,7 +21,7 @@
   <link rel="icon" type="image/png" href="../../../assets/img/favicon.png" />
   <link rel="stylesheet" href="../../../assets/style.css">
   <link rel="stylesheet" href="../../../assets/tools.css">
-  <link rel="stylesheet" href="../exam-papers.css?v=9613de90">
+  <link rel="stylesheet" href="../exam-papers.css?v=c161d91d">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
     integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
     crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -162,7 +162,12 @@
     .lp-papers { display: flex; flex-direction: column; gap: .6rem; margin-bottom: 1.4rem; }
     .lp-exam { display: flex; align-items: baseline; gap: .5rem .9rem; }
     .lp-exam .tl-chips { flex: 1; min-width: 0; }
-    .lp-exam-name { min-width: 5.5rem; font-size: .9rem; font-weight: 600; color: var(--tl-ink); }
+    /* the exam name is a checkbox for all its papers */
+    .lp-exam-name { display: inline-flex; align-items: center; gap: .4rem; min-width: 5.5rem; padding: .2rem 0; border: 0; background: none;
+      font: inherit; font-size: .9rem; font-weight: 600; color: var(--tl-ink); text-align: left; cursor: pointer; }
+    .lp-exam-name i { color: var(--tl-accent); font-size: 1rem; }
+    .lp-exam-name:hover { color: var(--tl-accent); }
+    .lp-exam-name:focus-visible { outline: 2px solid var(--tl-accent); outline-offset: 2px; border-radius: .3rem; }
     /* on a phone the name goes above its papers, so the year chips share a line instead of stacking */
     @media (max-width: 480px) { .lp-exam { flex-direction: column; align-items: stretch; gap: .35rem; } }
     .lp-topic[data-empty] { opacity: .55; cursor: default; }
@@ -282,10 +287,14 @@
               <div class="lp-head">
                 <h2 class="tl-h2" id="lp-setup-h">Choose the questions</h2>
               </div>
-              <div class="tl-field">
+              <div class="lp-head">
                 <span class="tl-label">Papers</span>
-                <div class="lp-papers" id="lp-papers"></div>
+                <div class="tl-row">
+                  <button type="button" class="tl-btn" id="lp-pall">All papers</button>
+                  <button type="button" class="tl-btn" id="lp-pnone">None</button>
+                </div>
               </div>
+              <div class="lp-papers" id="lp-papers"></div>
               <div class="lp-head">
                 <span class="tl-label">Topics</span>
                 <div class="tl-row">
@@ -483,6 +492,6 @@
     <site-footer></site-footer>
   </div>
 
-  <script type="module" src="practice.js?v=44c76837"></script>
+  <script type="module" src="practice.js?v=3640edd3"></script>
 </body>
 </html>

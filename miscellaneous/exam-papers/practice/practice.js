@@ -170,8 +170,11 @@ let PRACTICE_PAPERS = [], PRACTICE_QS = [];   // set by load()
 function renderPapers() {
   const exams = [...new Set(PRACTICE_PAPERS.map(p => p.exam))];
   $('lp-papers').innerHTML = exams.map(e => {
-    const ps = PRACTICE_PAPERS.filter(p => p.exam === e);
-    return `<div class="lp-exam"><span class="lp-exam-name">${esc(ps[0].examName)}</span><div class="tl-chips">${ps.map(p =>
+    const ps = PRACTICE_PAPERS.filter(p => p.exam === e), name = esc(ps[0].examName);
+    const k = ps.filter(p => setup.papers.has(p.id)).length, all = k === ps.length;
+    // the exam name chooses or clears all its papers
+    const box = `<button type="button" class="lp-exam-name" data-exam="${esc(e)}" aria-pressed="${all ? 'true' : k ? 'mixed' : 'false'}" title="${all ? 'Clear' : 'Choose'} all the ${name} papers"><i class="fa-regular ${all ? 'fa-square-check' : k ? 'fa-square-minus' : 'fa-square'}" aria-hidden="true"></i>${name}</button>`;
+    return `<div class="lp-exam">${box}<div class="tl-chips">${ps.map(p =>
       `<button type="button" class="tl-chip" data-paper="${p.id}" aria-pressed="${setup.papers.has(p.id)}" title="${esc(p.title)}">${esc(p.session ? `${p.session.slice(0, 3)} ${p.year}` : p.year + (p.code ? ` ${p.code}` : ''))}<small>${p.count}</small></button>`).join('')}</div></div>`;
   }).join('');
 }
@@ -924,14 +927,24 @@ function init() {
     $('lp-mock').focus({ preventScroll: true });
   }
 
+  const papersChanged = () => { renderPapers(); renderTopics(); updateStatus(); };
   $('lp-papers').addEventListener('click', e => {
+    const x = e.target.closest('[data-exam]');
+    if (x) {
+      const ids = PRACTICE_PAPERS.filter(p => p.exam === x.dataset.exam).map(p => p.id);
+      const all = ids.every(id => setup.papers.has(id));
+      ids.forEach(id => (all ? setup.papers.delete(id) : setup.papers.add(id)));
+      papersChanged();
+      document.querySelector(`#lp-papers [data-exam="${x.dataset.exam}"]`)?.focus();   // keep the keyboard place
+      return;
+    }
     const b = e.target.closest('.tl-chip');
     if (!b) return;
     if (setup.papers.has(b.dataset.paper)) setup.papers.delete(b.dataset.paper); else setup.papers.add(b.dataset.paper);
-    renderPapers();
-    renderTopics();
-    updateStatus();
+    papersChanged();
   });
+  $('lp-pall').addEventListener('click', () => { setup.papers = new Set(PRACTICE_PAPERS.map(p => p.id)); papersChanged(); });
+  $('lp-pnone').addEventListener('click', () => { setup.papers.clear(); papersChanged(); });
   $('lp-topics').addEventListener('change', e => {
     if (e.target.type !== 'checkbox') return;
     if (e.target.checked) setup.topics.add(e.target.value); else setup.topics.delete(e.target.value);
